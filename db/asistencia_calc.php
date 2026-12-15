@@ -27,3 +27,23 @@ function calcRetardo(?string $hora_entrada, string $hora_base, int $tolerancia):
     }
     return [false, 0];
 }
+
+/**
+ * Fecha en español sin depender de intl/locale del servidor.
+ * Formatos de date() + 'l' (día), 'F' (mes) y 'M' (mes corto) traducidos.
+ */
+function fechaEs(string $formato, int $ts): string {
+    static $dias  = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    static $meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    $out = '';
+    $len = strlen($formato);
+    for ($i = 0; $i < $len; $i++) {
+        $c = $formato[$i];
+        if ($c === '\\' && $i + 1 < $len) { $out .= $formato[++$i]; continue; }
+        if ($c === 'l')      $out .= $dias[(int)date('w', $ts)];
+        elseif ($c === 'F')  $out .= $meses[(int)date('n', $ts) - 1];
+        elseif ($c === 'M')  $out .= mb_substr($meses[(int)date('n', $ts) - 1], 0, 3);
+        else                 $out .= date($c, $ts);
+    }
+    return $out;
+}

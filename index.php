@@ -28,10 +28,12 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');addEventListener('load',function(){if(!window.sharcleanListo)document.documentElement.classList.remove('js')})</script>
   <link rel="stylesheet" href="css/main.css?v=<?= filemtime(__DIR__ . '/css/main.css') ?>">
   <script>window.siteCfg={empresa:<?= json_encode($cfgEmpresa) ?>,giro:<?= json_encode($cfgGiro) ?>,emailInfo:<?= json_encode($cfgEmailInfo) ?>,telefono:<?= json_encode($cfgTelefono) ?>};</script>
 </head>
 <body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 <!-- ══════════════════════════════════════════════════════════
      NAVBAR
@@ -44,13 +46,13 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
         <img src="images/logo.png" alt="Sharclean" class="navbar__logo-img">
       </a>
 
-      <div class="navbar__nav" role="menubar">
-        <a href="#inicio"     class="navbar__link active" role="menuitem">Inicio</a>
-        <a href="#servicios"  class="navbar__link" role="menuitem">Servicios</a>
-        <a href="#nosotros"   class="navbar__link" role="menuitem">Nosotros</a>
-        <a href="#cotizacion" class="navbar__link" role="menuitem">Cotización</a>
-        <a href="#vacantes"   class="navbar__link" role="menuitem">Vacantes</a>
-        <a href="#contacto"   class="navbar__link" role="menuitem">Contacto</a>
+      <div class="navbar__nav">
+        <a href="#inicio"     class="navbar__link active">Inicio</a>
+        <a href="#servicios"  class="navbar__link">Servicios</a>
+        <a href="#nosotros"   class="navbar__link">Nosotros</a>
+        <a href="#cotizacion" class="navbar__link">Cotización</a>
+        <a href="#vacantes"   class="navbar__link">Vacantes</a>
+        <a href="#contacto"   class="navbar__link">Contacto</a>
       </div>
 
       <div class="navbar__actions">
@@ -58,7 +60,7 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.4 10.72 19.79 19.79 0 01.34 2.1 2 2 0 012.33 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
           Solicitar servicio
         </a>
-        <button class="navbar__hamburger" aria-label="Abrir menú" aria-expanded="false">
+        <button type="button" class="navbar__hamburger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-movil">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -68,13 +70,13 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
 </nav>
 
 <!-- Mobile Menu -->
-<div class="navbar__mobile-menu" role="menu" aria-label="Menú móvil">
-  <a href="#inicio"     class="navbar__mobile-link" role="menuitem">Inicio</a>
-  <a href="#servicios"  class="navbar__mobile-link" role="menuitem">Servicios</a>
-  <a href="#nosotros"   class="navbar__mobile-link" role="menuitem">Nosotros</a>
-  <a href="#cotizacion" class="navbar__mobile-link" role="menuitem">Cotización</a>
-  <a href="#vacantes"   class="navbar__mobile-link" role="menuitem">Vacantes</a>
-  <a href="#contacto"   class="navbar__mobile-link" role="menuitem">Contacto</a>
+<div class="navbar__mobile-menu" id="menu-movil">
+  <a href="#inicio"     class="navbar__mobile-link">Inicio</a>
+  <a href="#servicios"  class="navbar__mobile-link">Servicios</a>
+  <a href="#nosotros"   class="navbar__mobile-link">Nosotros</a>
+  <a href="#cotizacion" class="navbar__mobile-link">Cotización</a>
+  <a href="#vacantes"   class="navbar__mobile-link">Vacantes</a>
+  <a href="#contacto"   class="navbar__mobile-link">Contacto</a>
   <a href="#cotizacion" class="btn btn-primary btn--full navbar__mobile-cta">Solicitar servicio</a>
 </div>
 
@@ -82,6 +84,8 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
 <!-- ══════════════════════════════════════════════════════════
      HERO
 ══════════════════════════════════════════════════════════ -->
+<main id="contenido" tabindex="-1">
+
 <section id="inicio" class="hero">
   <div class="hero__bg" role="img" aria-label="Equipo de limpieza profesional Sharclean">
     <div class="hero__slide" style="background-image:url('images/servicio1_limpieza.jpg')"></div>
@@ -374,7 +378,7 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
             <div class="about__stat-label">Clientes activos</div>
           </div>
           <div class="about__stat">
-            <div class="about__stat-value" data-count="10" data-prefix="+">10+</div>
+            <div class="about__stat-value" data-count="10" data-prefix="+">+10</div>
             <div class="about__stat-label">Años de experiencia</div>
           </div>
           <div class="about__stat">
@@ -506,7 +510,7 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
               Solicitar cotización gratis
             </button>
-            <p style="font-size:0.78rem; color:rgba(255,255,255,0.45); text-align:center; margin-top:0.75rem;">
+            <p style="font-size:0.78rem; color:rgba(255,255,255,0.75); text-align:center; margin-top:0.75rem;">
               Al enviar acepta nuestra política de privacidad. Sin compromiso de contratación.
             </p>
             <div class="form-msg"></div>
@@ -539,7 +543,7 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
 <!-- ══════════════════════════════════════════════════════════
      TESTIMONIALS
 ══════════════════════════════════════════════════════════ -->
-<section class="testimonials section">
+<section class="testimonials section" id="testimonios">
   <div class="container">
     <div class="text-center reveal">
       <span class="section-badge">
@@ -607,16 +611,20 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
       </div>
 
       <div class="testimonials__controls">
-        <button class="testimonials__btn testimonials__btn--prev" aria-label="Anterior">
+        <button type="button" class="testimonials__btn testimonials__btn--prev" aria-label="Testimonio anterior">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <div class="testimonials__dots">
-          <span class="testimonials__dot active"></span>
-          <span class="testimonials__dot"></span>
-          <span class="testimonials__dot"></span>
+          <button type="button" class="testimonials__dot active" aria-label="Testimonio 1" aria-current="true"></button>
+          <button type="button" class="testimonials__dot" aria-label="Testimonio 2"></button>
+          <button type="button" class="testimonials__dot" aria-label="Testimonio 3"></button>
         </div>
-        <button class="testimonials__btn testimonials__btn--next" aria-label="Siguiente">
+        <button type="button" class="testimonials__btn testimonials__btn--next" aria-label="Testimonio siguiente">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button type="button" class="testimonials__btn testimonials__pause" aria-label="Pausar testimonios">
+          <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
         </button>
       </div>
     </div>
@@ -749,6 +757,8 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
 <!-- ══════════════════════════════════════════════════════════
      FOOTER
 ══════════════════════════════════════════════════════════ -->
+</main>
+
 <footer class="footer" role="contentinfo">
   <div class="container">
     <div class="footer__grid">
@@ -846,7 +856,7 @@ $cfgTelefono = appConfig('empresa_telefono',  '+52 55-8945-4415');
 ══════════════════════════════════════════════════════════ -->
 <div class="chatbot" role="complementary" aria-label="Chat de ayuda">
 
-  <div class="chatbot__panel" id="chatbotPanel" role="dialog" aria-label="Asistente virtual Sharclean" aria-modal="true">
+  <div class="chatbot__panel" id="chatbotPanel" role="dialog" aria-label="Asistente virtual Sharclean" aria-modal="false">
     <div class="chatbot__header">
       <div class="chatbot__header-avatar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a2 2 0 012 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 017 7H3a7 7 0 017-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 012-2z"/><path d="M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5"/><circle cx="9" cy="17" r="1"/><circle cx="15" cy="17" r="1"/></svg>

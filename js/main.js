@@ -15,6 +15,55 @@ function debounce(fn, ms = 150) {
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 
+/* ── Movimiento ────────────────────────────────────────────── */
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const scrollMode = () => (reducedMotion.matches ? 'auto' : 'smooth');
+
+/**
+ * Rotación automática que solo corre cuando tiene sentido:
+ * el bloque está en pantalla, la pestaña está visible, nadie lo está usando
+ * (mouse encima o foco dentro), el usuario no lo pausó y no pidió reducir movimiento.
+ * Devuelve { pause(motivo), resume(motivo), restart(), isPaused(motivo) }.
+ */
+function createRotator(root, step, interval) {
+  const reasons = new Set();
+  let timer = null;
+
+  const sync = () => {
+    const shouldRun = reasons.size === 0;
+    if (shouldRun && !timer) timer = setInterval(step, interval);
+    if (!shouldRun && timer) { clearInterval(timer); timer = null; }
+  };
+  const pause  = (r) => { reasons.add(r); sync(); };
+  const resume = (r) => { reasons.delete(r); sync(); };
+  const setReason = (r, active) => (active ? pause(r) : resume(r));
+
+  setReason('reduced', reducedMotion.matches);
+  reducedMotion.addEventListener?.('change', (e) => setReason('reduced', e.matches));
+
+  setReason('hidden', document.hidden);
+  document.addEventListener('visibilitychange', () => setReason('hidden', document.hidden));
+
+  if ('IntersectionObserver' in window) {
+    reasons.add('offscreen');
+    new IntersectionObserver(([entry]) => setReason('offscreen', !entry.isIntersecting), { threshold: 0.25 }).observe(root);
+  }
+
+  // Solo mouse real: en pantallas táctiles el "hover" simulado se quedaría pegado
+  on(root, 'pointerenter', (e) => { if (e.pointerType === 'mouse') pause('hover'); });
+  on(root, 'pointerleave', (e) => { if (e.pointerType === 'mouse') resume('hover'); });
+  // Solo foco de teclado: un clic en los controles no debe congelar el carrusel
+  on(root, 'focusin',    (e) => { if (e.target.matches(':focus-visible')) pause('focus'); });
+  on(root, 'focusout',   (e) => { if (!root.contains(e.relatedTarget)) resume('focus'); });
+
+  sync();
+  return {
+    pause, resume,
+    isPaused: (r) => reasons.has(r),
+    restart: () => { if (timer) { clearInterval(timer); timer = null; } sync(); },
+  };
+}
+
 function formatTime() {
   const d = new Date();
   return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
@@ -41,18 +90,27 @@ function initNavbar() {
   on(window, 'scroll', updateNavbar);
 
   // Hamburger toggle
-  on(hamburger, 'click', () => {
-    const isOpen = mobileMenu.classList.toggle('open');
+  function setMenu(isOpen) {
+    if (!mobileMenu || !hamburger) return;
+    mobileMenu.classList.toggle('open', isOpen);
     hamburger.classList.toggle('open', isOpen);
-    hamburger.setAttribute('aria-expanded', isOpen);
-  });
+    hamburger.setAttribute('aria-expanded', String(isOpen));
+    hamburger.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
+  }
+
+  on(hamburger, 'click', () => setMenu(!mobileMenu.classList.contains('open')));
 
   // Close mobile menu on link click
-  $$('.navbar__mobile-link').forEach(link => {
-    on(link, 'click', () => {
-      mobileMenu.classList.remove('open');
-      hamburger.classList.remove('open');
-    });
+  $$('.navbar__mobile-link, .navbar__mobile-cta').forEach(link => {
+    on(link, 'click', () => setMenu(false));
+  });
+
+  // Escape cierra el menú y devuelve el foco al botón
+  on(document, 'keydown', e => {
+    if (e.key === 'Escape' && mobileMenu && mobileMenu.classList.contains('open')) {
+      setMenu(false);
+      hamburger.focus();
+    }
   });
 
   // Active link highlighting on scroll
@@ -83,7 +141,11 @@ function initSmoothScroll() {
     e.preventDefault();
     const navHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 72;
     const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
-    window.scrollTo({ top, behavior: 'smooth' });
+    window.scrollTo({ top, behavior: scrollMode() });
+    // Llevar también el foco (teclado y lector de pantalla), no solo la vista
+    if (!target.matches('a, button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+    if (link.getAttribute('href') !== '#inicio') history.replaceState(null, '', link.getAttribute('href'));
   });
 }
 
@@ -91,6 +153,7 @@ function initSmoothScroll() {
 function initScrollReveal() {
   const els = $$('.reveal, .reveal-left, .reveal-right');
   if (!els.length) return;
+  if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('visible')); return; }
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -116,6 +179,7 @@ function initStatsCounter() {
       const target = parseInt(el.dataset.count, 10);
       const suffix = el.dataset.suffix || '';
       const prefix = el.dataset.prefix || '';
+      if (reducedMotion.matches) { el.textContent = prefix + target + suffix; observer.unobserve(el); return; }
       const duration = 1800;
       const start = performance.now();
 
@@ -147,7 +211,6 @@ function initTestimonialsCarousel() {
   if (!cards.length) return;
 
   let current = 0;
-  let autoplay;
   let perView = getPerView();
 
   function getPerView() {
@@ -163,18 +226,60 @@ function initTestimonialsCarousel() {
   function goTo(idx) {
     current = Math.max(0, Math.min(idx, maxIndex()));
     track.style.transform = `translateX(-${current * (100 / perView)}%)`;
-    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+      if (i === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+      d.hidden = i > maxIndex();                       // con 2–3 por vista sobran puntos
+    });
+    // Las tarjetas fuera de vista no reciben foco ni las lee el lector de pantalla
+    cards.forEach((c, i) => {
+      const visible = i >= current && i < current + perView;
+      c.inert = !visible;
+      c.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    });
   }
 
-  function next() { goTo(current >= maxIndex() ? 0 : current + 1); }
-  function prev() { goTo(current <= 0 ? maxIndex() : current - 1); }
+  // Al dar la vuelta (último → primero o al revés) no se desliza en sentido contrario:
+  // un fundido breve evita que "siguiente" parezca "anterior"
+  let wrapTimer = null;
+  function wrapTo(idx) {
+    if (reducedMotion.matches) { goTo(idx); return; }
+    clearTimeout(wrapTimer);
+    track.classList.add('is-fading');
+    wrapTimer = setTimeout(() => {
+      track.classList.add('no-slide');
+      goTo(idx);
+      void track.offsetWidth;                    // aplica la posición sin transición
+      track.classList.remove('no-slide', 'is-fading');
+    }, 180);
+  }
+  function next() { if (current >= maxIndex()) wrapTo(0); else goTo(current + 1); }
+  function prev() { if (current <= 0) wrapTo(maxIndex()); else goTo(current - 1); }
+
+  const rotator = createRotator(slider.closest('section') || slider, next, 6000);
+  const restartAuto = () => rotator.restart();
 
   on(nextBtn, 'click', () => { next(); restartAuto(); });
   on(prevBtn, 'click', () => { prev(); restartAuto(); });
   dots.forEach((d, i) => on(d, 'click', () => { goTo(i); restartAuto(); }));
 
-  function startAuto() { autoplay = setInterval(next, 5000); }
-  function restartAuto() { clearInterval(autoplay); startAuto(); }
+  // Pausa explícita (WCAG 2.2.2): sirve también en celular, donde no hay "mouse encima"
+  const pauseBtn = $('.testimonials__pause');
+  const paintPause = () => {
+    const paused = rotator.isPaused('user') || reducedMotion.matches;
+    pauseBtn.classList.toggle('is-paused', paused);
+    pauseBtn.setAttribute('aria-label', paused ? 'Reanudar testimonios' : 'Pausar testimonios');
+  };
+  if (pauseBtn) {
+    on(pauseBtn, 'click', () => {
+      if (rotator.isPaused('user')) rotator.resume('user'); else rotator.pause('user');
+      paintPause();
+    });
+    paintPause();
+    reducedMotion.addEventListener?.('change', paintPause);
+    // Con "reducir movimiento" no hay rotación automática: el botón sobra
+    pauseBtn.hidden = reducedMotion.matches;
+  }
 
   on(window, 'resize', debounce(() => {
     perView = getPerView();
@@ -190,7 +295,6 @@ function initTestimonialsCarousel() {
   });
 
   goTo(0);
-  startAuto();
 }
 
 /* ── Contact Form ──────────────────────────────────────────── */
@@ -210,11 +314,11 @@ function initContactForm() {
 
     try {
       const res  = await fetch('contact.php', { method: 'POST', body: new FormData(form) });
-      const data = await res.json();
+      const data = await leerRespuesta(res);
       showFormMsg(msg, data.type, data.msg);
       if (data.type === 'success') form.reset();
-    } catch {
-      showFormMsg(msg, 'error', 'Error de conexión. Intenta de nuevo.');
+    } catch (err) {
+      showFormMsg(msg, 'error', mensajeErrorEnvio(err));
     } finally {
       btn.innerHTML = original;
       btn.disabled = false;
@@ -239,11 +343,11 @@ function initQuoteForm() {
 
     try {
       const res  = await fetch('quote.php', { method: 'POST', body: new FormData(form) });
-      const data = await res.json();
+      const data = await leerRespuesta(res);
       showFormMsg(msg, data.type, data.msg);
       if (data.type === 'success') form.reset();
-    } catch {
-      showFormMsg(msg, 'error', 'Error de conexión. Intenta de nuevo.');
+    } catch (err) {
+      showFormMsg(msg, 'error', mensajeErrorEnvio(err));
     } finally {
       btn.innerHTML = original;
       btn.disabled  = false;
@@ -267,31 +371,66 @@ function validateForm(form) {
       valid = false;
     }
   });
+  if (!valid) {
+    const first = form.querySelector('[aria-invalid="true"]');
+    if (first) first.focus();
+  }
   return valid;
 }
 
+/* Respuesta de los handlers PHP: siempre JSON {type, msg}, incluso con 4xx
+   (CSRF, límite de envíos). Si llega otra cosa (error 500, HTML de PHP),
+   se distingue de una falla de red para no decir "error de conexión". */
+async function leerRespuesta(res) {
+  try {
+    return await res.json();
+  } catch {
+    const err = new Error('respuesta-invalida');
+    err.status = res.status;
+    throw err;
+  }
+}
+
+function mensajeErrorEnvio(err) {
+  if (!navigator.onLine || (err && err.name === 'TypeError')) {
+    return 'No hay conexión a internet. Revisa tu red e inténtalo de nuevo; tus datos siguen en el formulario.';
+  }
+  return 'No pudimos procesar tu solicitud en este momento. Inténtalo en unos minutos o escríbenos por WhatsApp.';
+}
+
+let fieldErrSeq = 0;
 function showFieldError(field, msg) {
   field.classList.add('error');
+  field.setAttribute('aria-invalid', 'true');
   let err = field.parentNode.querySelector('.form-error');
   if (!err) {
     err = document.createElement('span');
     err.className = 'form-error';
+    err.id = 'form-error-' + (++fieldErrSeq);
     field.parentNode.appendChild(err);
   }
   err.textContent = msg;
+  const ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+  if (!ids.includes(err.id)) field.setAttribute('aria-describedby', ids.concat(err.id).join(' '));
 }
 
 function clearFieldError(field) {
   field.classList.remove('error');
+  field.removeAttribute('aria-invalid');
   const err = field.parentNode.querySelector('.form-error');
-  if (err) err.remove();
+  if (err) {
+    const ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== err.id);
+    ids.length ? field.setAttribute('aria-describedby', ids.join(' ')) : field.removeAttribute('aria-describedby');
+    err.remove();
+  }
 }
 
 function showFormMsg(el, type, text) {
   if (!el) return;
+  el.setAttribute('role', type === 'error' ? 'alert' : 'status');
   el.className = `form-msg ${type}`;
   el.textContent = text;
-  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  el.scrollIntoView({ behavior: scrollMode(), block: 'nearest' });
 }
 
 function isValidEmail(email) {
@@ -346,17 +485,23 @@ function initChatbot() {
   function open() {
     isOpen = true;
     panel.classList.add('open');
+    toggleBtn.setAttribute('aria-expanded', 'true');
     if (badge) badge.style.display = 'none';
     input.focus();
   }
 
-  function close() {
+  function close(returnFocus = true) {
     isOpen = false;
     panel.classList.remove('open');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    if (returnFocus) toggleBtn.focus();
   }
 
+  toggleBtn.setAttribute('aria-expanded', 'false');
+  toggleBtn.setAttribute('aria-controls', panel.id || 'chatbotPanel');
   on(toggleBtn, 'click', () => isOpen ? close() : open());
-  on(closeBtn, 'click', close);
+  on(closeBtn, 'click', () => close());
+  on(panel, 'keydown', e => { if (e.key === 'Escape') close(); });
 
   function appendMsg(text, role = 'bot', time = formatTime()) {
     const div = document.createElement('div');
@@ -569,7 +714,7 @@ function initChatbot() {
       for (const [k, v] of Object.entries(recruitData)) payload.append(k, v);
       if (csrfMeta) payload.append('csrf_token', csrfMeta.content);
       const res  = await fetch('chatbot_apply.php', { method: 'POST', body: payload });
-      const data = await res.json();
+      const data = await leerRespuesta(res);
       hideTyping();
       if (data.type === 'success') {
         appendMsg(
@@ -580,7 +725,7 @@ function initChatbot() {
       } else {
         appendMsg('Hubo un problema al enviar tus datos. Por favor escríbenos a: ' + cfg.emailInfo, 'bot');
       }
-    } catch {
+    } catch (err) {
       hideTyping();
       appendMsg('Error de conexión. Por favor escríbenos a: ' + cfg.emailInfo, 'bot');
     }
@@ -754,9 +899,9 @@ function initChatbot() {
 
     if (msg === 'Solicitar cotización' || msg === 'Ir al formulario de cotización') {
       appendMsg(msg, 'user');
-      close();
+      close(false);
       const sec = document.getElementById('cotizacion') || document.getElementById('quote') || document.querySelector('[data-section="cotizacion"]');
-      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+      if (sec) sec.scrollIntoView({ behavior: scrollMode() });
       return;
     }
 
@@ -836,15 +981,15 @@ function initApplyForm() {
 
     try {
       const res  = await fetch('apply.php', { method: 'POST', body: new FormData(form) });
-      const data = await res.json();
+      const data = await leerRespuesta(res);
       showFormMsg(msg, data.type, data.msg);
       if (data.type === 'success') {
         form.reset();
         const fileLabel = form.querySelector('.file-input-label');
         if (fileLabel) fileLabel.innerHTML = '<span>Haz clic aquí</span> para subir tu CV (.pdf o .doc)';
       }
-    } catch {
-      showFormMsg(msg, 'error', 'Error de conexión. Intenta de nuevo.');
+    } catch (err) {
+      showFormMsg(msg, 'error', mensajeErrorEnvio(err));
     } finally {
       btn.innerHTML = original;
       btn.disabled  = false;
@@ -863,11 +1008,11 @@ function initHeroCarousel() {
   slides[0].classList.add('active');
   setTimeout(() => bg.classList.add('loaded'), 100);
 
-  setInterval(() => {
+  if (slides.length > 1) createRotator(bg.closest('.hero') || bg, () => {
     slides[current].classList.remove('active');
     current = (current + 1) % slides.length;
     slides[current].classList.add('active');
-  }, 5000);
+  }, 6000);
 }
 
 /* ── About Carousel ────────────────────────────────────────── */
@@ -875,14 +1020,32 @@ function initAboutCarousel() {
   const imgs = $$('.about__carousel-img');
   if (!imgs.length) return;
 
-  let current = 0;
-  imgs[0].classList.add('active');
+  // Fotos verticales en el marco horizontal: se muestran completas (contain) y los
+  // lados se rellenan con la misma foto desenfocada, en vez de cortarles cabeza y pies.
+  const fills = imgs.map(img => {
+    const fill = document.createElement('div');
+    fill.className = 'about__carousel-fill';
+    fill.setAttribute('aria-hidden', 'true');
+    img.before(fill);
+    const mark = () => {
+      if (img.naturalHeight > img.naturalWidth) {
+        img.classList.add('is-portrait');
+        fill.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")';
+      }
+    };
+    if (img.complete && img.naturalWidth) mark(); else img.addEventListener('load', mark, { once: true });
+    return fill;
+  });
+  const show = (i, on) => { imgs[i].classList.toggle('active', on); fills[i].classList.toggle('active', on); };
 
-  setInterval(() => {
-    imgs[current].classList.remove('active');
+  let current = 0;
+  show(0, true);
+
+  if (imgs.length > 1) createRotator(imgs[0].parentElement, () => {
+    show(current, false);
     current = (current + 1) % imgs.length;
-    imgs[current].classList.add('active');
-  }, 4000);
+    show(current, true);
+  }, 5000);
 }
 
 /* ── File input label update ──────────────────────────────── */
@@ -912,7 +1075,7 @@ function initFilteredScroll() {
   if (!target) return;
   const navHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 72;
   const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
-  window.scrollTo({ top, behavior: 'smooth' });
+  window.scrollTo({ top, behavior: scrollMode() });
 }
 
 /* ── Modal de detalle de vacante ──────────────────────────────── */
@@ -1044,6 +1207,7 @@ function initLegalModals() {
 
 /* ── Init All ──────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
+  window.sharcleanListo = true;   // el <head> quita la clase .js si este archivo no llegó a ejecutarse
   injectSpinStyle();
   initNavbar();
   initSmoothScroll();

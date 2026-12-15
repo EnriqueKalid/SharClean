@@ -498,12 +498,8 @@ a{color:inherit;text-decoration:none}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
-.btn-primary{background:#0284C7;color:#fff}.btn-primary:hover{background:#0369a1}
-.btn-success{background:#16a34a;color:#fff}.btn-success:hover{background:#15803d}
+
 .btn-warn{background:#d97706;color:#fff}.btn-warn:hover{background:#b45309}
-.btn-danger{background:#dc2626;color:#fff}.btn-danger:hover{background:#b91c1c}
-.btn-outline{background:#fff;color:#374151;border:1px solid #d1d5db}.btn-outline:hover{background:#f9fafb}
-.btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
 
 /* Cards */
 .card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:20px;margin-bottom:20px}
@@ -513,7 +509,7 @@ a{color:inherit;text-decoration:none}
 /* Stats */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:20px}
 .stat-box{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);text-align:center}
-.stat-val{font-size:22px;font-weight:800;color:#0284C7;line-height:1.2}
+.stat-val{font-size:22px;font-weight:800;color:var(--brand);line-height:1.2}
 .stat-val.green{color:#16a34a}.stat-val.red{color:#dc2626}
 .stat-lbl{font-size:11px;color:#64748b;margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 
@@ -526,14 +522,14 @@ tr:hover td{background:#f8fafc}
 .td-r{text-align:right}
 .td-c{text-align:center}
 .td-money{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.td-neto{text-align:right;font-weight:800;color:#0284C7;font-size:14px}
+.td-neto{text-align:right;font-weight:800;color:var(--brand);font-size:14px}
 .tfoot-row td{background:#f0f9ff;font-weight:700;border-top:2px solid #bae6fd;font-size:13px}
 
 /* Form */
 .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
 label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px}
 .inp{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit}
-.inp:focus{outline:none;border-color:#0284C7;box-shadow:0 0 0 3px rgba(2,132,199,.12)}
+.inp:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 select.inp{cursor:pointer;background:#fff}
 
 /* Edit panel */
@@ -560,7 +556,7 @@ select.inp{cursor:pointer;background:#fff}
 
 <?php $navTitle = '📋 Nómina'; $activeModule = 'nomina'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="content">
+<div class="content" role="main" id="contenido" tabindex="-1">
 
 <?php if ($pid && $periodo): /* ══════ DETALLE DE PERÍODO ═══════ */ ?>
 
@@ -661,7 +657,7 @@ select.inp{cursor:pointer;background:#fff}
           <?php foreach ($lineas as $i => $l): ?>
             <?php $name = h($l['apellido_paterno'].' '.$l['nombre']) ?>
             <tr id="row-<?= $l['id'] ?>">
-              <td style="color:#94a3b8;font-size:11px;"><?= h($l['numero_empleado'] ?? '') ?></td>
+              <td style="color:var(--muted);font-size:11px;"><?= h($l['numero_empleado'] ?? '') ?></td>
               <td><strong><?= $name ?></strong></td>
               <td style="font-size:12px;color:#64748b;"><?= h($l['departamento'] ?? '—') ?></td>
               <td class="td-money"><?= money($l['salario_diario']) ?></td>
@@ -782,7 +778,7 @@ select.inp{cursor:pointer;background:#fff}
   <!-- Tabla de períodos -->
   <div class="card" style="padding:0;">
     <?php if (empty($periodos)): ?>
-      <p style="padding:40px;text-align:center;color:#94a3b8;">No hay períodos registrados. Cree el primero con el botón de arriba.</p>
+      <p style="padding:40px;text-align:center;color:var(--muted);">No hay períodos registrados. Cree el primero con el botón de arriba.</p>
     <?php else: ?>
     <div class="tbl-wrap">
       <table>
@@ -804,7 +800,7 @@ select.inp{cursor:pointer;background:#fff}
             <td><?= $p['tipo'] === 'quincenal' ? 'Quincenal' : 'Semanal' ?></td>
             <td>
               <strong><?= fd($p['fecha_inicio']) ?></strong>
-              <span style="color:#94a3b8;"> – </span>
+              <span style="color:var(--muted);"> – </span>
               <strong><?= fd($p['fecha_fin']) ?></strong>
             </td>
             <td><?= fd($p['fecha_pago']) ?></td>

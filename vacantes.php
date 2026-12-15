@@ -58,9 +58,11 @@ if ($filterId > 0) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');addEventListener('load',function(){if(!window.sharcleanListo)document.documentElement.classList.remove('js')})</script>
   <link rel="stylesheet" href="css/main.css?v=<?= filemtime(__DIR__ . '/css/main.css') ?>">
 </head>
 <body<?= $bodyAttrs ?>>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 <!-- ── NAVBAR ──────────────────────────────────────────────── -->
 <nav class="navbar solid" role="navigation" aria-label="Navegación principal">
@@ -85,7 +87,7 @@ if ($filterId > 0) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.4 10.72 19.79 19.79 0 01.34 2.1 2 2 0 012.33 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
           Solicitar servicio
         </a>
-        <button class="navbar__hamburger" aria-label="Abrir menú" aria-expanded="false">
+        <button type="button" class="navbar__hamburger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-movil">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -94,7 +96,7 @@ if ($filterId > 0) {
   </div>
 </nav>
 
-<div class="navbar__mobile-menu">
+<div class="navbar__mobile-menu" id="menu-movil">
   <a href="index.php#inicio"     class="navbar__mobile-link">Inicio</a>
   <a href="index.php#servicios"  class="navbar__mobile-link">Servicios</a>
   <a href="index.php#nosotros"   class="navbar__mobile-link">Nosotros</a>
@@ -106,6 +108,8 @@ if ($filterId > 0) {
 
 
 <!-- ── PAGE HERO ───────────────────────────────────────────── -->
+<main id="contenido" tabindex="-1">
+
 <section class="page-hero">
   <div class="container page-hero__content">
     <span class="section-badge" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.90);">
@@ -344,12 +348,14 @@ if ($filterId > 0) {
       </svg>
       Enviar WhatsApp ahora
     </a>
-    <p style="color:rgba(255,255,255,0.60);font-size:0.85rem;margin-top:1rem;">+52 55 3402 8946 · informacion@sharclean.com.mx</p>
+    <p style="color:rgba(255,255,255,0.92);font-size:0.85rem;margin-top:1rem;">+52 55 3402 8946 · informacion@sharclean.com.mx</p>
   </div>
 </section>
 
 
 <!-- ── FOOTER ───────────────────────────────────────────────── -->
+</main>
+
 <footer class="footer" role="contentinfo">
   <div class="container">
     <div class="footer__grid">

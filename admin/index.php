@@ -220,38 +220,34 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 a{color:inherit;text-decoration:none;}
 .body{max-width:1280px;margin:0 auto;padding:24px 16px;}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
-.stat{background:#fff;border-radius:10px;padding:20px 24px;box-shadow:0 1px 3px rgba(0,0,0,.07);}
-.stat-val{font-size:34px;font-weight:800;color:#0284C7;}
+.stat{padding:20px 24px}
+.stat-val{font-size:34px;font-weight:800;color:var(--brand);}
 .stat-lbl{font-size:13px;color:#64748b;margin-top:4px;}
-.stat-sub{font-size:12px;color:#94a3b8;margin-top:2px;}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:2px;}
 .tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;}
 .tab-link{padding:8px 18px;border-radius:8px;color:#64748b;background:#fff;border:1px solid #e2e8f0;font-weight:500;font-size:13px;transition:all .15s;}
-.tab-link:hover{border-color:#0284C7;color:#0284C7;}
-.tab-link.active{background:#0284C7;color:#fff;border-color:#0284C7;}
+.tab-link:hover{border-color:var(--brand);color:var(--brand);}
+.tab-link.active{background:var(--brand);color:#fff;border-color:var(--brand);}
 .cnt{background:#ef4444;color:#fff;border-radius:9999px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:6px;}
-.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.07);overflow:hidden;}
+.card{overflow:hidden}
 .table-wrap{overflow-x:auto;}
 table{width:100%;border-collapse:collapse;}
 th{background:#f8fafc;padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
 td{padding:10px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
 tr:last-child td{border-bottom:none;}
 tr:hover td{background:#f8fafc;}
-.badge{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700;}
+
 .b-new{background:#dbeafe;color:#1d4ed8;}
-.b-read{background:#f1f5f9;color:#94a3b8;}
+.b-read{background:#f1f5f9;color:var(--muted);}
 .b-pending{background:#fef9c3;color:#854d0e;}
 .b-contacted{background:#ffedd5;color:#9a3412;}
 .b-quoted{background:#f3e8ff;color:#7e22ce;}
-.b-closed{background:#f1f5f9;color:#94a3b8;}
+.b-closed{background:#f1f5f9;color:var(--muted);}
 .b-ok{background:#dcfce7;color:#166534;}
 .b-del{background:#fee2e2;color:#991b1b;}
-.btn-sm{padding:5px 10px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;}
-.btn-primary{background:#0284C7;color:#fff;}
-.btn-muted{background:#e2e8f0;color:#475569;}
-.btn-danger{background:#fee2e2;color:#dc2626;}
-.btn-danger:hover{background:#fecaca;}
+
 select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-size:12px;background:#fff;margin-right:4px;}
-.empty{padding:56px;text-align:center;color:#94a3b8;font-size:15px;}
+.empty{padding:56px;text-align:center;color:var(--muted);font-size:15px;}
 .msg-preview{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475569;}
 /* ── Vacantes form ──────────────────────────────────────── */
 .vac-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f1f5f9;}
@@ -260,7 +256,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
 .vf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 .vf-field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:5px;}
 .vf-field input[type=text],.vf-field select,.vf-field textarea{width:100%;padding:8px 10px;border:1.5px solid #e2e8f0;border-radius:6px;font-size:13px;font-family:inherit;outline:none;transition:border-color .15s;background:#fff;}
-.vf-field input[type=text]:focus,.vf-field select:focus,.vf-field textarea:focus{border-color:#0284C7;}
+.vf-field input[type=text]:focus,.vf-field select:focus,.vf-field textarea:focus{border-color:var(--brand);}
 .vf-field textarea{resize:vertical;}
 .vf-span2{grid-column:span 2;}
 .vf-check{grid-column:span 2;display:flex;align-items:center;}
@@ -269,11 +265,11 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
 .vf-actions .btn-sm{text-decoration:none;display:inline-block;}
 .msel{position:relative;}
 .msel-control{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:8px 10px;border:1.5px solid #e2e8f0;border-radius:6px;font-size:13px;background:#fff;cursor:pointer;user-select:none;}
-.msel-control:focus{outline:none;border-color:#0284C7;}
-.msel.open .msel-control{border-color:#0284C7;}
+.msel-control:focus{outline:none;border-color:var(--brand);}
+.msel.open .msel-control{border-color:var(--brand);}
 .msel-text{color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.msel-text.placeholder{color:#94a3b8;}
-.msel-arrow{color:#94a3b8;font-size:11px;transition:transform .15s;flex-shrink:0;}
+.msel-text.placeholder{color:var(--muted);}
+.msel-arrow{color:var(--muted);font-size:11px;transition:transform .15s;flex-shrink:0;}
 .msel.open .msel-arrow{transform:rotate(180deg);}
 .msel-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid #e2e8f0;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.1);padding:6px;z-index:20;}
 .msel.open .msel-menu{display:block;}
@@ -286,13 +282,12 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
 .link-menu__item label{display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:4px;}
 .link-menu__row{display:flex;gap:6px;}
 .link-menu__row input{flex:1;min-width:0;padding:6px 8px;border:1.5px solid #e2e8f0;border-radius:5px;font-size:11px;color:#334155;background:#f8fafc;}
-.link-menu__row button{flex-shrink:0;padding:6px 10px;border:1.5px solid #0284C7;border-radius:5px;font-size:11px;font-weight:600;color:#0284C7;background:#fff;cursor:pointer;}
-.link-menu__row button:hover{background:#0284C7;color:#fff;}
+.link-menu__row button{flex-shrink:0;padding:6px 10px;border:1.5px solid var(--brand);border-radius:5px;font-size:11px;font-weight:600;color:var(--brand);background:#fff;cursor:pointer;}
+.link-menu__row button:hover{background:var(--brand);color:#fff;}
 .acciones-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
 .acciones-row .btn-sm{padding:4px 7px;font-size:11px;white-space:nowrap;}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr);}.vf-grid{grid-template-columns:1fr;}.vf-span2,.vf-check{grid-column:1;}}
-.btn-success{background:#dcfce7;color:#166534;}
-.btn-success:hover{background:#bbf7d0;}
+
 .filter-bar{display:flex;gap:8px;align-items:center;padding:10px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;}
 .filter-bar label{font-size:12px;font-weight:600;color:#64748b;white-space:nowrap;}
 .filter-bar select{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-size:12px;background:#fff;}
@@ -303,7 +298,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
 
 <?php $navTitle = 'Panel de Control'; $activeModule = 'panel'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="body">
+<div class="body" role="main" id="contenido" tabindex="-1">
 
   <!-- Stats -->
   <div class="stats">
@@ -365,8 +360,8 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
             <tr>
               <td><?= $r['id'] ?></td>
               <td><strong><?= h($r['nombre']) ?></strong></td>
-              <td><a href="mailto:<?= h($r['email']) ?>" style="color:#0284C7;"><?= h($r['email']) ?></a></td>
-              <td style="color:#94a3b8;font-size:12px;"><?= h($r['ip_address'] ?? '—') ?></td>
+              <td><a href="mailto:<?= h($r['email']) ?>" style="color:var(--brand);"><?= h($r['email']) ?></a></td>
+              <td style="color:var(--muted);font-size:12px;"><?= h($r['ip_address'] ?? '—') ?></td>
               <td><div class="msg-preview" title="<?= h($r['mensaje']) ?>"><?= h(mb_substr($r['mensaje'], 0, 90)) ?>…</div></td>
               <td style="white-space:nowrap;color:#64748b;font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
               <td><?= cbadge((int)$r['leido']) ?></td>
@@ -395,7 +390,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
           <?php foreach ($rows as $r): ?>
             <tr>
               <td><?= $r['id'] ?></td>
-              <td><strong><?= h($r['nombre']) ?></strong><br><a href="mailto:<?= h($r['email']) ?>" style="color:#0284C7;font-size:12px;"><?= h($r['email']) ?></a></td>
+              <td><strong><?= h($r['nombre']) ?></strong><br><a href="mailto:<?= h($r['email']) ?>" style="color:var(--brand);font-size:12px;"><?= h($r['email']) ?></a></td>
               <td><?= h($r['empresa'] ?: '—') ?></td>
               <td><?= h($r['telefono']) ?></td>
               <td><?= h($r['servicio']) ?></td>
@@ -513,7 +508,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
             <a href="?tab=aplicaciones" class="btn-sm btn-muted" style="text-decoration:none;">✕ Limpiar</a>
           <?php endif; ?>
         </form>
-        <span style="font-size:12px;color:#94a3b8;margin-left:auto;"><?= count($rows) ?> resultado(s)</span>
+        <span style="font-size:12px;color:var(--muted);margin-left:auto;"><?= count($rows) ?> resultado(s)</span>
       </div>
 
       <!-- Header de tabla + botón registrar -->
@@ -543,7 +538,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
               <td>
                 <strong><?= h($r['nombre']) ?></strong>
                 <?php if ($r['email']): ?>
-                  <br><a href="mailto:<?= h($r['email']) ?>" style="color:#0284C7;font-size:12px;"><?= h($r['email']) ?></a>
+                  <br><a href="mailto:<?= h($r['email']) ?>" style="color:var(--brand);font-size:12px;"><?= h($r['email']) ?></a>
                 <?php endif; ?>
               </td>
               <td><?= $r['edad'] ?: '—' ?></td>
@@ -553,9 +548,9 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
               <td><?= abadge($r['estado']) ?></td>
               <td>
                 <?php if ($r['cv_filename']): ?>
-                  <a href="cv.php?f=<?= urlencode($r['cv_filename']) ?>" target="_blank" style="color:#0284C7;font-size:12px;">Ver CV</a>
+                  <a href="cv.php?f=<?= urlencode($r['cv_filename']) ?>" target="_blank" style="color:var(--brand);font-size:12px;">Ver CV</a>
                 <?php else: ?>
-                  <span style="color:#94a3b8;font-size:12px;">—</span>
+                  <span style="color:var(--muted);font-size:12px;">—</span>
                 <?php endif; ?>
               </td>
               <td style="white-space:nowrap;color:#64748b;font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
@@ -649,7 +644,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
                      placeholder="CDMX / EDOMEX">
             </div>
             <div class="vf-field">
-              <label>Link Google Maps <span style="font-weight:400;color:#94a3b8;">(opcional)</span></label>
+              <label>Link Google Maps <span style="font-weight:400;color:var(--muted);">(opcional)</span></label>
               <input type="url" name="maps_url"
                      value="<?= h($editVacante['maps_url'] ?? '') ?>"
                      placeholder="https://maps.app.goo.gl/...">
@@ -661,13 +656,13 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
                      placeholder="https://forms.gle/...">
             </div>
             <div class="vf-field">
-              <label>Salario mínimo <span style="font-weight:400;color:#94a3b8;">(opcional)</span></label>
+              <label>Salario mínimo <span style="font-weight:400;color:var(--muted);">(opcional)</span></label>
               <input type="number" name="rango_salarial_min" min="0" step="1" inputmode="numeric"
                      value="<?= h((string)$editSalMin) ?>"
                      placeholder="Ej. 7000">
             </div>
             <div class="vf-field">
-              <label>Salario máximo <span style="font-weight:400;color:#94a3b8;">(opcional)</span></label>
+              <label>Salario máximo <span style="font-weight:400;color:var(--muted);">(opcional)</span></label>
               <input type="number" name="rango_salarial_max" min="0" step="1" inputmode="numeric"
                      value="<?= h((string)$editSalMax) ?>"
                      placeholder="Ej. 9000">
@@ -682,7 +677,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
               </select>
             </div>
             <div class="vf-field vf-span2">
-              <label>Beneficios <span style="font-weight:400;color:#94a3b8;">(opcional)</span></label>
+              <label>Beneficios <span style="font-weight:400;color:var(--muted);">(opcional)</span></label>
               <textarea name="beneficios" rows="3"
                         placeholder="Ej. Prestaciones de ley, vales de despensa, uniformes, capacitación…"><?= h($editVacante['beneficios'] ?? '') ?></textarea>
             </div>
@@ -729,7 +724,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
       <?php if (empty($rows)): ?>
         <div class="empty">
           Sin vacantes registradas.
-          <a href="?tab=vacantes&form=1" style="color:#0284C7;">Crear la primera</a>
+          <a href="?tab=vacantes&form=1" style="color:var(--brand);">Crear la primera</a>
         </div>
       <?php else: ?>
       <div class="table-wrap">
@@ -771,13 +766,13 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
               <td style="color:#64748b;font-size:12px;">
                 <?= h($r['rango_salarial'] ?: '—') ?>
                 <?php if ($r['rango_salarial']): ?>
-                  <br><span style="color:#94a3b8;"><?= h($r['salario_periodo'] ?? 'Mensual') ?></span>
+                  <br><span style="color:var(--muted);"><?= h($r['salario_periodo'] ?? 'Mensual') ?></span>
                 <?php endif; ?>
               </td>
               <td style="font-size:12px;">
                 <?php if (!empty($r['form_url'])): ?>
                   <a href="<?= h($r['form_url']) ?>" target="_blank" rel="noopener"
-                     style="color:#0284C7;text-decoration:none;" title="Abrir formulario">📋 Ver</a>
+                     style="color:var(--brand);text-decoration:none;" title="Abrir formulario">📋 Ver</a>
                 <?php else: ?>
                   <span style="color:#ef4444;">Sin URL</span>
                 <?php endif; ?>

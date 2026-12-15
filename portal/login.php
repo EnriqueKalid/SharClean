@@ -88,11 +88,12 @@ $marca = portalMarca();
 <style>
 :root{--brand:<?= $marca['color'] ?>}
 *{box-sizing:border-box;margin:0;padding:0}
+input,textarea,select{caret-color:var(--brand);accent-color:var(--brand)}::selection{background:var(--brand-soft,rgba(0,0,0,.1))}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f0f9ff;min-height:100vh;color:#1e293b;-webkit-font-smoothing:antialiased}
 .header{background:var(--brand);color:#fff;padding:16px 24px;display:flex;align-items:center;gap:16px}
 .header img{height:36px;background:#fff;border-radius:8px;padding:3px}
 .header h1{font-size:18px;font-weight:800}
-.header p{font-size:13px;opacity:.85}
+.header p{font-size:13px;font-weight:500}
 .container{max-width:420px;margin:32px auto;padding:0 16px 60px}
 .card{background:#fff;border-radius:18px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:28px}
 .card-title{font-size:20px;font-weight:800;margin-bottom:6px;color:var(--brand)}
@@ -106,7 +107,7 @@ label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6
 .btn-ghost{background:#fff;color:var(--brand);border:1.5px solid color-mix(in srgb,var(--brand) 35%,transparent)}
 .error{background:#fee2e2;color:#991b1b;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:13px;font-weight:600}
 .tabs{display:flex;gap:6px;margin-bottom:22px;background:#f1f5f9;border-radius:12px;padding:4px}
-.tabs a{flex:1;text-align:center;padding:10px;border-radius:9px;font-size:13px;font-weight:700;color:#64748b;text-decoration:none}
+.tabs a{flex:1;text-align:center;padding:12px 10px;border-radius:9px;font-size:13px;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#64748b;text-decoration:none}
 .tabs a.active{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .tip{font-size:13px;color:#64748b;margin-top:18px;text-align:center;line-height:1.6}
 .install{margin-top:16px}
@@ -124,7 +125,7 @@ label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6
   </div>
 </div>
 
-<div class="container">
+<div class="container" role="main" id="contenido">
   <div class="card">
     <div class="card-title">Iniciar sesión</div>
     <div class="card-sub">Marca tu entrada y salida desde tu celular.</div>

@@ -55,8 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tokenValid) {
 }
 
 $empresa = appConfig('empresa_nombre', 'Sharclean');
-$color   = appConfig('sistema_color',  '#0284C7');
-if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $color = '#0284C7';   // se imprime dentro de <style>
+require_once __DIR__ . '/../db/color.php';
+$color   = marcaColores(appConfig('sistema_color', COLOR_MARCA_DEFAULT))['tinta'];   // hex validado: se imprime dentro de <style>
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -70,11 +70,11 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $color = '#0284C7';   // se impr
     .card{background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.08);width:100%;max-width:420px;overflow:hidden}
     .card-header{background:<?= h($color) ?>;padding:28px 32px}
     .card-header h1{color:#fff;font-size:20px;font-weight:700;margin-bottom:4px}
-    .card-header p{color:rgba(255,255,255,.8);font-size:13px}
+    .card-header p{color:#fff;opacity:.92;font-size:13px}
     .card-body{padding:32px}
     .field{margin-bottom:18px}
     .field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
-    .field input{width:100%;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .15s}
+    .field input{width:100%;padding:11px 14px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit;transition:border-color .15s}
     .field input:focus{outline:none;border-color:<?= h($color) ?>;box-shadow:0 0 0 3px <?= h($color) ?>22}
     .btn{width:100%;padding:11px;border:none;border-radius:8px;background:<?= h($color) ?>;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s}
     .btn:hover{opacity:.9}
@@ -82,9 +82,9 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $color = '#0284C7';   // se impr
     .alert-error{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
     .alert-invalid{background:#fef9c3;color:#713f12;border:1px solid #fde047}
     .alert-success{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;font-size:15px;text-align:center;padding:20px}
-    .hint{font-size:11px;color:#94a3b8;margin-top:5px}
+    .hint{font-size:11px;color:#64748b;margin-top:5px}
     .back{display:block;text-align:center;margin-top:18px;font-size:13px;color:#64748b;text-decoration:none}
-    .back:hover{color:#0284C7}
+    .back:hover{color:<?= h($color) ?>}
     strong.user{font-family:monospace;background:#f1f5f9;padding:1px 6px;border-radius:4px}
   </style>
 </head>
@@ -134,13 +134,13 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $color = '#0284C7';   // se impr
 
     <form method="post" action="reset_password.php?token=<?= urlencode($token) ?>">
       <div class="field">
-        <label>Nueva contraseña</label>
-        <input type="password" name="pass1" required autofocus placeholder="Mínimo 8 caracteres">
-        <span class="hint">Usa letras, números y símbolos para mayor seguridad.</span>
+        <label for="rp-pass1">Nueva contraseña</label>
+        <input type="password" name="pass1" id="rp-pass1" required autofocus autocomplete="new-password" aria-describedby="rp-pass1-hint" placeholder="Mínimo 8 caracteres">
+        <span class="hint" id="rp-pass1-hint">Usa letras, números y símbolos para mayor seguridad.</span>
       </div>
       <div class="field">
-        <label>Confirmar contraseña</label>
-        <input type="password" name="pass2" required placeholder="Repite la contraseña">
+        <label for="rp-pass2">Confirmar contraseña</label>
+        <input type="password" name="pass2" id="rp-pass2" required autocomplete="new-password" placeholder="Repite la contraseña">
       </div>
       <button type="submit" class="btn">Guardar nueva contraseña</button>
     </form>

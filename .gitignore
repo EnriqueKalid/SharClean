@@ -10,3 +10,6 @@ error_log
 # Logo subido desde Configuración (vive solo en el servidor)
 images/brand/*
 !images/brand/.htaccess
+
+# Evidencias de revisión de diseño (capturas cuadro por cuadro, pesadas)
+.impeccable/review/

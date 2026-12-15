@@ -14,8 +14,9 @@ if (!function_exists('h')) {
 $_u     = adminUser();
 $_mod   = $activeModule ?? '';
 $_logo  = '../' . appConfig('sistema_logo', 'images/logo.png');
-$_brand = appConfig('sistema_color', '#0284C7');
-if (!preg_match('/^#[0-9a-fA-F]{6}$/', $_brand)) $_brand = '#0284C7';   // va dentro de <style>: solo hex válido
+require_once __DIR__ . '/../db/color.php';
+// Versión accesible del color configurado (texto blanco encima ≥4.5:1). Hex validado: va dentro de <style>.
+$_brand = marcaColores(appConfig('sistema_color', COLOR_MARCA_DEFAULT))['tinta'];
 $_title = trim(preg_replace('/^[^\p{L}\p{N}]+/u', '', (string)($navTitle ?? 'Admin')));
 
 preg_match_all('/(?<!\p{L})\p{L}/u', $_u['nombre'], $_m);
@@ -61,6 +62,9 @@ $_groups = [
 ?>
 <style>:root{--brand:<?= $_brand ?>}</style>
 <script>try{if(localStorage.getItem('sb-collapsed')==='1')document.documentElement.classList.add('sb-collapsed')}catch(e){}</script>
+
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<script src="assets/a11y.js?v=<?= @filemtime(__DIR__ . '/assets/a11y.js') ?>" defer></script>
 
 <aside class="sb" id="sb" aria-label="Menú principal">
   <a class="sb-user" href="mi_perfil.php" title="Mi perfil">

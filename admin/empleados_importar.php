@@ -346,24 +346,16 @@ $db->close();
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px;}
 a{color:inherit;text-decoration:none;}
 .body{max-width:900px;margin:0 auto;padding:24px 16px;}
-.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.07);overflow:hidden;margin-bottom:20px;}
+.card{overflow:hidden;margin-bottom:20px}
 .card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f1f5f9;}
 .card-header h2{font-size:15px;font-weight:700;color:#1e293b;}
 .card-body{padding:20px;}
-.btn-sm{padding:7px 14px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;display:inline-block;}
-.btn-primary{background:#0284C7;color:#fff;}
-.btn-primary:hover{background:#0369a1;}
-.btn-muted{background:#e2e8f0;color:#475569;}
-.btn-muted:hover{background:#cbd5e1;}
-.btn-outline{background:#fff;color:#0284C7;border:1.5px solid #bae6fd;}
-.btn-outline:hover{background:#f0f9ff;}
+
 .hint{font-size:13px;color:#64748b;line-height:1.6;margin-bottom:14px;}
 .hint code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:12px;}
 .hint ul{margin:6px 0 6px 20px;}
 input[type=file]{display:block;margin:14px 0;font-size:13px;}
-.alert{padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13px;}
-.alert-success{background:#dcfce7;color:#166534;border:1px solid #bbf7d0;}
-.alert-error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;}
+
 .summary{display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap;}
 .summary div{flex:1;min-width:140px;background:#f8fafc;border-radius:8px;padding:14px;text-align:center;}
 .summary .num{font-size:26px;font-weight:800;}
@@ -379,7 +371,7 @@ input[type=file]{display:block;margin:14px 0;font-size:13px;}
 
 <?php $navTitle = '👥 Empleados'; $activeModule = 'empleados'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="body">
+<div class="body" role="main" id="contenido" tabindex="-1">
 
   <div class="card">
     <div class="card-header">

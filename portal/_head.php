@@ -6,7 +6,7 @@
 $_m = portalMarca();
 ?>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="<?= h($_m['color']) ?>">
+<meta name="theme-color" content="<?= h($_m['color_base']) ?>">
 <link rel="manifest" href="manifest.php">
 <link rel="icon" href="icono.php?s=192" type="image/png">
 <link rel="apple-touch-icon" href="icono.php?s=180">

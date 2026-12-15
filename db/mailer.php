@@ -49,7 +49,8 @@ function emailLayout(string $title, string $content): string
     $empresa = function_exists('appConfig') ? appConfig('empresa_nombre',  'Sharclean')                          : 'Sharclean';
     $giro    = function_exists('appConfig') ? appConfig('empresa_giro',    'Limpieza y Mantenimiento Profesional'): 'Limpieza y Mantenimiento Profesional';
     $emailPie= function_exists('appConfig') ? appConfig('empresa_email_info','informacion@sharclean.com.mx')     : 'informacion@sharclean.com.mx';
-    $color   = function_exists('appConfig') ? appConfig('sistema_color',   '#0284C7')                            : '#0284C7';
+    require_once __DIR__ . '/color.php';
+    $color   = marcaColores(function_exists('appConfig') ? appConfig('sistema_color', COLOR_MARCA_DEFAULT) : COLOR_MARCA_DEFAULT)['tinta'];
 
     return <<<HTML
 <!DOCTYPE html>
@@ -61,13 +62,13 @@ function emailLayout(string $title, string $content): string
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;">
     <tr><td style="background:$color;padding:24px 32px;border-radius:12px 12px 0 0;">
       <p style="margin:0;font-size:22px;font-weight:700;color:#fff;">$empresa</p>
-      <p style="margin:4px 0 0;font-size:12px;color:rgba(255,255,255,0.75);">$giro</p>
+      <p style="margin:4px 0 0;font-size:12px;color:#ffffff;">$giro</p>
     </td></tr>
     <tr><td style="background:#fff;padding:32px;border-radius:0 0 12px 12px;line-height:1.75;">
       $content
     </td></tr>
     <tr><td style="padding:20px;text-align:center;">
-      <p style="margin:0;font-size:12px;color:#94a3b8;">© $year $empresa &middot; $emailPie</p>
+      <p style="margin:0;font-size:12px;color:#64748b;">© $year $empresa &middot; $emailPie</p>
     </td></tr>
   </table>
 </td></tr>

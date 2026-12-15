@@ -123,18 +123,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $link = appBaseUrl() . '/admin/reset_password.php?token=' . urlencode($token);
 
         $nombre = h($row['nombre']);
+        require_once __DIR__ . '/../db/color.php';
+        $btnColor = marcaColores(appConfig('sistema_color', COLOR_MARCA_DEFAULT))['tinta'];
         $html   = emailLayout('Restablecer contraseña', <<<HTML
 <h2 style="margin:0 0 16px;font-size:20px;">Restablecer contraseña</h2>
 <p>Hola <strong>$nombre</strong>,</p>
 <p>Recibiste este correo porque se solicitó restablecer la contraseña de tu cuenta en el sistema administrativo de Sharclean.</p>
 <p style="margin:24px 0;">
   <a href="$link"
-     style="display:inline-block;background:#0284C7;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;">
+     style="display:inline-block;background:$btnColor;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;">
     Restablecer contraseña
   </a>
 </p>
 <p style="font-size:13px;color:#64748b;">El enlace expira en <strong>1 hora</strong>. Si no solicitaste este cambio, ignora este mensaje.</p>
-<p style="font-size:12px;color:#94a3b8;word-break:break-all;">Si el botón no funciona, copia este enlace en tu navegador:<br>$link</p>
+<p style="font-size:12px;color:#64748b;word-break:break-all;">Si el botón no funciona, copia este enlace en tu navegador:<br>$link</p>
 HTML);
         $sent = sendMail($row['email'], 'Restablecer contraseña – Sharclean Admin', $html);
         header('Location: usuarios.php?tab=usuarios&reset_ok=' . ($sent ? '1' : '0')); exit;
@@ -188,7 +190,7 @@ a{color:inherit;text-decoration:none}
 /* Tabs */
 .tabs{display:flex;gap:2px;border-bottom:2px solid #e2e8f0;margin-bottom:24px}
 .tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit}
-.tab-btn.active{color:#0284C7;border-bottom-color:#0284C7;font-weight:600}
+.tab-btn.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
 .tab-btn:hover:not(.active){color:#1e293b;background:#f1f5f9;border-radius:6px 6px 0 0}
 /* Cards */
 .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden;margin-bottom:20px}
@@ -206,16 +208,13 @@ tr:hover td{background:#f8fafc}
 .field{margin-bottom:0}
 .field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 .field input,.field select{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;font-family:inherit;background:#fff;transition:border-color .15s}
-.field input:focus,.field select:focus{outline:none;border-color:#0284C7;box-shadow:0 0 0 3px rgba(2,132,199,.1)}
-.field-hint{font-size:11px;color:#94a3b8;margin-top:4px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.field-hint{font-size:11px;color:var(--muted);margin-top:4px}
 .check-row{display:flex;align-items:center;gap:8px;margin-top:8px}
 .check-row input{width:auto}
 /* Buttons */
 .btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;border:none;cursor:pointer;font-size:13px;font-family:inherit;font-weight:500;transition:background .15s}
-.btn-primary{background:#0284C7;color:#fff}.btn-primary:hover{background:#0369a1}
-.btn-outline{background:#fff;color:#475569;border:1px solid #cbd5e1}.btn-outline:hover{background:#f1f5f9}
-.btn-danger{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}.btn-danger:hover{background:#fecaca}
-.btn-sm{padding:4px 10px;font-size:12px}
+
 .btn-grp{display:flex;gap:6px;flex-wrap:wrap}
 /* Badges */
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
@@ -226,9 +225,8 @@ tr:hover td{background:#f8fafc}
 .perm-tag{display:inline-block;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;padding:2px 7px;border-radius:5px;font-size:11px;margin:2px}
 /* Alerts */
 .alert{padding:12px 16px;border-radius:8px;margin-bottom:20px;font-size:13px}
-.alert-success{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
-.alert-error{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
-.no-data{padding:48px;text-align:center;color:#94a3b8;font-size:13px}
+
+.no-data{padding:48px;text-align:center;color:var(--muted);font-size:13px}
 .me-badge{font-size:10px;background:#fef9c3;color:#854d0e;padding:1px 5px;border-radius:4px;margin-left:4px}
 .u-name{display:inline-flex;align-items:center;gap:10px}
 .u-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 30px;display:inline-grid;place-items:center;background:#e0f2fe;color:#0369a1;font-weight:700;font-size:12px;text-transform:uppercase}
@@ -241,7 +239,7 @@ $navTitle    = '👤 Usuarios';
 $activeModule = 'usuarios';
 require __DIR__ . '/_nav.php';
 ?>
-<div class="body">
+<div class="body" role="main" id="contenido" tabindex="-1">
 
   <?php if ($savedMsg): ?>
     <div class="alert alert-success">✓ Usuario guardado correctamente.</div>
@@ -356,7 +354,7 @@ require __DIR__ . '/_nav.php';
             </span>
           </td>
           <td style="font-family:monospace;font-size:13px"><?= h($u['username']) ?></td>
-          <td><?= $u['email'] ? h($u['email']) : '<span style="color:#94a3b8">—</span>' ?></td>
+          <td><?= $u['email'] ? h($u['email']) : '<span style="color:var(--muted)">—</span>' ?></td>
           <td>
             <span class="badge <?= $u['perfil_slug']==='super_admin'?'badge-blue':'badge-gray' ?>">
               <?= h($u['perfil']) ?>
@@ -412,7 +410,7 @@ require __DIR__ . '/_nav.php';
   <div class="card">
     <div class="card-head">
       <h3>Perfiles del sistema</h3>
-      <span style="font-size:12px;color:#94a3b8">Los perfiles predeterminados no se pueden editar</span>
+      <span style="font-size:12px;color:var(--muted)">Los perfiles predeterminados no se pueden editar</span>
     </div>
     <table>
       <thead><tr>
@@ -426,7 +424,7 @@ require __DIR__ . '/_nav.php';
         <tr>
           <td>
             <strong><?= h($p['nombre']) ?></strong><br>
-            <span style="font-size:11px;color:#94a3b8;font-family:monospace"><?= h($p['slug']) ?></span>
+            <span style="font-size:11px;color:var(--muted);font-family:monospace"><?= h($p['slug']) ?></span>
           </td>
           <td style="font-size:13px;color:#64748b"><?= h($p['descripcion'] ?? '') ?></td>
           <td>

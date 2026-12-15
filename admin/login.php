@@ -108,10 +108,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($db)) $db->close();
 }
 
+require_once __DIR__ . '/../db/color.php';
+$brand    = colorTinta(COLOR_MARCA_DEFAULT);
 $logoPath = 'images/logo.png';
 try {
     require_once __DIR__ . '/../db/app_config.php';
     $logoPath = appConfig('sistema_logo', 'images/logo.png');
+    $brand    = marcaColores(appConfig('sistema_color', COLOR_MARCA_DEFAULT))['tinta'];
     $empresa  = appConfig('empresa_nombre', 'Admin');
 } catch (Throwable $e) {
     $empresa = 'Admin';
@@ -124,24 +127,25 @@ try {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Iniciar sesión – <?= htmlspecialchars($empresa, ENT_QUOTES, 'UTF-8') ?></title>
 <style>
+:root{--brand:<?= $brand ?>;--brand-hover:color-mix(in srgb,var(--brand) 82%,#000)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;}
 .card{background:#fff;border-radius:14px;padding:40px;box-shadow:0 4px 24px rgba(0,0,0,.10);width:100%;max-width:380px;}
 .logo{text-align:center;margin-bottom:32px}
 .logo img{height:48px;margin-bottom:10px}
-.logo h1{color:#0284C7;font-size:22px;font-weight:800}
+.logo h1{color:var(--brand);font-size:22px;font-weight:800}
 .logo p{color:#64748b;font-size:13px;margin-top:4px}
 label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
-input{width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:7px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
-input:focus{border-color:#0284C7;box-shadow:0 0 0 3px rgba(2,132,199,.1)}
+input{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:7px;font-size:16px;font-family:inherit;outline:none;transition:border-color .15s}
+input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 12%,transparent)}
 .fg{margin-bottom:18px}
-.btn{width:100%;padding:11px;background:#0284C7;color:#fff;border:none;border-radius:7px;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;font-family:inherit}
-.btn:hover{background:#0369a1}
+.btn{width:100%;padding:11px;background:var(--brand);color:#fff;border:none;border-radius:7px;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;font-family:inherit}
+.btn:hover{background:var(--brand-hover)}
 .err{background:#fee2e2;color:#991b1b;padding:10px 14px;border-radius:7px;font-size:13px;margin-bottom:16px;border:1px solid #fecaca}
 </style>
 </head>
 <body>
-<div class="card">
+<main class="card">
   <div class="logo">
     <img src="../<?= htmlspecialchars($logoPath, ENT_QUOTES, 'UTF-8') ?>" alt="" onerror="this.style.display='none'">
     <h1><?= htmlspecialchars($empresa, ENT_QUOTES, 'UTF-8') ?></h1>
@@ -164,6 +168,6 @@ input:focus{border-color:#0284C7;box-shadow:0 0 0 3px rgba(2,132,199,.1)}
     </div>
     <button type="submit" class="btn">Iniciar sesión</button>
   </form>
-</div>
+</main>
 </body>
 </html>

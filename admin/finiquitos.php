@@ -318,25 +318,20 @@ if ($view === 'list') {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finiquitos – Sharclean Admin</title>
 <style>
-:root{--primary:#0284C7;--primary-dark:#0369A1;--danger:#DC2626;--success:#16A34A;--warn:#D97706;--gray:#64748B;--light:#F8FAFC;--border:#E2E8F0;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,.1)}
+:root{--primary:var(--brand);--primary-dark:var(--brand-hover);--danger:#DC2626;--success:#16A34A;--warn:#D97706;--gray:#64748B;--light:#F8FAFC;--border:#E2E8F0;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,.1)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px}
 .container{max-width:1200px;margin:24px auto;padding:0 16px}
-.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;box-shadow:var(--shadow)}
+.card{padding:20px;margin-bottom:20px}
 .card-title{font-size:16px;font-weight:600;margin-bottom:16px;color:#0f172a}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:none;border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:500;text-decoration:none;transition:.2s}
-.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
-.btn-success{background:var(--success);color:#fff}.btn-success:hover{background:#15803d}
-.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#b91c1c}
-.btn-outline{background:#fff;border:1px solid var(--border);color:#475569}.btn-outline:hover{border-color:#94a3b8;background:#f8fafc}
-.btn-sm{padding:5px 10px;font-size:12px}
+
 .btn:disabled{opacity:.5;cursor:not-allowed}
 table{width:100%;border-collapse:collapse}
 th{background:#f8fafc;padding:10px 12px;text-align:left;font-size:12px;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border)}
 td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
 tr:last-child td{border-bottom:none}
 tr:hover td{background:#fafbfc}
-.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+
 .badge-gray{background:#f1f5f9;color:var(--gray)}.badge-blue{background:#eff6ff;color:#1d4ed8}.badge-green{background:#f0fdf4;color:#15803d}
 .badge-fin{background:#eff6ff;color:#1d4ed8}.badge-liq{background:#fef3c7;color:#92400e}
 .form-row{display:grid;gap:14px;margin-bottom:14px}
@@ -345,11 +340,10 @@ tr:hover td{background:#fafbfc}
 .form-row.cols-4{grid-template-columns:1fr 1fr 1fr 1fr}
 label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px}
 input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:#fff;color:#1e293b}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px var(--brand-soft)}
 textarea{resize:vertical;min-height:80px}
 .hint{font-size:11px;color:var(--gray);margin-top:3px}
-.alert{padding:12px 16px;border-radius:var(--radius);margin-bottom:16px;font-size:13px}
-.alert-error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
+
 .preview-box{background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .salary-info{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px}
 .salary-stat{text-align:center;background:#fff;border:1px solid var(--border);border-radius:6px;padding:10px 16px;min-width:100px}
@@ -383,7 +377,7 @@ textarea{resize:vertical;min-height:80px}
 
 <?php $navTitle = '💼 Finiquitos y Liquidaciones'; $activeModule = 'finiquitos'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="container">
+<div class="container" role="main" id="contenido" tabindex="-1">
 
 <?php /* ═══════════════════════════ LIST VIEW ═══════════════════════════ */ ?>
 <?php if ($view === 'list'): ?>

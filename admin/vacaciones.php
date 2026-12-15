@@ -194,16 +194,13 @@ a{color:inherit;text-decoration:none}
 .content{max-width:1400px;margin:0 auto;padding:24px 20px}
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:20px}
 .stat-box{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);text-align:center}
-.stat-val{font-size:28px;font-weight:800;color:#0284C7;line-height:1.2}
+.stat-val{font-size:28px;font-weight:800;color:var(--brand);line-height:1.2}
 .stat-val.warn{color:#d97706}.stat-val.green{color:#16a34a}.stat-val.red{color:#dc2626}
 .stat-lbl{font-size:11px;color:#64748b;margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:20px}
+.card{margin-bottom:20px}
 .filter-bar{display:flex;gap:8px;align-items:center;padding:14px 20px;flex-wrap:wrap;border-bottom:1px solid #f1f5f9}
 .filter-bar select,.filter-bar input{padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;background:#fff;font-family:inherit}
-.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:.15s}
-.btn-success{background:#16a34a;color:#fff}.btn-success:hover{background:#15803d}
-.btn-danger{background:#dc2626;color:#fff}.btn-danger:hover{background:#b91c1c}
-.btn-outline{background:#fff;color:#374151;border:1.5px solid #d1d5db}.btn-outline:hover{background:#f9fafb}
+
 .btn-link{background:#dbeafe;color:#1d4ed8}.btn-link:hover{background:#bfdbfe}
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:900px}
@@ -212,7 +209,7 @@ td{padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;vertical-ali
 tr:hover td{background:#fafbfc}
 .td-c{text-align:center}
 .balance-mini{font-size:11px;color:#64748b;margin-top:2px}
-.balance-mini strong{color:#0284C7}
+.balance-mini strong{color:var(--brand)}
 /* Modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center;display:none}
 .modal-overlay.open{display:flex}
@@ -221,7 +218,7 @@ tr:hover td{background:#fafbfc}
 .modal p{font-size:13px;color:#64748b;margin-bottom:16px;line-height:1.6}
 .modal label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px}
 .modal textarea{width:100%;padding:8px 10px;border:1.5px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical;min-height:80px;margin-bottom:14px}
-.modal textarea:focus{outline:none;border-color:#0284C7}
+.modal textarea:focus{outline:none;border-color:var(--brand)}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end}
 #toast{position:fixed;bottom:24px;right:24px;z-index:999;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;display:none;box-shadow:0 4px 20px rgba(0,0,0,.15)}
 #toast.ok{background:#dcfce7;color:#166534}
@@ -233,7 +230,7 @@ tr:hover td{background:#fafbfc}
 
 <?php $navTitle = '🏖 Vacaciones y Permisos'; $activeModule = 'vacaciones'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="content">
+<div class="content" role="main" id="contenido" tabindex="-1">
 
   <!-- Stats -->
   <div class="stats-row">
@@ -306,7 +303,7 @@ tr:hover td{background:#fafbfc}
         </thead>
         <tbody>
           <?php if (empty($incidencias)): ?>
-            <tr><td colspan="10" style="text-align:center;padding:40px;color:#94a3b8;">No hay solicitudes con los filtros seleccionados.</td></tr>
+            <tr><td colspan="10" style="text-align:center;padding:40px;color:var(--muted);">No hay solicitudes con los filtros seleccionados.</td></tr>
           <?php endif ?>
           <?php foreach ($incidencias as $inc): ?>
             <?php
@@ -314,16 +311,16 @@ tr:hover td{background:#fafbfc}
             $nombre = h($inc['apellido_paterno'].' '.$inc['nombre']);
             ?>
             <tr>
-              <td style="color:#94a3b8;font-size:11px;"><?= $inc['id'] ?></td>
+              <td style="color:var(--muted);font-size:11px;"><?= $inc['id'] ?></td>
               <td>
                 <strong><?= $nombre ?></strong><br>
-                <span style="font-size:11px;color:#94a3b8;"><?= h($inc['numero_empleado']) ?></span>
+                <span style="font-size:11px;color:var(--muted);"><?= h($inc['numero_empleado']) ?></span>
               </td>
               <td style="font-size:12px;color:#64748b;"><?= h($inc['departamento'] ?? '—') ?></td>
               <td><?= tbadge($inc['tipo'], $TIPOS) ?></td>
               <td>
                 <?= fd($inc['fecha_inicio']) ?><br>
-                <span style="color:#94a3b8;font-size:11px;">al <?= fd($inc['fecha_fin']) ?></span>
+                <span style="color:var(--muted);font-size:11px;">al <?= fd($inc['fecha_fin']) ?></span>
               </td>
               <td class="td-c" style="font-weight:700;"><?= (int)$inc['dias'] ?></td>
               <td>
@@ -348,7 +345,7 @@ tr:hover td{background:#fafbfc}
                     <button class="btn btn-danger"  onclick="openRechazar(<?= $inc['id'] ?>, '<?= $nombre ?>')">❌ Rechazar</button>
                   </div>
                 <?php else: ?>
-                  <span style="font-size:12px;color:#94a3b8;"><?= fd($inc['fecha_respuesta'] ?? null) ?></span>
+                  <span style="font-size:12px;color:var(--muted);"><?= fd($inc['fecha_respuesta'] ?? null) ?></span>
                 <?php endif ?>
               </td>
             </tr>

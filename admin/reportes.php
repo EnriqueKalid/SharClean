@@ -305,20 +305,17 @@ a{color:inherit;text-decoration:none}
 /* Tabs */
 .tabs{display:flex;gap:2px;border-bottom:2px solid #e2e8f0;margin-bottom:24px}
 .tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;font-family:inherit}
-.tab-btn.active{color:#0284C7;border-bottom-color:#0284C7;font-weight:600}
+.tab-btn.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
 .tab-btn:hover:not(.active){color:#1e293b;background:#f1f5f9;border-radius:6px 6px 0 0}
 /* Filtros */
 .filter-bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}
 .filter-bar label{font-size:12px;color:#64748b;display:flex;flex-direction:column;gap:4px}
 .filter-bar input,.filter-bar select{padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;background:#fff;font-family:inherit}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-family:inherit;font-weight:500;transition:background .15s}
-.btn-primary{background:#0284C7;color:#fff}.btn-primary:hover{background:#0369a1}
-.btn-outline{background:#fff;color:#475569;border:1px solid #cbd5e1}.btn-outline:hover{background:#f1f5f9}
-.btn-sm{padding:5px 10px;font-size:12px}
+
 /* Stats */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
 .stat-card{background:#fff;border-radius:10px;padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.stat-card .val{font-size:28px;font-weight:800;color:#0284C7}
+.stat-card .val{font-size:28px;font-weight:800;color:var(--brand)}
 .stat-card .lbl{font-size:12px;color:#64748b;margin-top:2px}
 /* Tabla */
 .tbl-wrap{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
@@ -344,7 +341,7 @@ tr:hover td{background:#f8fafc}
 .dept-card h4{font-size:13px;font-weight:700;margin-bottom:10px;color:#1e293b}
 .dept-card .row-stat{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid #f1f5f9}
 .dept-card .row-stat:last-child{border:none;font-weight:700}
-.no-data{padding:48px;text-align:center;color:#94a3b8;font-size:13px}
+.no-data{padding:48px;text-align:center;color:var(--muted);font-size:13px}
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=3">
 </head>
@@ -352,7 +349,7 @@ tr:hover td{background:#f8fafc}
 
 <?php $navTitle = '📊 Reportes'; $activeModule = 'reportes'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="body">
+<div class="body" role="main" id="contenido" tabindex="-1">
 
   <!-- Tabs — solo muestra las que el usuario tiene permiso -->
   <?php

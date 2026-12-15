@@ -84,27 +84,26 @@ a{color:inherit;text-decoration:none}
 .body{padding:28px;max-width:1000px;margin:0 auto}
 .head-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 .head-row p{color:#64748b;font-size:13px;flex:1;min-width:240px}
-.card{background:#fff;border:1px solid #e6e9f0;border-radius:14px;margin-bottom:18px;overflow:hidden}
+.card{margin-bottom:18px;overflow:hidden}
 .card-head{padding:14px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
 .card-head h3{font-size:14px;font-weight:700}
-.card-head span{font-size:12px;color:#94a3b8}
+.card-head span{font-size:12px;color:var(--muted)}
 .row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #f1f5f9}
 .row:last-child{border-bottom:none}
 .row.off{opacity:.5}
 .row-main{flex:1;min-width:0}
 .row-main strong{font-weight:600}
-.row-main small{display:block;color:#94a3b8;font-size:12px;margin-top:2px}
-.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-left:6px;vertical-align:1px}
+.row-main small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.badge{margin-left:6px;vertical-align:1px}
 .b-req{background:#fee2e2;color:#b91c1c}
 .b-opt{background:#f1f5f9;color:#64748b}
-.b-off{background:#f1f5f9;color:#94a3b8}
+.b-off{background:#f1f5f9;color:var(--muted)}
 .uses{font-size:12px;color:#64748b;white-space:nowrap}
 .actions{display:flex;gap:6px;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1px solid transparent;cursor:pointer;font:inherit;font-size:13px;font-weight:600;background:none;white-space:nowrap}
-.btn-primary{background:var(--brand);color:#fff}.btn-primary:hover{filter:brightness(.92)}
+.btn{background:none}
+.btn-primary:hover{filter:brightness(.92)}
 .btn-ghost{border-color:#e2e8f0;color:#475569;background:#fff}.btn-ghost:hover{background:#f8fafc}
-.btn-danger{color:#b91c1c;border-color:#fecaca;background:#fff}.btn-danger:hover{background:#fef2f2}
-.btn-sm{padding:5px 10px;font-size:12px}
+
 details.edit summary{list-style:none;cursor:pointer}
 details.edit summary::-webkit-details-marker{display:none}
 .edit-form{display:grid;grid-template-columns:2fr 1.4fr 80px;gap:10px;padding:14px 18px;background:#f8fafc;border-bottom:1px solid #f1f5f9}
@@ -114,9 +113,7 @@ details.edit summary::-webkit-details-marker{display:none}
 .edit-form input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .edit-form .chk{display:flex;align-items:center;gap:8px;font-size:13px}
 .edit-form .foot{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
-.alert{padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:13px}
-.alert-ok{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
-.alert-err{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+
 @media (max-width:640px){.edit-form{grid-template-columns:1fr}.row{flex-wrap:wrap}.actions{width:100%;justify-content:flex-end}}
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=3">
@@ -124,7 +121,7 @@ details.edit summary::-webkit-details-marker{display:none}
 <body>
 <?php $navTitle = 'Catálogo de documentos'; $activeModule = 'empleados'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="body">
+<div class="body" role="main" id="contenido" tabindex="-1">
   <?php if ($sinMigrar): ?>
     <div class="alert alert-err">Ejecute primero <code>db/migrate_expediente_v1.sql</code> para habilitar el expediente digital.</div>
   <?php else: ?>

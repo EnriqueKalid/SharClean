@@ -119,7 +119,7 @@ $html = emailLayout("Nuevo candidato vía Chatbot – $nombre", "
     <td style='padding:8px 12px;'>" . htmlspecialchars($disponibilidad, ENT_QUOTES, 'UTF-8') . "</td>
   </tr>
 </table>
-<p style='margin:0;font-size:12px;color:#94a3b8;'>Recibido desde el chatbot de reclutamiento – " . date('d/m/Y H:i') . "</p>
+<p style='margin:0;font-size:12px;color:#64748b;'>Recibido desde el chatbot de reclutamiento – " . date('d/m/Y H:i') . "</p>
 ");
 
 sendMail($cfgEmailInfo, "Nuevo candidato Chatbot – $nombre | $cfgEmpresa", $html);

@@ -226,8 +226,8 @@ if ($view === 'incidencias') {
 $db->close();
 
 /* Helpers de vista */
-$fechaLabel = date('l d \d\e F \d\e Y', strtotime($fecha));
-$mesLabel   = date('F Y', strtotime($mes_ini));
+$fechaLabel = fechaEs('l d \d\e F \d\e Y', strtotime($fecha));
+$mesLabel   = fechaEs('F Y', strtotime($mes_ini));
 $prevFecha  = date('Y-m-d', strtotime($fecha . ' -1 day'));
 $nextFecha  = date('Y-m-d', strtotime($fecha . ' +1 day'));
 $prevMes    = date('Y-m', strtotime($mes_ini . ' -1 month'));
@@ -246,23 +246,23 @@ a{color:inherit;text-decoration:none;}
 .body{max-width:1500px;margin:0 auto;padding:20px 16px;}
 /* Stats */
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;}
-.stat{background:#fff;border-radius:10px;padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,.07);}
-.stat-val{font-size:28px;font-weight:800;color:#0284C7;}
+.stat{padding:16px 20px}
+.stat-val{font-size:28px;font-weight:800;color:var(--brand);}
 .stat-lbl{font-size:12px;color:#64748b;margin-top:3px;}
 /* Tabs */
 .tabs{display:flex;gap:6px;margin-bottom:16px;}
 .tab-link{padding:8px 18px;border-radius:8px;color:#64748b;background:#fff;border:1px solid #e2e8f0;font-weight:500;font-size:13px;}
-.tab-link:hover{border-color:#0284C7;color:#0284C7;}
-.tab-link.active{background:#0284C7;color:#fff;border-color:#0284C7;}
+.tab-link:hover{border-color:var(--brand);color:var(--brand);}
+.tab-link.active{background:var(--brand);color:#fff;border-color:var(--brand);}
 /* Cards */
 .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.07);overflow:hidden;margin-bottom:16px;}
 .card-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap;gap:8px;}
 .card-header h2{font-size:14px;font-weight:700;}
 /* Nav fecha */
-.date-nav{display:flex;align-items:center;gap:8px;}
-.date-nav a,.date-nav input{padding:5px 10px;border-radius:6px;border:1.5px solid #e2e8f0;font-size:13px;background:#fff;cursor:pointer;}
-.date-nav a{color:#475569;}
-.date-nav a:hover{border-color:#0284C7;color:#0284C7;}
+.date-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.date-nav a:not(.btn),.date-nav input{padding:5px 10px;border-radius:6px;border:1.5px solid #e2e8f0;font-size:13px;background:#fff;cursor:pointer;}
+.date-nav a:not(.btn){color:#475569;}
+.date-nav a:not(.btn):hover{border-color:var(--brand);color:var(--brand);}
 /* Filtros */
 .filter-bar{display:flex;gap:8px;align-items:center;padding:10px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;}
 .filter-bar select{padding:5px 8px;border-radius:5px;border:1.5px solid #e2e8f0;font-size:12px;background:#fff;}
@@ -275,26 +275,21 @@ tr:last-child td{border-bottom:none;}
 tr:hover td{background:#f8fafc;}
 /* Form elements */
 .inp-sm{padding:5px 7px;border:1.5px solid #e2e8f0;border-radius:5px;font-size:12px;font-family:inherit;outline:none;background:#fff;}
-.inp-sm:focus{border-color:#0284C7;}
+.inp-sm:focus{border-color:var(--brand);}
 select.inp-sm{min-width:130px;}
 input[type=time].inp-sm{width:100px;}
 input[type=text].inp-sm{width:180px;}
 /* Buttons */
 .btn{padding:5px 11px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;}
-.btn-primary{background:#0284C7;color:#fff;}
-.btn-primary:hover{background:#0369a1;}
-.btn-muted{background:#e2e8f0;color:#475569;}
-.btn-muted:hover{background:#cbd5e1;}
-.btn-danger{background:#fee2e2;color:#dc2626;}
-.btn-success{background:#dcfce7;color:#166534;}
+
 .btn-warning{background:#fef9c3;color:#854d0e;}
 /* Roster */
 .emp-name{font-weight:600;font-size:13px;}
-.emp-sub{font-size:11px;color:#94a3b8;margin-top:1px;}
+.emp-sub{font-size:11px;color:var(--muted);margin-top:1px;}
 .num-emp{font-size:11px;font-weight:700;color:#7c3aed;background:#ede9fe;padding:1px 6px;border-radius:3px;}
 .retardo-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:#fef3c7;color:#92400e;}
 .chk-audit{display:inline-flex;gap:6px;align-items:center;font-size:11px;color:#0369a1;background:#f0f9ff;padding:2px 8px;border-radius:5px;border:1px solid #bae6fd;}
-.chk-audit a{color:#0284C7;text-decoration:underline;}
+.chk-audit a{color:var(--brand);text-decoration:underline;}
 /* Resumen grid */
 .res-cell{display:block;text-align:center;font-size:10px;font-weight:700;padding:3px 2px;border-radius:3px;min-width:22px;}
 .res-empty{background:#f8fafc;color:#cbd5e1;}
@@ -303,8 +298,8 @@ input[type=text].inp-sm{width:180px;}
 .inc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;}
 .inc-field label{display:block;font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;}
 .vf-inp{width:100%;padding:6px 8px;border:1.5px solid #e2e8f0;border-radius:5px;font-size:13px;font-family:inherit;outline:none;background:#fff;}
-.vf-inp:focus{border-color:#0284C7;}
-.empty{padding:48px;text-align:center;color:#94a3b8;font-size:14px;}
+.vf-inp:focus{border-color:var(--brand);}
+.empty{padding:48px;text-align:center;color:var(--muted);font-size:14px;}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr);}.inc-grid{grid-template-columns:repeat(2,1fr);}}
 @media(max-width:580px){.stats{grid-template-columns:repeat(2,1fr);}}
 </style>
@@ -314,7 +309,7 @@ input[type=text].inp-sm{width:180px;}
 
 <?php $navTitle = '📅 Asistencia'; $activeModule = 'asistencia'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="body">
+<div class="body" role="main" id="contenido" tabindex="-1">
 
   <!-- Stats -->
   <div class="stats">
@@ -332,7 +327,7 @@ input[type=text].inp-sm{width:180px;}
     </div>
     <div class="stat">
       <div class="stat-val" style="color:#6d28d9;"><?= number_format($horasExtraMes, 1) ?></div>
-      <div class="stat-lbl">Hrs extra <?= date('M', strtotime($mes_ini)) ?></div>
+      <div class="stat-lbl">Hrs extra <?= fechaEs('M', strtotime($mes_ini)) ?></div>
     </div>
     <div class="stat">
       <div class="stat-val" style="color:#0f766e;"><?= $cActivos ?></div>
@@ -359,7 +354,7 @@ input[type=text].inp-sm{width:180px;}
           <form method="get" style="display:contents;">
             <input type="hidden" name="view"   value="dia">
             <input type="hidden" name="f_dept" value="<?= $f_dept ?>">
-            <input type="date" name="fecha" class="inp-sm" value="<?= h($fecha) ?>" onchange="this.form.submit()">
+            <input type="date" name="fecha" class="inp-sm" aria-label="Fecha a consultar" value="<?= h($fecha) ?>" onchange="this.form.submit()">
           </form>
           <a href="?view=dia&fecha=<?= $nextFecha ?>&f_dept=<?= $f_dept ?>">Siguiente ›</a>
           <a href="?view=dia&fecha=<?= date('Y-m-d') ?>" class="btn btn-primary">Hoy</a>
@@ -391,7 +386,7 @@ input[type=text].inp-sm{width:180px;}
           <?php endforeach; ?>
         </select>
       </form>
-      <span style="margin-left:auto;font-size:12px;color:#94a3b8;"><?= count($roster) ?> empleado(s)</span>
+      <span style="margin-left:auto;font-size:12px;color:var(--muted);"><?= count($roster) ?> empleado(s)</span>
     </div>
 
     <?php if (empty($roster)): ?>
@@ -432,7 +427,7 @@ input[type=text].inp-sm{width:180px;}
                 <span class="hora-fields">
                   <input type="time" name="hora_entrada" class="inp-sm"
                          value="<?= h(substr($r['hora_entrada'] ?? $r['hora_entrada_esperada'] ?? '08:00:00', 0, 5)) ?>">
-                  <span style="color:#94a3b8;">→</span>
+                  <span style="color:var(--muted);">→</span>
                   <input type="time" name="hora_salida"  class="inp-sm"
                          value="<?= h(substr($r['hora_salida'] ?? '', 0, 5)) ?>">
                 </span>
@@ -550,7 +545,7 @@ input[type=text].inp-sm{width:180px;}
             <th>Dept</th>
             <?php for ($d = 1; $d <= $diasEnMes; $d++): ?>
               <?php $dow = (int)date('N', strtotime("$mes-" . str_pad((string)$d,2,'0',STR_PAD_LEFT))); ?>
-              <th style="<?= in_array($dow,[6,7]) ? 'color:#94a3b8;' : '' ?>;min-width:28px;"><?= $d ?></th>
+              <th style="<?= in_array($dow,[6,7]) ? 'color:var(--muted);' : '' ?>;min-width:28px;"><?= $d ?></th>
             <?php endfor; ?>
             <th>Días</th><th>Faltas</th><th>H.Extra</th>
           </tr>
@@ -570,7 +565,7 @@ input[type=text].inp-sm{width:180px;}
               <div style="font-size:12px;font-weight:600;"><?= h($emp['nombre_completo']) ?></div>
               <span class="num-emp"><?= h($emp['numero_empleado']) ?></span>
             </td>
-            <td style="font-size:11px;color:#94a3b8;white-space:nowrap;"><?= h($emp['dept_nombre'] ?? '—') ?></td>
+            <td style="font-size:11px;color:var(--muted);white-space:nowrap;"><?= h($emp['dept_nombre'] ?? '—') ?></td>
             <?php for ($d = 1; $d <= $diasEnMes; $d++):
               $celda = $pivotData[$emp['id']][$d] ?? null;
               $dow   = (int)date('N', strtotime("$mes-" . str_pad((string)$d,2,'0',STR_PAD_LEFT)));
@@ -661,10 +656,10 @@ input[type=text].inp-sm{width:180px;}
         <tbody>
         <?php foreach ($incidencias as $i): ?>
           <tr>
-            <td style="color:#94a3b8;font-size:12px;"><?= $i['id'] ?></td>
+            <td style="color:var(--muted);font-size:12px;"><?= $i['id'] ?></td>
             <td>
               <strong style="font-size:13px;"><?= h($i['emp_nombre']) ?></strong>
-              <div style="font-size:11px;color:#94a3b8;"><?= h($i['numero_empleado']) ?></div>
+              <div style="font-size:11px;color:var(--muted);"><?= h($i['numero_empleado']) ?></div>
             </td>
             <td><?= tbadge($i['tipo']) ?></td>
             <td style="font-size:12px;white-space:nowrap;"><?= fd($i['fecha_inicio']) ?></td>

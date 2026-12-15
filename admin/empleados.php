@@ -505,18 +505,18 @@ $barra = function (int $hechos, int $total): string {
 body{font-size:14px}
 a{color:inherit;text-decoration:none}
 .body{max-width:1280px;margin:0 auto;padding:28px}
-.muted{color:#94a3b8}
+.muted{color:var(--muted)}
 /* Stats */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
-.stat{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:18px 20px}
+.stat{padding:18px 20px}
 .stat-val{font-size:30px;font-weight:750;letter-spacing:-.02em;color:#0f172a}
 .stat-lbl{font-size:13px;color:#475569;margin-top:2px;font-weight:600}
-.stat-sub{font-size:12px;color:#94a3b8;margin-top:2px}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:2px}
 .stat:first-child .stat-val{color:var(--brand)}
 /* Toolbar */
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
 .search{position:relative;flex:1;min-width:220px;max-width:360px}
-.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#94a3b8}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
 .search input{width:100%;padding:9px 12px 9px 36px;border:1px solid #e2e8f0;border-radius:10px;font:inherit;background:#fff}
 .toolbar select{padding:9px 10px;border:1px solid #e2e8f0;border-radius:10px;font:inherit;font-size:13px;background:#fff}
 .search input:focus,.toolbar select:focus,.vf-inp:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
@@ -534,7 +534,7 @@ tbody tr[data-href]{cursor:pointer;transition:background .12s}
 tbody tr[data-href]:hover td{background:#f8fafc}
 .who{display:flex;align-items:center;gap:12px;min-width:220px}
 .who strong{display:block;font-weight:600;color:#0f172a}
-.who small{display:block;font-size:12px;color:#94a3b8;margin-top:1px}
+.who small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
 .av{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#e0f2fe;color:#0369a1;font-weight:700;font-size:13px}
 .av-lg{width:84px;height:84px;flex-basis:84px;font-size:28px;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--brand-soft)}
 .num-emp{font-size:11px;font-weight:700;color:#7c3aed;background:#ede9fe;padding:1px 7px;border-radius:5px;margin-left:6px;vertical-align:1px}
@@ -550,11 +550,9 @@ tbody tr[data-href]:hover td{background:#f8fafc}
 .exp-none{color:#cbd5e1}
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid transparent;cursor:pointer;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;background:none;transition:background .15s,filter .15s}
-.btn-primary{background:var(--brand);color:#fff}.btn-primary:hover{filter:brightness(.92)}
+.btn-primary:hover{filter:brightness(.92)}
 .btn-ghost{background:#fff;border-color:#e2e8f0;color:#334155}.btn-ghost:hover{background:#f8fafc}
-.btn-danger{background:#fff;border-color:#fecaca;color:#dc2626}.btn-danger:hover{background:#fef2f2}
-.btn-success{background:#fff;border-color:#bbf7d0;color:#166534}.btn-success:hover{background:#f0fdf4}
-.btn-sm{padding:5px 10px;font-size:12px;border-radius:8px}
+
 .btn[disabled]{opacity:.5;cursor:default}
 .row-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center}
 .row-actions form{display:inline}
@@ -581,19 +579,16 @@ tbody tr[data-href]:hover td{background:#f8fafc}
 .vf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .vf-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .vf-field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:5px}
-.vf-field label span{font-weight:400;color:#94a3b8}
+.vf-field label span{font-weight:400;color:var(--muted)}
 .vf-inp{width:100%;padding:9px 11px;border:1px solid #dbe1ea;border-radius:9px;font:inherit;font-size:14px;background:#fff;transition:border-color .15s}
 textarea.vf-inp{resize:vertical}
 .vf-span2{grid-column:span 2}.vf-span3{grid-column:span 3}
 .save-bar{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;padding:14px 24px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-top:1px solid #f1f5f9}
 .save-bar[hidden]{display:none}
-.save-bar .meta{margin-left:auto;font-size:12px;color:#94a3b8}
+.save-bar .meta{margin-left:auto;font-size:12px;color:var(--muted)}
 .from-candidate-banner{background:#ede9fe;border:1px solid #c4b5fd;border-radius:10px;padding:10px 14px;margin:16px 24px 0;font-size:13px;color:#6d28d9}
-.alert{padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px}
-.alert-ok{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
-.alert-err{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
-.alert-info{background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd}
-.empty{padding:56px;text-align:center;color:#94a3b8;font-size:15px}
+
+.empty{padding:56px;text-align:center;color:var(--muted);font-size:15px}
 /* Autorregistro */
 .reg-review{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:20px 24px;border:1.5px solid #fde68a;background:#fffbeb;border-radius:14px;margin-bottom:16px}
 .reg-review img,.reg-review .ref-img{width:120px;height:120px;border-radius:14px;object-fit:cover;flex:0 0 120px}
@@ -640,19 +635,19 @@ dialog#cam-dialog::backdrop{background:rgba(15,23,42,.6)}
 .exp-cat h4{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.07em;color:#64748b;padding:16px 24px 6px}
 .doc{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:12px 24px;border-top:1px solid #f6f7f9}
 .doc-state{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
-.doc-state.ok{background:#dcfce7;color:#15803d}.doc-state.req{background:#fee2e2;color:#dc2626}.doc-state.opt{background:#f1f5f9;color:#94a3b8}
+.doc-state.ok{background:#dcfce7;color:#15803d}.doc-state.req{background:#fee2e2;color:#dc2626}.doc-state.opt{background:#f1f5f9;color:var(--muted)}
 .doc-name{font-weight:600;color:#0f172a}
 .doc-name .tag{font-size:10px;font-weight:700;color:#b91c1c;background:#fee2e2;padding:1px 6px;border-radius:99px;margin-left:6px;vertical-align:1px}
-.doc-desc{font-size:12px;color:#94a3b8;margin-top:2px}
+.doc-desc{font-size:12px;color:var(--muted);margin-top:2px}
 .files{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .file{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border:1px solid #e6e9f0;border-radius:10px;background:#fff;max-width:100%}
 .file-thumb{width:40px;height:40px;border-radius:7px;object-fit:cover;background:#f1f5f9;display:grid;place-items:center;font-size:10px;font-weight:800;color:#dc2626;flex:0 0 40px}
 .file-info{min-width:0;font-size:12px;line-height:1.35}
 .file-info a{display:block;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
 .file-info a:hover{color:var(--brand)}
-.file-info span{color:#94a3b8}
+.file-info span{color:var(--muted)}
 .file form{display:inline}
-.file .x{border:none;background:none;color:#94a3b8;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
+.file .x{border:none;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
 .file .x:hover{background:#fef2f2;color:#dc2626}
 .up-btn input{display:none}
 .extra-form{display:flex;gap:8px;flex-wrap:wrap;padding:14px 24px 20px}
@@ -670,7 +665,7 @@ $activeModule = 'empleados';
 require __DIR__ . '/_nav.php';
 ?>
 
-<div class="body">
+<div class="body" role="main" id="contenido" tabindex="-1">
 
   <?php foreach ($flash['ok'] ?? [] as $m): ?><div class="alert alert-ok">✓ <?= h($m) ?></div><?php endforeach ?>
   <?php foreach ($flash['err'] ?? [] as $m): ?><div class="alert alert-err">✗ <?= h($m) ?></div><?php endforeach ?>
@@ -841,7 +836,7 @@ require __DIR__ . '/_nav.php';
             <div class="vf-field">
               <label>C.P.</label>
               <input type="text" id="cp-input" name="cp" class="vf-inp" maxlength="5" inputmode="numeric" value="<?= $v('cp') ?>" placeholder="06600">
-              <span id="cp-status" style="font-size:11px;color:#94a3b8;"></span>
+              <span id="cp-status" style="font-size:11px;color:var(--muted);"></span>
             </div>
             <div class="vf-field" id="colonia-wrap">
               <label>Colonia</label>
@@ -1213,7 +1208,7 @@ require __DIR__ . '/_nav.php';
             </td>
             <td>
               <?= h($e['puesto_nombre'] ?: '—') ?>
-              <?php if ($e['dept_nombre']): ?><div style="font-size:12px;color:#94a3b8;"><?= h($e['dept_nombre']) ?></div><?php endif; ?>
+              <?php if ($e['dept_nombre']): ?><div style="font-size:12px;color:var(--muted);"><?= h($e['dept_nombre']) ?></div><?php endif; ?>
             </td>
             <td><?= ctbadge($e['tipo_contrato']) ?></td>
             <td style="white-space:nowrap;font-size:13px;color:#64748b;"><?= fd($e['fecha_ingreso']) ?></td>
@@ -1294,7 +1289,7 @@ require __DIR__ . '/_nav.php';
       </form>
       <?php endif ?>
     </div>
-    <p style="font-size:12px;color:#94a3b8">Si la liga se compartió de más, genera una nueva o desactívala.
+    <p style="font-size:12px;color:var(--muted)">Si la liga se compartió de más, genera una nueva o desactívala.
        Acceso al portal para quien ya está activo: <strong><?= h(appBaseUrl() . '/portal/login.php') ?></strong></p>
   </div>
 </dialog>

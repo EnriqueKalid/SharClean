@@ -270,10 +270,11 @@ $pasos = ['identificar' => 1, 'codigo' => 2, 'datos' => 3, 'listo' => 4];
 <style>
 :root{--brand:<?= $marca['color'] ?>;--brand-soft:color-mix(in srgb,var(--brand) 12%,transparent)}
 *{box-sizing:border-box;margin:0;padding:0}
+input,textarea,select{caret-color:var(--brand);accent-color:var(--brand)}::selection{background:var(--brand-soft,rgba(0,0,0,.1))}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f0f9ff;min-height:100vh;color:#1e293b;-webkit-font-smoothing:antialiased}
 .header{background:var(--brand);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:14px}
 .header img{height:34px;background:#fff;border-radius:8px;padding:3px}
-.header h1{font-size:17px;font-weight:800}.header p{font-size:13px;opacity:.85}
+.header h1{font-size:17px;font-weight:800}.header p{font-size:13px;font-weight:500}
 .container{max-width:520px;margin:24px auto;padding:0 16px 60px}
 .card{background:#fff;border-radius:18px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:24px}
 .steps{display:flex;gap:6px;margin-bottom:20px}
@@ -283,7 +284,7 @@ h2{font-size:20px;font-weight:800;color:#0f172a;margin-bottom:6px}
 .sub{font-size:14px;color:#64748b;margin-bottom:20px;line-height:1.5}
 .section{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin:24px 0 12px}
 label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px}
-label small{font-weight:400;color:#94a3b8}
+label small{font-weight:400;color:#64748b}
 .inp{width:100%;padding:13px 14px;border:1.5px solid #d1d5db;border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
 .inp:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .inp[readonly]{background:#f8fafc;color:#475569}
@@ -331,7 +332,7 @@ dialog#cam-dialog::backdrop{background:rgba(15,23,42,.7)}
   <div><h1>Activa tu cuenta</h1><p><?= h($marca['empresa']) ?> – Portal del colaborador</p></div>
 </div>
 
-<div class="container">
+<div class="container" role="main" id="contenido">
   <div class="card">
     <?php if ($step !== 'cerrado' && $step !== 'listo'): ?>
       <div class="steps"><?php for ($i = 1; $i <= 3; $i++): ?><span class="<?= $pasos[$step] >= $i ? 'on' : '' ?>"></span><?php endfor ?></div>
@@ -387,9 +388,9 @@ dialog#cam-dialog::backdrop{background:rgba(15,23,42,.7)}
       <input type="hidden" name="paso" value="datos">
 
       <div class="fg">
-        <label>Nombre completo</label>
-        <input class="inp" readonly value="<?= h(trim($emp['nombre'] . ' ' . $emp['apellido_paterno'] . ' ' . ($emp['apellido_materno'] ?? ''))) ?>">
-        <label style="font-weight:400;color:#94a3b8;margin-top:6px">¿Está mal escrito? Avísale a Recursos Humanos.</label>
+        <label for="reg-nombre">Nombre completo</label>
+        <input class="inp" id="reg-nombre" readonly aria-describedby="reg-nombre-nota" value="<?= h(trim($emp['nombre'] . ' ' . $emp['apellido_paterno'] . ' ' . ($emp['apellido_materno'] ?? ''))) ?>">
+        <p id="reg-nombre-nota" style="font-size:13px;color:#64748b;margin-top:6px">¿Está mal escrito? Avísale a Recursos Humanos.</p>
       </div>
 
       <div class="section">Datos personales</div>
@@ -432,7 +433,7 @@ dialog#cam-dialog::backdrop{background:rgba(15,23,42,.7)}
       <div class="row2">
         <div class="fg"><label for="cp-input">Código postal</label>
           <input class="inp" id="cp-input" name="cp" required inputmode="numeric" maxlength="5" pattern="\d{5}" value="<?= $val('cp') ?>">
-          <small id="cp-status" style="font-size:12px;color:#94a3b8"></small></div>
+          <small id="cp-status" style="font-size:12px;color:#64748b"></small></div>
         <div class="fg" id="colonia-wrap"><label for="colonia-input">Colonia</label>
           <input class="inp" id="colonia-input" name="colonia" required maxlength="120" value="<?= $val('colonia') ?>"></div>
       </div>

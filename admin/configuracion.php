@@ -5,6 +5,7 @@ requirePermiso('configuracion');
 require_once __DIR__ . '/../db/csrf.php';
 require_once __DIR__ . '/../db/cp_import.php';
 require_once __DIR__ . '/../db/foto_upload.php';
+require_once __DIR__ . '/../db/color.php';
 $db = getAdminDB();
 
 function fetchAll($result): array {
@@ -109,7 +110,7 @@ a{color:inherit;text-decoration:none}
 /* Tabs */
 .tabs{display:flex;gap:2px;border-bottom:2px solid #e2e8f0;margin-bottom:28px}
 .tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit}
-.tab-btn.active{color:#0284C7;border-bottom-color:#0284C7;font-weight:600}
+.tab-btn.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
 .tab-btn:hover:not(.active){color:#1e293b;background:#f1f5f9;border-radius:6px 6px 0 0}
 /* Formulario */
 .card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.07);padding:28px 32px;margin-bottom:20px}
@@ -117,25 +118,25 @@ a{color:inherit;text-decoration:none}
 .field{margin-bottom:18px}
 .field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 .field input,.field textarea,.field select{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;transition:border-color .15s}
-.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:#0284C7;box-shadow:0 0 0 3px rgba(2,132,199,.1)}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .field textarea{resize:vertical;min-height:80px}
 .field input[type=color]{height:42px;padding:4px 8px;cursor:pointer}
-.field-hint{font-size:11px;color:#94a3b8;margin-top:4px}
+.field-hint{display:block;font-size:11px;color:#64748b;margin-top:4px}
+.color-hint{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.4}
+.color-hint .swatch{flex:none;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-family:inherit;font-weight:600}
-.btn-primary{background:#0284C7;color:#fff}.btn-primary:hover{background:#0369a1}
+
 /* Logo preview */
 .logo-preview{display:flex;align-items:center;gap:16px;margin-bottom:16px}
 .logo-preview img{max-height:56px;max-width:200px;border:1px solid #e2e8f0;border-radius:8px;padding:6px;background:#f8fafc}
 .logo-preview span{font-size:12px;color:#64748b}
 /* Alert */
 .alert{padding:12px 16px;border-radius:8px;margin-bottom:20px;font-size:13px}
-.alert-success{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
-.alert-error{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+
 /* Password toggle */
 .pass-wrap{position:relative}
 .pass-wrap input{padding-right:44px}
-.pass-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94a3b8;font-size:18px;line-height:1}
+.pass-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=3">
 </head>
@@ -143,7 +144,7 @@ a{color:inherit;text-decoration:none}
 
 <?php $navTitle = '⚙️ Configuración'; $activeModule = 'configuracion'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="body">
+<div class="body" role="main" id="contenido" tabindex="-1">
 
   <?php if ($savedMsg): ?>
     <div class="alert alert-success">✓ Configuración guardada correctamente.</div>
@@ -181,7 +182,17 @@ a{color:inherit;text-decoration:none}
     } elseif ($tipo === 'textarea') {
       echo '<textarea id="'.h($clave).'" name="'.h($clave).'" rows="3">'.h($val).'</textarea>';
     } elseif ($tipo === 'color') {
-      echo '<input type="color" id="'.h($clave).'" name="'.h($clave).'" value="'.h($val).'">';
+      echo '<input type="color" id="'.h($clave).'" name="'.h($clave).'" value="'.h($val).'" aria-describedby="'.h($clave).'-hint">';
+      // Botones, encabezados y títulos usan la versión accesible del color (db/color.php)
+      $_mc = marcaColores($val);
+      echo '<span class="field-hint color-hint" id="'.h($clave).'-hint">';
+      if ($_mc['tinta'] === $_mc['base']) {
+        echo 'Este color se lee bien con texto blanco y se usa tal cual.';
+      } else {
+        echo '<span class="swatch" style="background:'.h($_mc['tinta']).'"></span>'
+           . 'Para que el texto se lea bien, botones y títulos usan una versión más oscura: <strong>'.h($_mc['tinta']).'</strong>.';
+      }
+      echo '</span>';
     } else {
       echo '<input type="'.h($tipo).'" id="'.h($clave).'" name="'.h($clave).'" value="'.h($val).'">';
     }
@@ -289,7 +300,7 @@ a{color:inherit;text-decoration:none}
         <input type="file" id="cp_file" name="cp_file" accept=".zip,.txt" required>
         <span class="field-hint">
           Descárguelo en <a href="https://www.correosdemexico.gob.mx/SSLServicios/ConsultaCP/CodigoPostal_Exportar.aspx"
-          target="_blank" rel="noopener" style="color:#0284C7;text-decoration:underline">Correos de México</a>
+          target="_blank" rel="noopener" style="color:var(--brand);text-decoration:underline">Correos de México</a>
           eligiendo <em>Todos</em> los estados y formato <em>TXT</em>. Suba el .zip tal cual o el CPdescarga.txt.
           La importación reemplaza el catálogo completo.
         </span>

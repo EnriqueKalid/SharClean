@@ -5,17 +5,17 @@
 
 /* ── Design Tokens ─────────────────────────────────────────── */
 :root {
-  --primary:        #0284C7;
-  --primary-dark:   #0369A1;
+  --primary:        #0369A1;   /* texto y botones: 5.9:1 con blanco (antes #0284C7, 4.1:1) */
+  --primary-dark:   #075985;
   --primary-light:  #38BDF8;
-  --secondary:      #059669;
-  --secondary-dark: #047857;
+  --secondary:      #047857;   /* 5.5:1 con blanco (antes #059669, 3.8:1) */
+  --secondary-dark: #065F46;
   --accent:         #F59E0B;
   --accent-dark:    #D97706;
   --dark:           #0F172A;
   --dark-2:         #1E293B;
   --gray:           #64748B;
-  --gray-light:     #94A3B8;
+  --gray-light:     #94A3B8;   /* solo bordes/decoración: 2.6:1 sobre blanco, no sirve para texto */
   --light:          #F1F5F9;
   --white:          #FFFFFF;
   --danger:         #EF4444;
@@ -82,6 +82,31 @@ button, input, textarea, select {
   background: transparent;
 }
 button { cursor: pointer; }
+
+/* ── Foco visible (teclado) ───────────────────────────────────
+   El reset de arriba quita el outline de botones y campos; aquí se
+   devuelve un anillo claro solo para navegación con teclado. Sobre
+   fondos oscuros se usa el azul claro para que siga contrastando. */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.navbar :focus-visible,
+.navbar__mobile-menu :focus-visible,
+.hero :focus-visible,
+.page-hero :focus-visible,
+.quote :focus-visible,
+.vacantes-preview :focus-visible,
+.wa-cta :focus-visible,
+.footer :focus-visible,
+.chatbot__header :focus-visible { outline-color: var(--white); }
+.form-input:focus-visible, .form-select:focus-visible, .form-textarea:focus-visible { outline-offset: 1px; }
+[tabindex="-1"]:focus { outline: none; }   /* destinos de salto (main, secciones): no son controles */
+
+.skip-link {
+  position: fixed; top: 0.75rem; left: 0.75rem; z-index: 2000;
+  padding: 0.7rem 1.1rem; border-radius: var(--radius-sm);
+  background: var(--primary); color: var(--white); font-weight: 600;
+  transform: translateY(-160%); transition: transform var(--transition-fast);
+}
+.skip-link:focus { transform: none; }
 h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
 
 /* ── Utility Classes ────────────────────────────────────────── */
@@ -180,13 +205,16 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
 .animate-pulse  { animation: pulse 2s ease infinite; }
 .animate-float  { animation: float 3s ease infinite; }
 
-/* Scroll-reveal */
-.reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.65s ease, transform 0.65s ease; }
-.reveal.visible { opacity: 1; transform: translateY(0); }
-.reveal-left  { opacity: 0; transform: translateX(-32px); transition: opacity 0.65s ease, transform 0.65s ease; }
-.reveal-left.visible  { opacity: 1; transform: translateX(0); }
-.reveal-right { opacity: 0; transform: translateX(32px);  transition: opacity 0.65s ease, transform 0.65s ease; }
-.reveal-right.visible { opacity: 1; transform: translateX(0); }
+/* Scroll-reveal — solo se oculta si el JS está activo (html.js); sin JS el contenido se ve */
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
+:where(.js .reveal, .js .reveal-left, .js .reveal-right) {   /* :where = prioridad 0: el hover propio de cada tarjeta le gana */
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+}
+:where(.js .reveal)       { transform: translateY(24px); }
+:where(.js .reveal-left)  { transform: translateX(-32px); }
+:where(.js .reveal-right) { transform: translateX(32px); }
+:where(.js .reveal.visible, .js .reveal-left.visible, .js .reveal-right.visible) { opacity: 1; transform: none; }
 .reveal-delay-1 { transition-delay: 0.1s; }
 .reveal-delay-2 { transition-delay: 0.2s; }
 .reveal-delay-3 { transition-delay: 0.3s; }
@@ -349,6 +377,9 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   display: none; flex-direction: column; gap: 0.25rem;
   border-bottom: 1px solid rgba(255,255,255,0.08);
   box-shadow: var(--shadow-xl);
+  z-index: 999;                                   /* sobre el contenido de la página, bajo la barra */
+  max-height: calc(100dvh - var(--nav-height));   /* celular horizontal: el menú se desplaza */
+  overflow-y: auto; overscroll-behavior: contain;
 }
 .navbar__mobile-menu.open { display: flex; }
 .navbar__mobile-link {
@@ -427,7 +458,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   margin-bottom: 1.5rem;
   animation: fadeInUp 0.5s ease 0.1s both;
 }
-.hero__badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--secondary); animation: pulse 2s ease infinite; }
+.hero__badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--secondary); animation: pulse 2s ease 3; }
 .hero__title {
   font-size: clamp(2.2rem, 6vw, var(--font-size-6xl));
   font-weight: 900;
@@ -443,7 +474,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: shimmer 3s linear infinite;
+  animation: shimmer 3s linear 2;   /* dos pasadas y se detiene */
 }
 .hero__subtitle {
   font-size: clamp(var(--font-size-base), 2vw, var(--font-size-xl));
@@ -493,18 +524,18 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
 }
 .hero__stat-label {
   font-size: var(--font-size-sm);
-  color: rgba(255,255,255,0.60);
+  color: rgba(255,255,255,0.85);
   margin-top: 0.2rem;
 }
 .hero__scroll {
   position: absolute; bottom: 2rem; left: 42%; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-  color: rgba(255,255,255,0.50);
+  color: rgba(255,255,255,0.80);
   font-size: var(--font-size-xs);
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  animation: bounce 2s ease infinite;
+  animation: bounce 2s ease infinite;   /* invita a bajar (quieta con "reducir movimiento") */
   z-index: 2;
 }
 .hero__scroll svg { width: 20px; height: 20px; }
@@ -713,6 +744,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
 .quote__header { text-align: center; margin-bottom: 3rem; }
 .quote__header .section-badge { background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.85); }
 .quote__header .section-title { color: var(--white); }
+.quote__header .section-title span { color: var(--primary-light); }   /* fondo oscuro: el azul claro es el que contrasta (8:1) */
 .quote__header .section-subtitle { color: rgba(255,255,255,0.65); margin-inline: auto; }
 .quote__form {
   background: rgba(255,255,255,0.05);
@@ -740,14 +772,14 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   font-size: var(--font-size-sm);
   transition: all var(--transition-fast);
 }
-.form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.35); }
+.form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.60); }
 .form-input:focus, .form-select:focus, .form-textarea:focus {
   border-color: var(--primary-light);
   background: rgba(255,255,255,0.12);
   box-shadow: 0 0 0 3px rgba(56,189,248,0.20);
 }
 .form-select option { background: var(--dark-2); color: var(--white); }
-.form-select optgroup { background: var(--dark-2); color: rgba(255,255,255,0.45); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.form-select optgroup { background: var(--dark-2); color: rgba(255,255,255,0.70); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 .form-textarea { resize: vertical; min-height: 100px; }
 .form-input.error, .form-select.error, .form-textarea.error { border-color: var(--danger); }
 .form-error { font-size: var(--font-size-xs); color: #FCA5A5; margin-top: 0.25rem; }
@@ -758,7 +790,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   border: 1.5px solid rgba(15,23,42,0.10);
   color: var(--dark);
 }
-.form-input--light::placeholder, .form-textarea--light::placeholder { color: var(--gray-light); }
+.form-input--light::placeholder, .form-textarea--light::placeholder { color: var(--gray); }
 .form-input--light:focus, .form-textarea--light:focus {
   border-color: var(--primary);
   background: var(--white);
@@ -778,7 +810,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
 
 /* ── Clients ─────────────────────────────────────────────────── */
 .clients { background: var(--white); padding-block: 4rem; }
-.clients__title { font-size: var(--font-size-sm); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-light); text-align: center; margin-bottom: 2.5rem; }
+.clients__title { font-size: var(--font-size-sm); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); text-align: center; margin-bottom: 2.5rem; }
 .clients__grid {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
   gap: 1.5rem 2.5rem;
@@ -872,12 +904,12 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   gap: 2rem;
 }
 .vacantes-preview__text .section-title { color: var(--white); }
-.vacantes-preview__text .section-subtitle { color: rgba(255,255,255,0.75); margin-inline: 0; }
-.vacantes-preview__text .section-badge { background: rgba(255,255,255,0.15); color: var(--white); }
+.vacantes-preview__text .section-subtitle { color: rgba(255,255,255,0.92); margin-inline: 0; }
+.vacantes-preview__text .section-badge { background: rgba(0,0,0,0.18); color: var(--white); }
 .vacantes-preview__actions { display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; }
 .vacantes-preview__wa {
   display: flex; align-items: center; gap: 0.6rem;
-  color: rgba(255,255,255,0.80);
+  color: rgba(255,255,255,0.92);
   font-size: var(--font-size-sm);
   font-weight: 500;
   transition: color var(--transition-fast);
@@ -901,7 +933,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   border: 1px solid transparent;
   transition: all var(--transition-base);
 }
-.contact__info-item:hover { border-color: var(--primary); background: rgba(2,132,199,0.04); transform: translateX(4px); }
+.contact__info-item:hover { border-color: var(--primary); background: rgba(2,132,199,0.04); }
 .contact__info-icon {
   flex-shrink: 0; width: 48px; height: 48px;
   background: var(--gradient-primary);
@@ -972,9 +1004,9 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   align-items: center; justify-content: space-between;
   gap: 1rem;
 }
-.footer__copy { font-size: var(--font-size-xs); color: rgba(255,255,255,0.40); }
+.footer__copy { font-size: var(--font-size-xs); color: rgba(255,255,255,0.70); }
 .footer__bottom-links { display: flex; gap: 1.5rem; }
-.footer__bottom-link { font-size: var(--font-size-xs); color: rgba(255,255,255,0.40); transition: color var(--transition-fast); }
+.footer__bottom-link { font-size: var(--font-size-xs); color: rgba(255,255,255,0.70); transition: color var(--transition-fast); }
 .footer__bottom-link:hover { color: var(--primary-light); }
 
 /* ── WhatsApp Float ──────────────────────────────────────────── */
@@ -1011,7 +1043,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   position: absolute; top: 0; left: 0;
   width: 56px; height: 56px; border-radius: 50%;
   background: rgba(37,211,102,0.40);
-  animation: pulse 2s ease infinite;
+  animation: pulse 2s ease 4;
   pointer-events: none;
 }
 
@@ -1105,7 +1137,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   color: white;
   border-bottom-right-radius: 4px;
 }
-.chatbot__msg-time { font-size: 10px; color: var(--gray-light); margin-top: 3px; align-self: flex-end; }
+.chatbot__msg-time { font-size: 10px; color: var(--gray); margin-top: 3px; align-self: flex-end; }
 .chatbot__typing {
   display: none; align-items: center; gap: 4px;
   padding: 0.7rem 1rem;
@@ -1154,7 +1186,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   transition: all var(--transition-fast);
 }
 .chatbot__input:focus { border-color: var(--primary); background: white; }
-.chatbot__input::placeholder { color: var(--gray-light); }
+.chatbot__input::placeholder { color: var(--gray); }
 .chatbot__send {
   width: 38px; height: 38px; border-radius: 50%;
   background: var(--gradient-primary);
@@ -1288,7 +1320,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
 .file-input-label span { color: var(--primary); font-weight: 600; }
 
 .wa-cta {
-  background: linear-gradient(135deg, #075E54 0%, #128C7E 100%);
+  background: linear-gradient(135deg, #075E54 0%, #0B6B60 100%);
   text-align: center; position: relative; overflow: hidden;
 }
 .wa-cta::before {
@@ -1303,11 +1335,11 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   margin: 0 auto 1.5rem;
-  animation: float 3s ease infinite;
+  animation: float 3s ease 3;
 }
 .wa-cta__icon svg { width: 44px; height: 44px; color: white; }
 .wa-cta__title { font-size: clamp(1.5rem, 3vw, var(--font-size-3xl)); font-weight: 800; color: white; margin-bottom: 0.75rem; }
-.wa-cta__text { color: rgba(255,255,255,0.75); font-size: var(--font-size-lg); margin-bottom: 2rem; }
+.wa-cta__text { color: rgba(255,255,255,0.92); font-size: var(--font-size-lg); margin-bottom: 2rem; }
 
 /* ── Responsive ──────────────────────────────────────────────── */
 @media (min-width: 768px) {
@@ -1478,7 +1510,7 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
 
 .legalmodal__update {
   font-size: 0.78rem;
-  color: var(--gray-light);
+  color: var(--gray);
   margin-top: 1.75rem;
   padding-top: 1rem;
   border-top: 1px solid var(--light);
@@ -1552,3 +1584,197 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.2; font-weight: 700; }
     to { transform: translateY(100%); opacity: 0; }
   }
 }
+
+/* ── Adaptación móvil y táctil ─────────────────────────────────────────
+   - Nada debe ensanchar la página: en celular un elemento de 410 px hace que
+     el navegador aleje la vista y el botón ☰ quede fuera de pantalla.
+   - Áreas táctiles de 44 px en dispositivos con dedo (pointer: coarse).
+   - Los botones flotantes no deben tapar el final de la página.            */
+
+/* Campos: el grid no debe crecer por el ancho mínimo de un select/input */
+.form-grid { grid-template-columns: minmax(0, 1fr); }
+.form-group { min-width: 0; }
+@media (min-width: 768px) {
+  .form-grid, .apply-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Texto largo sin espacios (correo) y bloques flex no deben forzar el ancho */
+.contact__grid { grid-template-columns: minmax(0, 1fr); }
+.contact__grid > * { min-width: 0; }
+.contact__info-item > div:last-child { min-width: 0; }
+.contact__info-value { overflow-wrap: anywhere; }
+.vacantes-preview__inner > * { min-width: 0; max-width: 100%; }
+@media (min-width: 768px) { .contact__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Las animaciones de entrada laterales no deben crear scroll horizontal (tableta, horizontal) */
+main { overflow-x: clip; }
+
+@media (max-width: 767px) {
+  /* Entradas laterales → verticales: un desplazamiento en X saca contenido de la pantalla */
+  :where(.js .reveal-left, .js .reveal-right) { transform: translateY(24px); }
+  :where(.js .reveal-left.visible, .js .reveal-right.visible) { transform: none; }
+
+  .quote__form, .contact__form-wrap { padding: 1.5rem 1.25rem; }
+
+  /* El héroe ocupa la pantalla visible real (barra del navegador incluida) */
+  .hero { min-height: 100svh; }
+  .hero__content { padding-bottom: 6.5rem; }   /* las cifras no quedan bajo los botones flotantes */
+
+  /* Espacio final para que WhatsApp/chat no tapen los últimos enlaces del pie */
+  .footer { padding-bottom: calc(2rem + 56px + 1.25rem + env(safe-area-inset-bottom, 0px)); }
+
+  .whatsapp-float { left: max(1.25rem, env(safe-area-inset-left)); bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+  .chatbot        { right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+}
+
+/* El contenedor del botón de WhatsApp era de 167 px de ancho por la etiqueta
+   invisible y bloqueaba toques sobre el contenido; solo el botón recibe clics */
+.whatsapp-float { pointer-events: none; }
+.whatsapp-float__btn { pointer-events: auto; }
+@media (hover: none) {
+  .whatsapp-float__tooltip { display: none; }   /* sin hover no hay forma de verla */
+}
+
+@media (pointer: coarse) {
+  .navbar__hamburger { width: 44px; height: 44px; padding: 10px; margin-right: -4px; }
+  .navbar__link { padding-block: 0.75rem; }
+  .footer__social-link { width: 44px; height: 44px; }
+  .footer__links { gap: 0; }
+  .footer__link { min-height: 44px; }
+  .footer__bottom-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .chatbot__close { width: 44px; height: 44px; }
+}
+
+/* iOS amplía la página al enfocar campos de menos de 16 px */
+@media (max-width: 767px) {
+  .form-input, .form-select, .form-textarea, .chatbot__input { font-size: 16px; }
+}
+
+/* ── Movimiento: carrusel controlable y preferencia "reducir movimiento" ── */
+.testimonials__track { transition-timing-function: var(--ease-out); }
+/* Puntos: el dibujo sigue siendo de 8 px, el área de toque es de 24 px */
+.testimonials__dot {
+  box-sizing: content-box; padding: 8px; margin: -8px -4px;
+  background-clip: content-box;
+}
+.testimonials__pause .ico-play { display: none; }
+.testimonials__pause.is-paused .ico-pause { display: none; }
+.testimonials__pause.is-paused .ico-play { display: block; }
+.testimonials__pause svg { width: 16px; height: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  /* Sin desplazamientos: las secciones solo aparecen en fundido */
+  .js .reveal, .js .reveal-left, .js .reveal-right { transform: none !important; transition: opacity 0.3s linear; }
+  .reveal-delay-1, .reveal-delay-2, .reveal-delay-3, .reveal-delay-4 { transition-delay: 0s; }
+  /* Entrada del héroe: fundido sin subir */
+  .hero__badge, .hero__title, .hero__subtitle, .hero__cta, .hero__stats, .hero__repse-img { animation-name: fadeIn !important; }
+  .hero__bg, .hero__bg.loaded { transform: none; transition: none; }
+  /* Bucles decorativos fuera */
+  .hero__badge-dot, .hero__title span, .hero__scroll, .whatsapp-float__pulse,
+  .wa-cta__icon, .animate-pulse, .animate-float { animation: none !important; }
+  .chatbot__typing span { animation-name: typingFade !important; }   /* "escribiendo…" se sigue entendiendo */
+  /* Cambio de testimonio y paneles: sin deslizamiento */
+  .testimonials__track { transition: none; }
+  .legalmodal__panel { animation-name: legalOverlayIn !important; }
+  .whatsapp-float__btn:hover, .chatbot__toggle:hover, .footer__social-link:hover { transform: none; }
+  .navbar__mobile-link:hover { padding-left: 1rem; }
+}
+@keyframes typingFade { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
+/* [hidden] debe ganarle al display de los controles del carrusel */
+.testimonials__btn[hidden], .testimonials__dot[hidden] { display: none; }
+.testimonials__track { transition: transform 0.6s var(--ease-out), opacity 0.22s var(--ease-out); }
+.testimonials__track.is-fading { opacity: 0; transition: opacity 0.18s ease-in; }
+.testimonials__track.no-slide { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .testimonials__track { transition: none; }
+  .testimonials__dot { transition: background-color 0.15s linear; }   /* sin cambio de ancho animado */
+}
+
+/* ── Maquetación (layout) ──────────────────────────────────────────────
+   Barra: el logo cabe completo dentro de ella (antes 98 px en una barra de 72).
+   Escritorio 84 px de barra con logo de 70; celular 68 con logo de 54.        */
+:root { --nav-height: 68px; }
+@media (min-width: 768px) { :root { --nav-height: 84px; } }
+.navbar .navbar__logo-img { height: calc(var(--nav-height) - 14px); width: auto; }
+.footer .navbar__logo-img { height: 72px; }   /* en el pie el logo puede ser más presente */
+
+/* Enlaces directos (/#testimonios, /#contacto): el título no queda bajo la barra fija */
+main [id] { scroll-margin-top: calc(var(--nav-height) + 1rem); }
+
+/* Servicios — escritorio: tarjetas con un poco más de ancho útil para el texto */
+@media (min-width: 1200px) {
+  .services__grid { gap: 1.25rem; }
+  .service-card { padding: 1.75rem 1.5rem; }
+}
+
+/* Servicios — celular: tarjeta compacta, ícono junto al título.
+   10 tarjetas apiladas medían ~4,200 px; así la lista se recorre de un vistazo. */
+@media (max-width: 639px) {
+  .services__grid { gap: 0.875rem; }
+  .service-card {
+    display: grid; grid-template-columns: 44px 1fr; column-gap: 0.875rem; align-items: center;
+    padding: 1.125rem 1.25rem;
+  }
+  .service-card__icon { width: 44px; height: 44px; margin-bottom: 0; }
+  .service-card__icon svg { width: 22px; height: 22px; }
+  .service-card__title { margin-bottom: 0; font-size: var(--font-size-base); }
+  .service-card__title br { display: none; }
+  .service-card__text, .service-card__link { grid-column: 1 / -1; }
+  .service-card__text { margin-top: 0.625rem; }
+  .service-card__link { padding-top: 0.75rem; }
+}
+
+/* Pie — celular: Servicios y Empresa lado a lado; marca y contacto a todo lo ancho */
+@media (max-width: 767px) {
+  .footer__grid { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; row-gap: 2.25rem; }
+  .footer__grid > .footer__brand, .footer__grid > :last-child { grid-column: 1 / -1; }
+  .footer__brand { max-width: none; }
+  .footer__link { overflow-wrap: anywhere; }
+}
+
+/* Pie: el "›" que aparece al pasar el mouse no debe sangrar los enlaces respecto a su título */
+.footer__link { position: relative; }
+.footer__link::before { position: absolute; left: -0.85em; }
+.footer__link:hover { padding-left: 0; }
+/* Escritorio también: WhatsApp y chat no tapan el © ni "Acceso empleados" al final de la página */
+@media (min-width: 768px) {
+  .footer { padding-bottom: calc(1.75rem + 56px + 1.25rem); }
+}
+
+/* ── Superficies del navegador con la paleta del sitio ── */
+::selection { background: color-mix(in srgb, var(--primary) 24%, transparent); color: inherit; }
+input, textarea, select { caret-color: var(--primary); accent-color: var(--primary); }
+.hero__stat-value, .about__stat-value { font-variant-numeric: tabular-nums; }   /* el contador no "baila" al animar */
+
+/* ── Sello REPSE: pequeño, en la esquina superior derecha del héroe (bajo el menú),
+   legible pero sin competir con el título ni los botones. */
+.hero__repse-img {
+  box-sizing: border-box;
+  top: calc(var(--nav-height) + 1.5rem);
+  right: max(1.25rem, calc((100vw - var(--container)) / 2 + 1.25rem));
+  transform: none;
+  width: 150px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  filter: none;
+  box-shadow: 0 8px 24px -10px rgba(2, 6, 23, 0.5);
+}
+@media (max-width: 768px) {
+  /* En móvil va en el flujo, debajo de las cifras, en tamaño de sello */
+  .hero__content { padding-bottom: 1.5rem; }
+  .hero__repse-img { width: 130px; padding: 6px 10px; margin: 0 0 6.5rem; }
+}
+
+/* Carrusel "Nosotros": fotos verticales completas sobre su propia versión desenfocada */
+.about__carousel { background: var(--dark); }
+.about__carousel-fill {
+  position: absolute; inset: -32px;
+  background: center / cover no-repeat;
+  filter: blur(24px) brightness(0.72) saturate(1.15);
+  opacity: 0; transition: opacity 1s ease;
+}
+.about__carousel-fill.active { opacity: 1; }
+.about__carousel-img.is-portrait { object-fit: contain; }

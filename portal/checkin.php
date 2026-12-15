@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/../db/csrf.php';
+require_once __DIR__ . '/../db/asistencia_calc.php';
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 
@@ -34,18 +35,20 @@ $tieneFotoRef = !empty($emp['foto_referencia']);
 <title>Check-in – <?= h(portalMarca()['empresa']) ?></title>
 <?php require __DIR__ . '/_head.php'; ?>
 <style>
+:root{--brand:<?= portalMarca()['color'] ?>;--brand-hover:color-mix(in srgb,var(--brand) 82%,#000)}
 *{box-sizing:border-box;margin:0;padding:0}
+input,textarea,select{caret-color:var(--brand);accent-color:var(--brand)}::selection{background:var(--brand-soft,rgba(0,0,0,.1))}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f0f9ff;min-height:100vh;color:#1e293b}
-.header{background:#0284C7;color:#fff;padding:16px 24px;display:flex;align-items:center;gap:16px;justify-content:space-between}
+.header{background:var(--brand);color:#fff;padding:16px 24px;display:flex;align-items:center;gap:16px;justify-content:space-between}
 .header-left{display:flex;align-items:center;gap:16px}
 .header img{height:36px}
 .header h1{font-size:18px;font-weight:800}
-.header p{font-size:13px;opacity:.8}
-.header a{color:#fff;font-size:13px;opacity:.85;text-decoration:none;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:7px}
-.header a:hover{opacity:1;background:rgba(255,255,255,.12)}
+.header p{font-size:13px;font-weight:500}
+.header a{color:#fff;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:7px}
+.header a:hover{background:rgba(255,255,255,.12)}
 .container{max-width:460px;margin:28px auto;padding:0 16px 60px}
 .card{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:26px;margin-bottom:18px}
-.card-title{font-size:19px;font-weight:800;color:#0284C7}
+.card-title{font-size:19px;font-weight:800;color:var(--brand)}
 .card-sub{font-size:13px;color:#64748b;margin-top:2px;margin-bottom:6px}
 .status-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9;font-size:14px}
 .status-row:first-of-type{border-top:none;margin-top:14px}
@@ -54,13 +57,13 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .badge-ok{background:#dcfce7;color:#166534;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700}
 .badge-pend{background:#fef9c3;color:#854d0e;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:12px;border:none;cursor:pointer;font-size:16px;font-weight:700;font-family:inherit;transition:.15s;width:100%}
-.btn-primary{background:#0284C7;color:#fff}.btn-primary:hover{background:#0369a1}
+.btn-primary{background:var(--brand);color:#fff}.btn-primary:hover{background:var(--brand-hover)}
 .btn-primary:disabled{background:#93c5fd;cursor:not-allowed}
 .btn-outline{background:#fff;color:#374151;border:1.5px solid #d1d5db;margin-top:10px}.btn-outline:hover{background:#f9fafb}
 .error{background:#fee2e2;color:#991b1b;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;font-weight:600}
 .warn{background:#fef9c3;color:#854d0e;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;font-weight:600}
 .ok{background:#dcfce7;color:#166534;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;font-weight:600}
-.tip{font-size:12px;color:#94a3b8;margin-top:12px;text-align:center;line-height:1.6}
+.tip{font-size:12px;color:#64748b;margin-top:12px;text-align:center;line-height:1.6}
 video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14px;max-height:360px;object-fit:cover}
 .success-icon{font-size:56px;text-align:center;margin-bottom:10px}
 .success-title{font-size:19px;font-weight:800;text-align:center;color:#16a34a;margin-bottom:6px}
@@ -80,10 +83,10 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
   <a href="logout.php">Salir</a>
 </div>
 
-<div class="container">
+<div class="container" role="main" id="contenido">
 
   <div class="card">
-    <div class="card-title">Hoy, <?= h(ucfirst(date('l d \d\e F', strtotime($today)))) ?></div>
+    <div class="card-title">Hoy, <?= h(ucfirst(fechaEs('l d \d\e F', strtotime($today)))) ?></div>
     <div class="card-sub">Estatus de tu jornada</div>
     <div class="status-row">
       <span class="status-lbl">Entrada</span>

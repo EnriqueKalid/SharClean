@@ -37,7 +37,7 @@ Single-tenant, solo uso interno.
 | `admin/asistencia_foto.php` / `admin/empleado_foto.php` | Sirven selfies de check-in y foto de referencia al admin (protegidas) |
 | `admin/cp_lookup.php` | Autocompleta Colonia/Ciudad/Estado desde el C.P. consultando la tabla local `codigos_postales` |
 | `db/cp_import.php` | `importarCatalogoCP()` — carga el catálogo SEPOMEX (.zip/.txt) a `codigos_postales`; se usa desde Configuración → Códigos postales. Los datos NO van en el repo (licencia SEPOMEX prohíbe redistribuir) |
-| `admin/_nav.php` + `admin/assets/admin.css` | Admin 2.0: menú lateral (foto del usuario arriba a la izquierda, contraíble, deslizable en móvil) + barra superior. Cada página enlaza `assets/admin.css` al final de su `<head>` |
+| `admin/_nav.php` + `admin/assets/admin.css` | Admin 2.0: menú lateral (foto del usuario arriba a la izquierda, contraíble, deslizable en móvil) + barra superior. Cada página enlaza `assets/admin.css` al final de su `<head>`. `admin.css` es la **única** definición de `.card`/`.stat` (superficie), `.btn` + `.btn-primary/-outline/-danger/-success/-muted/-sm`, `.alert` + `-success/-ok/-error/-err/-info` y `.badge`, con tokens `--tone-*`, `--r-card`, `--r-ctl`. En páginas nuevas no redefinir esos componentes: solo agregar relleno/márgenes propios |
 | `admin/mi_perfil.php` | El usuario sube/quita su foto de perfil (cualquier usuario autenticado) |
 | `admin/usuario_foto.php` | Sirve la foto de un usuario admin (la propia, u otras con permiso `usuarios`) |
 | `db/security.php` | `startSecureSession()`, `sendSecurityHeaders()` (CSP, anti-clickjacking), `appBaseUrl()` (usa `APP_URL` del `.env`) |
@@ -51,6 +51,8 @@ Single-tenant, solo uso interno.
 | `db/registro.php` | Helpers del autorregistro (liga/clave rotable, pendientes, normalizar teléfono) |
 | `portal/_boot.php` / `portal/_head.php` | Arranque del portal (sesión segura, cabeceras con cámara+GPS) y `<head>` común (app instalable) |
 | `portal/manifest.php` / `portal/icono.php` / `portal/sw.js` | Portal instalable como app (íconos desde el logo de Configuración; el SW no cachea nada) |
+| `admin/assets/a11y.js` | Cargado por `_nav.php`: asocia `<label>` sin `for` con el campo hermano (ids únicos, sirve en filas repetidas) y hace operable con teclado la multiselección `.msel`. Es red de seguridad: en formularios nuevos usar `<label for>` + `id` |
+| `db/color.php` | `marcaColores()` / `colorTinta()` — versión accesible (≥4.5:1 con texto blanco) del color de Configuración; alimenta `--brand` en panel, portal, login y correos. Nunca usar el color configurado "crudo" como fondo de texto |
 | `db/cp_lookup.php` | `buscarCodigoPostal()` compartido por `admin/cp_lookup.php` y `portal/cp_lookup.php` (este solo con registro en curso) |
 
 ## Reglas de seguridad del panel (Admin 2.0)

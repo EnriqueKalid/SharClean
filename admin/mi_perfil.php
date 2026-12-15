@@ -51,7 +51,7 @@ if ($disponible && $_SERVER['REQUEST_METHOD'] === 'POST') {
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-size:14px}
 .body{padding:28px;max-width:720px;margin:0 auto}
-.card{background:#fff;border:1px solid #e6e9f0;border-radius:16px;padding:28px 32px;margin-bottom:20px}
+.card{padding:28px 32px;margin-bottom:20px}
 .profile{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .profile-av{width:112px;height:112px;border-radius:50%;object-fit:cover;flex:0 0 112px;
   box-shadow:0 0 0 4px #fff,0 0 0 6px var(--brand-soft);display:grid;place-items:center;
@@ -62,21 +62,19 @@ body{font-size:14px}
 .card-title{font-size:15px;font-weight:700;margin-bottom:16px}
 .drop{display:flex;align-items:center;gap:14px;padding:16px;border:1.5px dashed #cbd5e1;border-radius:12px;background:#f8fafc}
 .drop input{font:inherit;font-size:13px}
-.hint{font-size:12px;color:#94a3b8;margin-top:8px}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;padding:9px 18px;border-radius:10px;border:none;cursor:pointer;font:inherit;font-weight:600;font-size:14px;transition:filter .15s,background .15s}
-.btn-primary{background:var(--brand);color:#fff}.btn-primary:hover{filter:brightness(.92)}
+
+.btn-primary:hover{filter:brightness(.92)}
 .btn-ghost{background:#fff;color:#b91c1c;border:1px solid #fecaca}.btn-ghost:hover{background:#fef2f2}
-.alert{padding:12px 16px;border-radius:10px;margin-bottom:20px;font-size:13px}
-.alert-success{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
-.alert-error{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=3">
 </head>
 <body>
 <?php $navTitle = 'Mi perfil'; $activeModule = 'mi_perfil'; require __DIR__ . '/_nav.php'; ?>
 
-<div class="body">
+<div class="body" role="main" id="contenido" tabindex="-1">
   <?php if (isset($_GET['ok'])): ?>
     <div class="alert alert-success">✓ Foto de perfil actualizada.</div>
   <?php endif ?>
