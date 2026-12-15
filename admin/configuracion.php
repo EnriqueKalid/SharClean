@@ -38,6 +38,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'impor
     }
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['grupo'] ?? '') === 'whatsapp') {
+    require_once __DIR__ . '/../db/whatsapp.php';
+    foreach (['whatsapp_clientes' => 'clientes', 'whatsapp_reclutamiento' => 'reclutamiento'] as $k => $lbl) {
+        $n = trim($_POST[$k] ?? '');
+        if ($n !== '' && waNormalizar($n) === '') $errors[] = "El WhatsApp de $lbl debe tener 10 dígitos (ej. 55 1234 5678).";
+        elseif ($n !== '') $_POST[$k] = substr(waNormalizar($n), -10);   // se guarda en 10 dígitos
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($errors) && !isset($_POST['accion'])) {
     $grupo = $db->real_escape_string($_POST['grupo'] ?? '');
 
@@ -83,7 +92,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($errors) && !isset($_POST['ac
 }
 
 // ── Cargar config ─────────────────────────────────────────────────────────
-$tab = in_array($_GET['tab'] ?? '', ['empresa','correo','sistema','cp']) ? $_GET['tab'] : 'empresa';
+$tab = in_array($_GET['tab'] ?? '', ['empresa','correo','sistema','whatsapp','cp']) ? $_GET['tab'] : 'empresa';
+if (($_POST['grupo'] ?? '') === 'whatsapp') $tab = 'whatsapp';
 if (isset($_POST['accion']) && $_POST['accion'] === 'importar_cp') $tab = 'cp';
 $savedMsg = isset($_GET['saved']);
 
@@ -95,6 +105,13 @@ if ($tab === 'cp') {
 $rows_empresa = fetchAll($db->query("SELECT * FROM config WHERE grupo='empresa' ORDER BY orden"));
 $rows_correo  = fetchAll($db->query("SELECT * FROM config WHERE grupo='correo'  ORDER BY orden"));
 $rows_sistema = fetchAll($db->query("SELECT * FROM config WHERE grupo='sistema' ORDER BY orden"));
+$rows_wa      = fetchAll($db->query("SELECT * FROM config WHERE grupo='whatsapp' ORDER BY orden"));
+$waMensajes   = [];
+if ($tab === 'whatsapp' && $rows_wa) {
+    require_once __DIR__ . '/../db/whatsapp.php';
+    $rm = $db->query('SELECT direccion, telefono, contenido, estado, error, created_at FROM whatsapp_mensajes ORDER BY id DESC LIMIT 15');
+    $waMensajes = $rm ? fetchAll($rm) : [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -157,6 +174,7 @@ a{color:inherit;text-decoration:none}
     <button class="tab-btn <?= $tab==='empresa'?'active':'' ?>" onclick="location.href='?tab=empresa'">🏢 Empresa</button>
     <button class="tab-btn <?= $tab==='correo'?'active':'' ?>"  onclick="location.href='?tab=correo'">📧 Correo</button>
     <button class="tab-btn <?= $tab==='sistema'?'active':'' ?>" onclick="location.href='?tab=sistema'">🎨 Sistema</button>
+    <button class="tab-btn <?= $tab==='whatsapp'?'active':'' ?>" onclick="location.href='?tab=whatsapp'">💬 WhatsApp</button>
     <button class="tab-btn <?= $tab==='cp'?'active':'' ?>"      onclick="location.href='?tab=cp'">📮 Códigos postales</button>
   </div>
 
@@ -179,6 +197,8 @@ a{color:inherit;text-decoration:none}
       echo '<button type="button" class="pass-toggle" onclick="togglePass(\''.h($clave).'\')">👁</button>';
       echo '</div>';
       echo '<span class="field-hint">Déjelo en blanco para no modificar la contraseña.</span>';
+    } elseif ($tipo === 'boolean') {
+      echo '<select id="'.h($clave).'" name="'.h($clave).'"><option value="1"'.($val === '1' ? ' selected' : '').'>Sí</option><option value="0"'.($val !== '1' ? ' selected' : '').'>No</option></select>';
     } elseif ($tipo === 'textarea') {
       echo '<textarea id="'.h($clave).'" name="'.h($clave).'" rows="3">'.h($val).'</textarea>';
     } elseif ($tipo === 'color') {
@@ -272,6 +292,72 @@ a{color:inherit;text-decoration:none}
   </form>
 
   <!-- ═══ CÓDIGOS POSTALES ═════════════════════════════════════════════════ -->
+  <!-- ═══ WHATSAPP ═════════════════════════════════════════════════════════ -->
+  <?php elseif ($tab === 'whatsapp'): ?>
+  <?php if (!$rows_wa): ?>
+    <div class="alert alert-err">Ejecute primero <code>db/migrate_whatsapp_v1.sql</code> para centralizar los números de WhatsApp.</div>
+  <?php else:
+    $waCfg = array_column($rows_wa, null, 'clave');
+    $waSitio = array_filter($rows_wa, fn($r) => !str_starts_with($r['clave'], 'whatsapp_api_') && $r['clave'] !== 'whatsapp_bot_activo');
+    $waApi   = array_filter($rows_wa, fn($r) => str_starts_with($r['clave'], 'whatsapp_api_') || $r['clave'] === 'whatsapp_bot_activo');
+    $chk = [
+      'Número de teléfono (Phone number ID) capturado' => ($waCfg['whatsapp_api_phone_id']['valor'] ?? '') !== '',
+      'Token de verificación del webhook capturado'    => ($waCfg['whatsapp_api_verify_token']['valor'] ?? '') !== '',
+      'WHATSAPP_TOKEN en el archivo .env del servidor'  => ($_ENV['WHATSAPP_TOKEN'] ?? '') !== '',
+      'WHATSAPP_APP_SECRET en el archivo .env'          => ($_ENV['WHATSAPP_APP_SECRET'] ?? '') !== '',
+      'cURL disponible en el servidor'                  => function_exists('curl_init'),
+    ]; ?>
+  <form method="post">
+    <input type="hidden" name="grupo" value="whatsapp">
+    <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
+    <div class="card">
+      <div class="card-title">WhatsApp del sitio web</div>
+      <p style="font-size:13px;color:#64748b;margin-bottom:18px;line-height:1.6">
+        Todos los botones y enlaces de WhatsApp del sitio salen de aquí. Si el de clientes queda vacío, se usa el de reclutamiento.
+        <?php foreach (['clientes', 'reclutamiento'] as $c): $l = waLink($c); if ($l): ?>
+          <br><a href="<?= h($l) ?>" target="_blank" rel="noopener" style="color:var(--brand);text-decoration:underline">Probar enlace de <?= $c ?></a>
+        <?php endif; endforeach ?>
+      </p>
+      <div class="field-grid"><?php foreach ($waSitio as $r) renderField($r); ?></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">WhatsApp Business API (Meta) — preparado</div>
+      <p style="font-size:13px;color:#64748b;margin-bottom:14px;line-height:1.6">
+        Con la API, el mismo bot del sitio contesta por WhatsApp y el sistema puede enviar avisos (plantillas aprobadas por Meta).
+        Mientras esté en "No", el sitio sigue usando enlaces normales de WhatsApp. El token y el secreto <strong>no</strong> se guardan aquí:
+        van en el archivo <code>.env</code> del servidor.
+      </p>
+      <ul style="list-style:none;font-size:13px;margin-bottom:16px;display:grid;gap:6px">
+        <?php foreach ($chk as $txt => $ok): ?>
+          <li><span class="badge" style="background:<?= $ok ? 'var(--tone-success-bg)' : 'var(--tone-warning-bg)' ?>;color:<?= $ok ? 'var(--tone-success)' : 'var(--tone-warning)' ?>"><?= $ok ? 'Listo' : 'Falta' ?></span> <?= h($txt) ?></li>
+        <?php endforeach ?>
+        <li>URL del webhook para Meta: <code><?= h(appBaseUrl() . '/whatsapp/webhook.php') ?></code></li>
+      </ul>
+      <div class="field-grid"><?php foreach ($waApi as $r) renderField($r); ?></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:18px">
+      <button type="submit" class="btn btn-primary">Guardar WhatsApp</button>
+    </div>
+  </form>
+
+  <?php if ($waMensajes): ?>
+  <div class="card">
+    <div class="card-title">Últimos mensajes por la API</div>
+    <table style="width:100%;font-size:12.5px;border-collapse:collapse">
+      <?php foreach ($waMensajes as $m): ?>
+      <tr style="border-top:1px solid #f1f5f9">
+        <td style="padding:6px 4px;white-space:nowrap;color:#64748b"><?= h(substr($m['created_at'], 0, 16)) ?></td>
+        <td style="padding:6px 4px"><?= $m['direccion'] === 'entrante' ? '⬅' : '➡' ?> <?= h($m['telefono']) ?></td>
+        <td style="padding:6px 4px"><?= h(mb_strimwidth((string)$m['contenido'], 0, 90, '…')) ?></td>
+        <td style="padding:6px 4px;color:#64748b"><?= h($m['estado'] ?? '') ?><?= $m['error'] ? ' · ' . h($m['error']) : '' ?></td>
+      </tr>
+      <?php endforeach ?>
+    </table>
+  </div>
+  <?php endif ?>
+  <?php endif ?>
+
   <?php elseif ($tab === 'cp'): ?>
   <?php if (isset($_GET['cp_ok'])): ?>
     <div class="alert alert-success">✓ Catálogo importado: <?= number_format((int)$_GET['cp_ok']) ?> registros.</div>

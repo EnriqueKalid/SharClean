@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/../db/csrf.php';
 require_once __DIR__ . '/../db/asistencia_calc.php';
+require_once __DIR__ . '/../db/centros.php';
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 
@@ -16,6 +17,7 @@ $hoy   = $db->query(
     "SELECT hora_entrada, hora_salida, horas_trabajadas, horas_extra, retardo
      FROM asistencia WHERE empleado_id=" . (int)$emp['id'] . " AND fecha='$today' LIMIT 1"
 )->fetch_assoc();
+$centro = centroDelEmpleado($db, $emp);
 $db->close();
 
 $estado = 'sin_entrada';
@@ -64,6 +66,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .warn{background:#fef9c3;color:#854d0e;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;font-weight:600}
 .ok{background:#dcfce7;color:#166534;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;font-weight:600}
 .tip{font-size:12px;color:#64748b;margin-top:12px;text-align:center;line-height:1.6}
+.tip.tip-err{background:#fee2e2;color:#991b1b;border-radius:8px;padding:10px 12px;font-size:13px;font-weight:600;text-align:left}
 video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14px;max-height:360px;object-fit:cover}
 .success-icon{font-size:56px;text-align:center;margin-bottom:10px}
 .success-title{font-size:19px;font-weight:800;text-align:center;color:#16a34a;margin-bottom:6px}
@@ -127,7 +130,7 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
       <button id="btnStart" class="btn btn-primary">
         <?= $estado === 'con_entrada' ? '🚪 Marcar salida' : '📍 Marcar entrada' ?>
       </button>
-      <div id="idleStatus" class="tip"></div>
+      <div id="idleStatus" class="tip" role="status"></div>
     </div>
 
     <div id="step-camera" hidden>
@@ -151,7 +154,7 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
 </div>
 
 <canvas id="canvas" hidden></canvas>
-<img id="refPhoto" src="mi_foto.php" crossorigin="anonymous" hidden>
+<?php if ($tieneFotoRef): ?><img id="refPhoto" src="mi_foto.php" crossorigin="anonymous" hidden><?php endif; ?>
 
 <script src="assets/face-api/face-api.min.js"></script>
 <script>
@@ -161,6 +164,8 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
   const TIENE_REF    = <?= json_encode($tieneFotoRef) ?>;
   const MATCH_DIST   = 0.6;
   const MAX_RETRIES  = 3;
+  /* Centro de trabajo asignado: se valida aquí para avisar antes de la selfie; el servidor lo vuelve a validar */
+  const CENTRO       = <?= json_encode($centro ? ['nombre' => $centro['nombre'], 'lat' => (float)$centro['lat'], 'lng' => (float)$centro['lng'], 'radio' => (int)$centro['radio_m'], 'margen' => GEOCERCA_MARGEN_MAX] : null, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 
   const elIdle    = document.getElementById('step-idle');
   const elCamera  = document.getElementById('step-camera');
@@ -180,7 +185,7 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
   if (!btnStart) return; // jornada ya completa, no hay acciones
 
   let stream       = null;
-  let lat = null, lng = null;
+  let lat = null, lng = null, precision = null;
   let lastDataUrl   = null;
   let lastFaceScore = null; // null = sin validar
   let retries       = 0;
@@ -214,6 +219,7 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
   /* ── Paso 1: ubicación + cámara ── */
   btnStart.addEventListener('click', async () => {
     btnStart.disabled = true;
+    idleStatus.classList.remove('tip-err');
     idleStatus.textContent = 'Obteniendo tu ubicación…';
 
     if (!navigator.geolocation) {
@@ -226,6 +232,18 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
       async (pos) => {
         lat = pos.coords.latitude;
         lng = pos.coords.longitude;
+        precision = pos.coords.accuracy;
+        if (CENTRO) {
+          const d = distancia(lat, lng, CENTRO.lat, CENTRO.lng);
+          if (d - Math.min(CENTRO.margen, precision || 0) > CENTRO.radio) {
+            idleStatus.classList.add('tip-err');
+            idleStatus.textContent = 'Estás a ' + formatoDist(d) + ' de ' + CENTRO.nombre +
+              '. Solo puedes marcar dentro de ' + CENTRO.radio + ' m del centro de trabajo.' +
+              (precision > 50 ? ' Tu GPS tiene poca precisión (±' + Math.round(precision) + ' m): sal a un lugar abierto y vuelve a intentar.' : '');
+            btnStart.disabled = false;
+            return;
+          }
+        }
         await startCamera();
       },
       () => {
@@ -235,6 +253,13 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
       { enableHighAccuracy: true, timeout: 12000 }
     );
   });
+
+  function distancia(la1, lo1, la2, lo2) {
+    const r = 6371000, rad = Math.PI / 180;
+    const a = Math.sin((la2 - la1) * rad / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin((lo2 - lo1) * rad / 2) ** 2;
+    return 2 * r * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+  function formatoDist(m) { return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m'; }
 
   async function startCamera() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -321,6 +346,7 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
     fd.append('csrf_token', CSRF_TOKEN);
     fd.append('lat', String(lat));
     fd.append('lng', String(lng));
+    fd.append('precision', precision === null ? '' : String(precision));
     fd.append('foto', lastDataUrl);
     fd.append('face_score', lastFaceScore === null ? '' : String(lastFaceScore));
 

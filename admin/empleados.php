@@ -6,6 +6,8 @@ requirePermiso('empleados');
 require_once __DIR__ . '/../db/csrf.php';
 require_once __DIR__ . '/../db/expediente.php';   // incluye db/foto_upload.php
 require_once __DIR__ . '/../db/registro.php';
+require_once __DIR__ . '/../db/puestos.php';
+require_once __DIR__ . '/../db/centros.php';
 
 /* ── Helpers ──────────────────────────────────────────────── */
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
@@ -104,7 +106,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $rp->fetch();
             $rp->close();
         }
-        $puesto_nom    = trim($_POST['puesto_nombre']     ?? '') ?: null;
+        /* Puesto: siempre el nombre del catálogo. Solo un registro anterior sin normalizar
+           conserva su texto libre (campo oculto) hasta que se le elija un puesto. */
+        $puesto_nom    = trim($_POST['puesto_nombre_previo'] ?? '') ?: null;
+        if ($puesto_id) {
+            $rp = $db->query('SELECT nombre, departamento_id FROM puestos WHERE id=' . (int)$puesto_id . ' LIMIT 1');
+            $rowP = $rp ? $rp->fetch_assoc() : null;
+            if ($rowP) { $puesto_nom = $rowP['nombre']; $dept_id = $dept_id ?: (int)$rowP['departamento_id']; }
+            else       { $puesto_id = null; }
+        }
         $tipo_contrato = in_array($_POST['tipo_contrato'] ?? '', ['indeterminado','determinado','por_obra','confianza','honorarios'])
                          ? $_POST['tipo_contrato'] : 'indeterminado';
         $fecha_ingreso = trim($_POST['fecha_ingreso']     ?? '');
@@ -228,6 +238,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             /* ── Guardar foto de referencia / credenciales de portal ── */
             $empIdFinal = $id > 0 ? $id : $new_id;
+
+            /* ── Centro de trabajo (geocerca del check-in) ── */
+            if (centrosDisponible($db) && array_key_exists('centro_trabajo_id', $_POST)) {
+                $centroId = (int)$_POST['centro_trabajo_id'];
+                $okCentro = $centroId > 0 && $db->query("SELECT 1 FROM centros_trabajo WHERE id=$centroId")->num_rows > 0;
+                $db->query('UPDATE empleados SET centro_trabajo_id=' . ($okCentro ? $centroId : 'NULL') . " WHERE id=$empIdFinal");
+            }
 
             $fotoAnterior = '';
             if ($fotoReferenciaNueva !== null) {
@@ -388,6 +405,12 @@ $csrf = generateCsrfToken();
 
 $flash = $_SESSION['emp_flash'] ?? [];
 unset($_SESSION['emp_flash']);
+/* Mensajes repetidos (p. ej. varios documentos subidos de una vez) → uno solo con el total */
+foreach ($flash as $k => $ms) {
+    $flash[$k] = [];
+    foreach (array_count_values($ms) as $m => $n) $flash[$k][] = $n > 1 ? $m . ' (' . $n . ' veces)' : $m;
+}
+if (isset($flash['ok'])) $flash['ok'] = array_map(fn($m) => preg_match('/^Documento cargado\. \((\d+) veces\)$/', $m, $x) ? $x[1] . ' documentos cargados.' : $m, $flash['ok']);
 
 $f_dept    = (int)($_GET['f_dept']    ?? 0);
 $f_registro = ($_GET['f_registro'] ?? '') === 'pendiente';
@@ -403,6 +426,8 @@ $cTotal   = (int)$db->query('SELECT COUNT(*) FROM empleados')->fetch_row()[0];
 /* Catálogos */
 $departamentos = fetchAll($db->query('SELECT id, nombre FROM departamentos WHERE activo=1 ORDER BY nombre'));
 $puestos       = fetchAll($db->query('SELECT id, nombre, departamento_id FROM puestos WHERE activo=1 ORDER BY nombre'));
+$centrosOk     = centrosDisponible($db);
+$centrosLista  = $centrosOk ? fetchAll($db->query('SELECT id, nombre, activo, lat FROM centros_trabajo ORDER BY nombre')) : [];
 
 /* Expediente digital (si ya se ejecutó migrate_expediente_v1.sql) */
 $expOk  = expedienteDisponible($db);
@@ -472,6 +497,10 @@ if ($fromAplicacion && !$editEmp) {
     $pre['telefono']         = $fromAplicacion['telefono'] ?? '';
     $pre['email']            = $fromAplicacion['email'] ?? '';
     $pre['puesto_nombre']    = $fromAplicacion['puesto_interes'] ?? '';
+    if ($pPuesto = puestoPorTexto(puestosCatalogo($db, true), (string)$pre['puesto_nombre'])) {
+        $pre['puesto_id']       = $pPuesto['id'];
+        $pre['departamento_id'] = $pPuesto['departamento_id'];
+    }
     $pre['fecha_ingreso']    = date('Y-m-d');
     $pre['aplicacion_id']    = $fromAplicacion['id'];
 }
@@ -580,6 +609,8 @@ tbody tr[data-href]:hover td{background:#f8fafc}
 .vf-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .vf-field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:5px}
 .vf-field label span{font-weight:400;color:var(--muted)}
+.vf-field label .vf-link{font-weight:500;margin-left:6px;font-size:12px}
+.vf-legacy{display:block;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:var(--r-ctl);background:var(--tone-warning-bg);border:1px solid var(--tone-warning-line);color:var(--tone-warning)}
 .vf-inp{width:100%;padding:9px 11px;border:1px solid #dbe1ea;border-radius:9px;font:inherit;font-size:14px;background:#fff;transition:border-color .15s}
 textarea.vf-inp{resize:vertical}
 .vf-span2{grid-column:span 2}.vf-span3{grid-column:span 3}
@@ -629,6 +660,28 @@ dialog#cam-dialog::backdrop{background:rgba(15,23,42,.6)}
 .cam-btns{display:flex;gap:8px;justify-content:center}
 .cam-btns .btn-ghost{background:transparent;color:#e2e8f0;border-color:#334155}
 /* Expediente */
+.split-intro{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 24px 0;padding:14px 16px;border:1px dashed var(--line-strong,#cbd5e1);border-radius:var(--r-card);background:#f8fafc}
+.split-intro>div{flex:1;min-width:220px;font-size:13px;color:#475569}
+.split-intro strong{display:block;color:#1e293b;margin-bottom:2px}
+.split{margin:14px 24px 0;padding:16px;border:1px solid var(--line,#e2e8f0);border-radius:var(--r-card);background:#fff}
+.split-estado{font-size:13px;color:#475569;margin-bottom:12px}
+.split-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.split-page{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #e2e8f0;border-radius:var(--r-ctl);background:#f8fafc}
+.split-thumb{display:block;padding:0;border:1px solid #e2e8f0;border-radius:6px;background:#fff;cursor:zoom-in;overflow:hidden}
+.split-thumb canvas{display:block;width:100%;height:auto}
+.split-meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#475569}
+.split-sug{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--tone-success-bg,#dcfce7);color:var(--tone-success,#166534)}
+.split-sug[hidden]{display:none}
+.split-page select,.split-page input{width:100%;padding:7px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:13px;background:#fff}
+.split-page input[hidden]{display:none}
+.split-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #f1f5f9}
+.split-resumen{flex:1;min-width:240px;font-size:13px;color:#475569}
+.split-warn{color:var(--tone-warning,#854d0e)}
+.split-zoom{border:0;border-radius:var(--r-card);padding:14px;max-width:min(880px,96vw);max-height:94vh}
+.split-zoom::backdrop{background:rgba(15,23,42,.6)}
+.split-zoom-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.split-zoom canvas{display:block;max-width:100%;height:auto}
+@media (max-width:640px){.split-intro,.split{margin:12px 12px 0}.split-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .exp-intro{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid #f1f5f9;color:#64748b;font-size:13px}
 .exp-intro .spacer{flex:1}
 .exp-cat{padding:6px 0}
@@ -869,7 +922,7 @@ require __DIR__ . '/_nav.php';
               </select>
             </div>
             <div class="vf-field">
-              <label>Puesto (catálogo)</label>
+              <label>Puesto <a href="puestos.php" class="vf-link">Administrar puestos</a></label>
               <select name="puesto_id" class="vf-inp" id="sel-puesto">
                 <option value="">— Sin asignar —</option>
                 <?php foreach ($puestos as $p): ?>
@@ -880,10 +933,28 @@ require __DIR__ . '/_nav.php';
                 <?php endforeach; ?>
               </select>
             </div>
+            <?php if (empty($pre['puesto_id']) && trim((string)($pre['puesto_nombre'] ?? '')) !== ''): ?>
             <div class="vf-field">
-              <label>Puesto libre <span>(si no está en catálogo)</span></label>
-              <input type="text" name="puesto_nombre" class="vf-inp" value="<?= $v('puesto_nombre') ?>" placeholder="Ej. Auxiliar de limpieza">
+              <span class="vf-legacy">Puesto escrito a mano: <strong><?= $v('puesto_nombre') ?></strong>.
+                Elija el equivalente del catálogo; si no existe, <a href="puestos.php">agréguelo</a>.</span>
+              <input type="hidden" name="puesto_nombre_previo" value="<?= $v('puesto_nombre') ?>">
             </div>
+            <?php endif ?>
+            <?php if ($centrosOk): ?>
+            <div class="vf-field">
+              <label>Centro de trabajo <a href="centros.php" class="vf-link">Administrar centros</a></label>
+              <select name="centro_trabajo_id" class="vf-inp">
+                <option value="">— Sin centro (check-in desde cualquier lugar) —</option>
+                <?php foreach ($centrosLista as $c):
+                  $sel = (string)($pre['centro_trabajo_id'] ?? '') === (string)$c['id'];
+                  if (!$c['activo'] && !$sel) continue; ?>
+                  <option value="<?= (int)$c['id'] ?>"<?= $sel ? ' selected' : '' ?>>
+                    <?= h($c['nombre']) ?><?= !$c['activo'] ? ' (inactivo)' : ($c['lat'] === null ? ' (sin ubicación)' : '') ?>
+                  </option>
+                <?php endforeach ?>
+              </select>
+            </div>
+            <?php endif ?>
             <div class="vf-field">
               <label>Tipo de contrato</label>
               <?= sel('tipo_contrato',
@@ -937,7 +1008,7 @@ require __DIR__ . '/_nav.php';
         <div class="form-section">
           <div class="form-section-title">Notas internas</div>
           <div class="vf-field">
-            <textarea name="notas" class="vf-inp" rows="3"
+            <textarea name="notas" class="vf-inp" rows="3" aria-label="Notas internas"
               placeholder="Observaciones del reclutador, referencias, información adicional…"><?= $v('notas') ?></textarea>
           </div>
         </div>
@@ -1033,6 +1104,33 @@ require __DIR__ . '/_nav.php';
         <a href="documentos_catalogo.php" class="btn btn-ghost btn-sm">Configurar catálogo</a>
       </div>
 
+      <!-- Dividir un PDF con varios documentos (assets/pdf-dividir.js) -->
+      <div class="split-intro">
+        <div><strong>¿Tiene todos los documentos escaneados en un solo PDF?</strong>
+          <span>Súbalo aquí, indique a qué documento corresponde cada página y se guardan por separado.</span></div>
+        <label class="btn btn-outline btn-sm">Dividir un PDF
+          <input type="file" id="split-file" accept="application/pdf" hidden>
+        </label>
+      </div>
+      <div id="split" class="split" hidden>
+        <p class="split-estado" role="status" aria-live="polite"></p>
+        <div class="split-grid"></div>
+        <div class="split-foot">
+          <p class="split-resumen" aria-live="polite"></p>
+          <button type="button" class="btn btn-ghost split-cancelar">Cancelar</button>
+          <button type="button" class="btn btn-primary split-guardar" disabled>Guardar documentos</button>
+        </div>
+      </div>
+      <dialog id="split-zoom" class="split-zoom" aria-label="Vista ampliada de la página">
+        <div class="split-zoom-head"><strong class="split-zoom-tit"></strong>
+          <button type="button" class="btn btn-ghost btn-sm split-zoom-cerrar">Cerrar</button></div>
+        <canvas></canvas>
+      </dialog>
+      <script type="application/json" id="pdf-dividir-cfg"><?= json_encode([
+          'empId' => (int)$editEmp['id'], 'csrf' => $csrf,
+          'tipos' => array_map(fn($t) => ['id' => (int)$t['id'], 'nombre' => $t['nombre'], 'categoria' => $t['categoria']], $tiposDoc),
+      ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+
       <?php
       $cat = null;
       foreach ($tiposDoc as $t):
@@ -1074,7 +1172,7 @@ require __DIR__ . '/_nav.php';
           <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
           <input type="hidden" name="action" value="doc_upload">
           <input type="hidden" name="id" value="<?= (int)$editEmp['id'] ?>">
-          <input type="text" name="doc_nombre" class="vf-inp" maxlength="150" required placeholder="Nombre del documento (ej. Constancia de curso de seguridad)">
+          <input type="text" name="doc_nombre" aria-label="Nombre del documento adicional" class="vf-inp" maxlength="150" required placeholder="Nombre del documento (ej. Constancia de curso de seguridad)">
           <label class="btn btn-ghost">Elegir archivo(s)
             <input type="file" name="documento[]" multiple accept="application/pdf,image/*" data-compress="2000" hidden>
           </label>
@@ -1163,9 +1261,11 @@ require __DIR__ . '/_nav.php';
       <?php if ($f_dept || $f_estatus): ?><a href="empleados.php" class="btn btn-ghost btn-sm">✕ Limpiar</a><?php endif; ?>
     </form>
     <span class="spacer"></span>
+    <a href="puestos.php" class="btn btn-ghost">Puestos</a>
+    <?php if ($centrosOk): ?><a href="centros.php" class="btn btn-ghost">Centros de trabajo</a><?php endif ?>
     <?php if ($expOk): ?><a href="documentos_catalogo.php" class="btn btn-ghost">Catálogo de documentos</a><?php endif ?>
     <?php if ($regOk): ?><button type="button" class="btn btn-ghost" id="liga-btn">🔗 Liga de registro</button><?php endif ?>
-    <a href="empleados_importar.php" class="btn btn-ghost">Importar CSV</a>
+    <a href="empleados_importar.php" class="btn btn-ghost">Importar Excel</a>
     <a href="empleados.php?form=1" class="btn btn-primary">+ Nuevo empleado</a>
   </div>
 
@@ -1311,6 +1411,7 @@ require __DIR__ . '/_nav.php';
 <?php endif ?>
 <script src="assets/img-compress.js?v=2"></script>
 <?php if ($showForm): ?><script src="assets/foto-referencia.js?v=2"></script><?php endif ?>
+<?php if ($editEmp && $expOk): ?><script src="assets/pdf-dividir.js?v=1" defer></script><?php endif ?>
 <script>
 /* ── Directorio: búsqueda instantánea y fila clicable ── */
 (function () {

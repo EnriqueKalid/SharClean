@@ -293,3 +293,6 @@ html.sb-collapsed .sb-collapse { transform: rotate(180deg); }
 ::selection { background: var(--brand-soft); }
 input, textarea, select { caret-color: var(--brand); accent-color: var(--brand); }
 table, .stat-val, .stat-value { font-variant-numeric: tabular-nums; }   /* columnas de importes y horas alineadas */
+
+/* Texto solo para lectores de pantalla (etiquetas de campos compactos) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

@@ -1747,25 +1747,12 @@ main [id] { scroll-margin-top: calc(var(--nav-height) + 1rem); }
 input, textarea, select { caret-color: var(--primary); accent-color: var(--primary); }
 .hero__stat-value, .about__stat-value { font-variant-numeric: tabular-nums; }   /* el contador no "baila" al animar */
 
-/* ── Sello REPSE: pequeño, en la esquina superior derecha del héroe (bajo el menú),
-   legible pero sin competir con el título ni los botones. */
-.hero__repse-img {
-  box-sizing: border-box;
-  top: calc(var(--nav-height) + 1.5rem);
-  right: max(1.25rem, calc((100vw - var(--container)) / 2 + 1.25rem));
-  transform: none;
-  width: 150px;
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 10px;
-  filter: none;
-  box-shadow: 0 8px 24px -10px rgba(2, 6, 23, 0.5);
-}
-@media (max-width: 768px) {
-  /* En móvil va en el flujo, debajo de las cifras, en tamaño de sello */
-  .hero__content { padding-bottom: 1.5rem; }
-  .hero__repse-img { width: 130px; padding: 6px 10px; margin: 0 0 6.5rem; }
+/* ── Sello REPSE: en su lugar original, sin fondo. Usa images/Repse-claro.png (letras claras,
+   legibles sobre la foto oscura) con una sombra suave que lo despega del fondo. */
+.hero__repse-img { filter: drop-shadow(0 2px 10px rgba(2, 6, 23, 0.55)); }
+/* En tablet (769–1199) la posición original pisa el texto: se pega al borde derecho y se reduce */
+@media (min-width: 769px) and (max-width: 1199px) {
+  .hero__repse-img { right: 2rem; width: 210px; }
 }
 
 /* Carrusel "Nosotros": fotos verticales completas sobre su propia versión desenfocada */
@@ -1778,3 +1765,17 @@ input, textarea, select { caret-color: var(--primary); accent-color: var(--prima
 }
 .about__carousel-fill.active { opacity: 1; }
 .about__carousel-img.is-portrait { object-fit: contain; }
+
+/* ── Chat: enlaces de acción bajo la respuesta del bot (WhatsApp, vacantes, portal) ── */
+.chatbot__links { display: flex; flex-wrap: wrap; gap: 0.4rem; align-self: flex-start; max-width: 85%; margin-top: -0.4rem; }
+.chatbot__link {
+  display: inline-flex; align-items: center; min-height: 32px;
+  font-size: var(--font-size-sm); font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  background: var(--primary); color: #fff;
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  transition: filter var(--transition-fast);
+}
+.chatbot__link:hover { filter: brightness(0.92); color: #fff; }
+.chatbot__link[href*="wa.me"] { background: #0F7A41; }   /* verde WhatsApp oscurecido: 5.4:1 con blanco */

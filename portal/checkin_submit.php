@@ -11,6 +11,7 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/../db/csrf.php';
 require_once __DIR__ . '/../db/asistencia_calc.php';
+require_once __DIR__ . '/../db/centros.php';
 
 if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
     http_response_code(403);
@@ -27,6 +28,23 @@ $lng = isset($_POST['lng']) && $_POST['lng'] !== '' ? (float)$_POST['lng'] : nul
 if ($lat === null || $lng === null || $lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
     echo json_encode(['type' => 'error', 'msg' => 'No se pudo obtener tu ubicación. Activa el GPS e intenta de nuevo.']);
     exit;
+}
+
+/* ── Geocerca: si tiene centro de trabajo con ubicación, solo dentro de su radio ── */
+$precision = isset($_POST['precision']) && is_numeric($_POST['precision']) ? (float)$_POST['precision'] : null;
+$dbGeo     = getPortalDB();
+$centro    = centroDelEmpleado($dbGeo, $emp);
+$geoOn     = centrosDisponible($dbGeo);
+$dbGeo->close();
+$distancia = null;
+if ($centro) {
+    $g = evaluarGeocerca($centro, $lat, $lng, $precision);
+    $distancia = $g['distancia'];
+    if (!$g['ok']) {
+        $txt = $distancia >= 1000 ? number_format($distancia / 1000, 1) . ' km' : $distancia . ' m';
+        echo json_encode(['type' => 'error', 'msg' => "Estás a $txt de {$centro['nombre']}. Solo puedes marcar dentro de {$g['permitido']} m del centro de trabajo."]);
+        exit;
+    }
 }
 
 /* ── Selfie (data URL base64) ──────────────────────────────── */
@@ -97,6 +115,7 @@ if (!$row || !$row['hora_entrada']) {
         $s->bind_param('issiiddsdi', $empId, $today, $horaAhora, $retardoI, $minRetardo, $lat, $lng, $filename, $faceScore, $revisionFlag);
     }
     $s->execute();
+    if ($geoOn && $distancia !== null) $db->query("UPDATE asistencia SET checkin_distancia_m=$distancia WHERE empleado_id=$empId AND fecha='$today'");
     $db->close();
     echo json_encode(['type' => 'success', 'msg' => '¡Entrada registrada a las ' . substr($horaAhora, 0, 5) . '!', 'accion' => 'entrada']);
     exit;
@@ -116,6 +135,7 @@ $s = $db->prepare(
 );
 $s->bind_param('sddddsdii', $horaAhora, $horasTrabajadas, $horasExtra, $lat, $lng, $filename, $faceScore, $revisionFlag, $row['id']);
 $s->execute();
+if ($geoOn && $distancia !== null) $db->query("UPDATE asistencia SET checkout_distancia_m=$distancia WHERE id=" . (int)$row['id']);
 $db->close();
 
 echo json_encode(['type' => 'success', 'msg' => '¡Salida registrada a las ' . substr($horaAhora, 0, 5) . '! Horas trabajadas: ' . number_format((float)$horasTrabajadas, 1) . 'h', 'accion' => 'salida']);

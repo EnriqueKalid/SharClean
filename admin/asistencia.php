@@ -5,6 +5,7 @@ require_once __DIR__ . '/auth.php';
 requirePermiso('asistencia');
 require_once __DIR__ . '/../db/csrf.php';
 require_once __DIR__ . '/../db/asistencia_calc.php';
+require_once __DIR__ . '/../db/centros.php';
 
 /* ── Helpers ──────────────────────────────────────────────── */
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
@@ -163,6 +164,7 @@ $empleadosAll  = fetchAll($db->query("SELECT id, CONCAT(nombre,' ',apellido_pate
 $roster = [];
 if ($view === 'dia') {
     $deptWhere = $f_dept ? "AND e.departamento_id=$f_dept" : '';
+    $geoCols   = centrosDisponible($db) ? 'a.checkin_distancia_m, a.checkout_distancia_m,' : '';
     $roster = fetchAll($db->query(
         "SELECT e.id, e.numero_empleado,
                 CONCAT(e.nombre,' ',e.apellido_paterno) AS nombre_completo,
@@ -172,7 +174,7 @@ if ($view === 'dia') {
                 a.horas_trabajadas, a.horas_extra, a.retardo, a.minutos_retardo, a.observaciones,
                 a.capturado_por, a.checkin_lat, a.checkin_lng, a.checkout_lat, a.checkout_lng,
                 a.checkin_foto, a.checkout_foto, a.checkin_face_score, a.checkout_face_score,
-                a.revision_manual
+                $geoCols a.revision_manual
          FROM empleados e
          LEFT JOIN departamentos d ON d.id = e.departamento_id
          LEFT JOIN asistencia a ON a.empleado_id = e.id AND a.fecha = '$fecha'
@@ -418,17 +420,17 @@ input[type=text].inp-sm{width:180px;}
                 <input type="hidden" name="fecha"        value="<?= h($fecha) ?>">
                 <input type="hidden" name="back_view"    value="dia">
 
-                <select name="tipo" class="inp-sm tipo-sel" onchange="toggleHoras(this)">
+                <select name="tipo" aria-label="Tipo de día de <?= h($r['nombre_completo']) ?>" class="inp-sm tipo-sel" onchange="toggleHoras(this)">
                   <?php foreach ($TIPOS_ASIST as $tv => $tl): ?>
                     <option value="<?= $tv ?>" <?= ($r['tipo'] ?? 'normal') === $tv ? 'selected' : '' ?>><?= $tl ?></option>
                   <?php endforeach; ?>
                 </select>
 
                 <span class="hora-fields">
-                  <input type="time" name="hora_entrada" class="inp-sm"
+                  <input type="time" name="hora_entrada" aria-label="Hora de entrada de <?= h($r['nombre_completo']) ?>" class="inp-sm"
                          value="<?= h(substr($r['hora_entrada'] ?? $r['hora_entrada_esperada'] ?? '08:00:00', 0, 5)) ?>">
                   <span style="color:var(--muted);">→</span>
-                  <input type="time" name="hora_salida"  class="inp-sm"
+                  <input type="time" name="hora_salida" aria-label="Hora de salida de <?= h($r['nombre_completo']) ?>" class="inp-sm"
                          value="<?= h(substr($r['hora_salida'] ?? '', 0, 5)) ?>">
                 </span>
 
@@ -456,6 +458,9 @@ input[type=text].inp-sm{width:180px;}
                     <?php if ($r['checkin_lat'] !== null && $r['checkin_lng'] !== null): ?>
                       <a href="https://www.google.com/maps?q=<?= h((string)$r['checkin_lat']) ?>,<?= h((string)$r['checkin_lng']) ?>" target="_blank" rel="noopener">📍 mapa</a>
                     <?php endif; ?>
+                    <?php if (isset($r['checkin_distancia_m'])): ?>
+                      <span title="Distancia al centro de trabajo al marcar">· a <?= (int)$r['checkin_distancia_m'] ?> m<?= isset($r['checkout_distancia_m']) ? ' / ' . (int)$r['checkout_distancia_m'] . ' m' : '' ?> del centro</span>
+                    <?php endif; ?>
                     <?php if ($r['checkin_face_score'] !== null): ?>
                       <span>· rostro <?= number_format((float)$r['checkin_face_score'], 0) ?>%</span>
                     <?php endif; ?>
@@ -465,7 +470,7 @@ input[type=text].inp-sm{width:180px;}
                   </span>
                 <?php endif; ?>
 
-                <input type="text" name="observaciones" class="inp-sm"
+                <input type="text" name="observaciones" aria-label="Observaciones de <?= h($r['nombre_completo']) ?>" class="inp-sm"
                        value="<?= h($r['observaciones'] ?? '') ?>"
                        placeholder="Observaciones…" style="width:150px;">
 

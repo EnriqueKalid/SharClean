@@ -1,9 +1,19 @@
 <?php
+/**
+ * Sharclean Admin – Importar / actualizar empleados desde Excel (.xlsx)
+ *  · Plantilla vacía o con los empleados actuales (para modificarlos y volver a subirla).
+ *  · Departamento, puesto, centro de trabajo y opciones con listas desplegables (catálogos).
+ *  · Número de empleado existente → se actualiza (las celdas vacías no borran datos).
+ *  · Sigue aceptando el CSV anterior.
+ */
 declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
 requirePermiso('empleados');
 require_once __DIR__ . '/../db/csrf.php';
+require_once __DIR__ . '/../db/xlsx.php';
+require_once __DIR__ . '/../db/puestos.php';
+require_once __DIR__ . '/../db/centros.php';
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 function fetchAll($result): array {
@@ -12,324 +22,384 @@ function fetchAll($result): array {
     return $rows;
 }
 
-/* Columnas esperadas en el CSV — mismo set de campos que el alta manual
-   (numero_empleado es opcional: si se deja vacío se autogenera EMP-XXXX) */
-const CSV_COLUMNAS = [
-    'numero_empleado','nombre','apellido_paterno','apellido_materno',
-    'fecha_nacimiento','sexo','estado_civil','curp','rfc','nss',
-    'telefono','email','email_corporativo',
-    'direccion','colonia','ciudad','estado_residencia','cp',
-    'departamento_id','puesto_id','puesto_nombre',
-    'tipo_contrato','fecha_ingreso','fecha_fin_contrato',
-    'salario_base','periodo_pago','banco','clabe_bancaria',
-    'estatus','fecha_baja','motivo_baja','aplicacion_id','notas',
-];
-const CSV_REQUERIDAS = ['nombre', 'apellido_paterno', 'fecha_ingreso'];
+/* Opciones con etiqueta legible (la plantilla muestra la etiqueta; se acepta también la clave) */
+const OPC_SEXO     = ['M' => 'Masculino', 'F' => 'Femenino', 'NB' => 'No binario'];
+const OPC_CIVIL    = ['soltero' => 'Soltero(a)', 'casado' => 'Casado(a)', 'union_libre' => 'Unión libre', 'divorciado' => 'Divorciado(a)', 'viudo' => 'Viudo(a)'];
+const OPC_CONTRATO = ['indeterminado' => 'Tiempo indeterminado', 'determinado' => 'Tiempo determinado', 'por_obra' => 'Por obra o proyecto', 'confianza' => 'Confianza', 'honorarios' => 'Honorarios'];
+const OPC_PERIODO  = ['semanal' => 'Semanal', 'quincenal' => 'Quincenal', 'mensual' => 'Mensual'];
+const OPC_ESTATUS  = ['activo' => 'Activo', 'vacaciones' => 'Vacaciones', 'incapacidad' => 'Incapacidad', 'baja_temporal' => 'Baja temporal', 'baja_definitiva' => 'Baja definitiva'];
 
-const SEXOS            = ['M','F','NB'];
-const ESTADOS_CIVILES  = ['soltero','casado','union_libre','divorciado','viudo'];
-const TIPOS_CONTRATO   = ['indeterminado','determinado','por_obra','confianza','honorarios'];
-const PERIODOS_PAGO    = ['semanal','quincenal','mensual'];
-const ESTATUSES        = ['activo','vacaciones','incapacidad','baja_temporal','baja_definitiva'];
+/* [clave, encabezado, formato, ancho, lista] — orden de la plantilla */
+function columnasPlantilla(bool $conCentros): array
+{
+    $c = [
+        ['numero_empleado',   'Número de empleado',   'texto', 16, null],
+        ['nombre',            'Nombre *',             'texto', 18, null],
+        ['apellido_paterno',  'Apellido paterno *',   'texto', 18, null],
+        ['apellido_materno',  'Apellido materno',     'texto', 18, null],
+        ['fecha_ingreso',     'Fecha de ingreso *',   'fecha', 14, null],
+        ['departamento',      'Departamento',         'texto', 20, 'departamentos'],
+        ['puesto',            'Puesto',               'texto', 24, 'puestos'],
+        ['centro_trabajo',    'Centro de trabajo',    'texto', 24, 'centros'],
+        ['tipo_contrato',     'Tipo de contrato',     'texto', 20, 'contrato'],
+        ['fecha_fin_contrato','Fin de contrato',      'fecha', 14, null],
+        ['salario_base',      'Salario mensual',      'moneda',14, null],
+        ['periodo_pago',      'Periodo de pago',      'texto', 14, 'periodo'],
+        ['estatus',           'Estatus',              'texto', 15, 'estatus'],
+        ['fecha_nacimiento',  'Fecha de nacimiento',  'fecha', 14, null],
+        ['sexo',              'Sexo',                 'texto', 12, 'sexo'],
+        ['estado_civil',      'Estado civil',         'texto', 14, 'civil'],
+        ['curp',              'CURP',                 'texto', 21, null],
+        ['rfc',               'RFC',                  'texto', 15, null],
+        ['nss',               'NSS',                  'texto', 13, null],
+        ['telefono',          'Teléfono',             'texto', 13, null],
+        ['email',             'Correo personal',      'texto', 26, null],
+        ['email_corporativo', 'Correo corporativo',   'texto', 26, null],
+        ['direccion',         'Calle y número',       'texto', 28, null],
+        ['colonia',           'Colonia',              'texto', 18, null],
+        ['ciudad',            'Ciudad / Alcaldía',    'texto', 18, null],
+        ['estado_residencia', 'Estado',               'texto', 16, null],
+        ['cp',                'C.P.',                 'texto',  8, null],
+        ['banco',             'Banco',                'texto', 14, null],
+        ['clabe_bancaria',    'CLABE',                'texto', 21, null],
+        ['fecha_baja',        'Fecha de baja',        'fecha', 14, null],
+        ['motivo_baja',       'Motivo de baja',       'texto', 22, null],
+        ['notas',             'Notas',                'texto', 30, null],
+    ];
+    return $conCentros ? $c : array_values(array_filter($c, fn($x) => $x[0] !== 'centro_trabajo'));
+}
 
-/** Acepta fechas en formato Y-m-d, d/m/Y o n/j/Y (M/D/AAAA estilo US). Devuelve: '' si vacío, false si formato inválido, o 'Y-m-d' si válida. */
-function parseFechaCsv(string $s)
+/** Clave de comparación de textos (sin acentos/mayúsculas/signos). */
+function claveTxt(string $s): string { return puestoClave(str_replace('*', '', $s)); }
+
+/** Encabezado del archivo → clave de campo (acepta encabezado nuevo, clave o columnas del CSV anterior). */
+function mapaEncabezados(array $encabezados, array $cols): array
+{
+    $alias = ['departamento_id' => 'departamento', 'puesto_id' => 'puesto', 'puesto_nombre' => 'puesto_nombre'];
+    $porClave = [];
+    foreach ($cols as [$k, $lbl]) { $porClave[claveTxt($k)] = $k; $porClave[claveTxt($lbl)] = $k; }
+    foreach ($alias as $a => $k) $porClave[claveTxt($a)] = $k;
+    $idx = [];
+    foreach ($encabezados as $i => $hdr) {
+        $k = $porClave[claveTxt((string)$hdr)] ?? null;
+        if ($k !== null && !isset($idx[$k])) $idx[$k] = $i;
+    }
+    return $idx;
+}
+
+/** Valor de una lista: acepta la clave o la etiqueta. null = vacío, false = no válido. */
+function valorOpcion(array $opc, string $raw)
+{
+    if ($raw === '') return null;
+    $k = claveTxt($raw);
+    foreach ($opc as $clave => $lbl) if (claveTxt((string)$clave) === $k || claveTxt($lbl) === $k) return $clave;
+    return false;
+}
+
+/** Fecha desde texto (AAAA-MM-DD, DD/MM/AAAA, DD-MM-AAAA) o número de serie de Excel. '' vacío, false inválida. */
+function valorFecha(string $s)
 {
     $s = trim($s);
     if ($s === '') return '';
-    foreach (['Y-m-d', 'd/m/Y', 'n/j/Y'] as $fmt) {
+    if (is_numeric($s) && (float)$s > 1000 && (float)$s < 80000) return xlsxFecha((float)$s);
+    foreach (['Y-m-d', 'd/m/Y', 'j/n/Y', 'd-m-Y', 'Y-m-d H:i:s'] as $fmt) {
         $d = DateTime::createFromFormat('!' . $fmt, $s);
         if ($d && $d->format($fmt) === $s) return $d->format('Y-m-d');
     }
     return false;
 }
 
-/** Busca un empleado existente que choque por CURP, RFC o número de empleado. */
-function buscarDuplicado(mysqli $db, string $curp, string $rfc, string $numero): ?array
+/** Texto de celda numérica larga que Excel guardó como número (teléfono, CLABE…). */
+function valorTextoNum(string $s): string
 {
-    $conds = []; $types = ''; $params = [];
-    if ($curp !== '')   { $conds[] = 'curp = ?';            $types .= 's'; $params[] = $curp;   }
-    if ($rfc !== '')    { $conds[] = 'rfc = ?';             $types .= 's'; $params[] = $rfc;    }
-    if ($numero !== '') { $conds[] = 'numero_empleado = ?'; $types .= 's'; $params[] = $numero; }
-    if (!$conds) return null;
-
-    $stmt = $db->prepare('SELECT numero_empleado, curp, rfc FROM empleados WHERE ' . implode(' OR ', $conds) . ' LIMIT 1');
-    $stmt->bind_param($types, ...$params);
-    $stmt->execute();
-    $stmt->bind_result($exNumero, $exCurp, $exRfc);
-    $found = null;
-    if ($stmt->fetch()) {
-        $campo = 'numero_empleado';
-        if ($curp !== '' && $exCurp === $curp) $campo = 'curp';
-        elseif ($rfc !== '' && $exRfc === $rfc) $campo = 'rfc';
-        $found = ['campo' => $campo, 'numero_empleado' => $exNumero];
-    }
-    $stmt->close();
-    return $found;
+    $s = trim($s);
+    if (preg_match('/^\d+(\.0+)?$/', $s)) return preg_replace('/\.0+$/', '', $s);
+    if (preg_match('/^\d(\.\d+)?E\+\d+$/i', $s)) return number_format((float)$s, 0, '', '');
+    return $s;
 }
 
 $db   = getAdminDB();
 $csrf = generateCsrfToken();
+$centrosOk = centrosDisponible($db);
+$cols = columnasPlantilla($centrosOk);
 
-/* ── Descarga de plantilla CSV ────────────────────────────── */
-if (($_GET['plantilla'] ?? '') === '1') {
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="plantilla_empleados.csv"');
-    echo "\xEF\xBB\xBF";
-    echo implode(',', CSV_COLUMNAS) . "\n";
-    $ejemplo = [
-        '', 'Juan', 'Pérez', 'García',
-        '1990-05-12', 'M', 'soltero', 'PEGJ900512HDFRRN09', 'PEGJ900512AB1', '12345678901',
-        '5512345678', 'juan.perez@correo.com', 'juan.perez@sharclean.com.mx',
-        'Calle Falsa 123', 'Centro', 'CDMX', 'Ciudad de México', '06000',
-        '1', '1', 'Supervisor de limpieza',
-        'indeterminado', '2024-01-15', '',
-        '12000', 'quincenal', 'BBVA', '012345678901234567',
-        'activo', '', '', '', 'Notas opcionales',
+/* ── Catálogos ─────────────────────────────────────────────── */
+$deptos   = fetchAll($db->query('SELECT id, nombre FROM departamentos WHERE activo=1 ORDER BY nombre'));
+$deptosTodos = fetchAll($db->query('SELECT id, nombre FROM departamentos'));
+$catPuestos  = puestosCatalogo($db);
+$centros  = $centrosOk ? fetchAll($db->query('SELECT id, nombre, activo FROM centros_trabajo ORDER BY nombre')) : [];
+
+/* ── Descargas: plantilla vacía o empleados actuales ───────── */
+$descarga = $_GET['descargar'] ?? '';
+if ($descarga === 'plantilla' || $descarga === 'empleados') {
+    $listas = [
+        'departamentos' => array_column($deptos, 'nombre'),
+        'puestos'       => array_values(array_map(fn($p) => $p['nombre'], array_filter($catPuestos, fn($p) => $p['activo']))),
+        'centros'       => array_column(array_filter($centros, fn($c) => $c['activo']), 'nombre'),
+        'contrato'      => array_values(OPC_CONTRATO),
+        'periodo'       => array_values(OPC_PERIODO),
+        'estatus'       => array_values(OPC_ESTATUS),
+        'sexo'          => array_values(OPC_SEXO),
+        'civil'         => array_values(OPC_CIVIL),
     ];
-    echo implode(',', array_map(fn($v) => '"' . str_replace('"', '""', $v) . '"', $ejemplo)) . "\n";
+    $titulosListas = ['departamentos' => 'Departamentos', 'puestos' => 'Puestos', 'centros' => 'Centros de trabajo',
+        'contrato' => 'Tipo de contrato', 'periodo' => 'Periodo de pago', 'estatus' => 'Estatus', 'sexo' => 'Sexo', 'civil' => 'Estado civil'];
+
+    /* Hoja "Listas": una columna por catálogo */
+    $claves = array_keys($listas);
+    $max = max(array_map('count', $listas));
+    $filasL = [array_map(fn($k) => $titulosListas[$k], $claves)];
+    for ($i = 0; $i < $max; $i++) $filasL[] = array_map(fn($k) => $listas[$k][$i] ?? null, $claves);
+    $colLista = array_flip($claves);
+
+    $validaciones = [];
+    foreach ($cols as $ci => [$k, , , , $lista]) {
+        if ($lista === null || empty($listas[$lista])) continue;
+        $L = xlsxCol($colLista[$lista]);
+        $validaciones[] = ['rango' => xlsxCol($ci) . '2:' . xlsxCol($ci) . '3000',
+                           'origen' => "Listas!\$$L\$2:\$$L\$" . (count($listas[$lista]) + 1)];
+    }
+
+    $filas = [array_column($cols, 1)];
+    if ($descarga === 'empleados') {
+        $depNom = array_column($deptosTodos, 'nombre', 'id');
+        $cenNom = array_column($centros, 'nombre', 'id');
+        $res = $db->query('SELECT * FROM empleados ORDER BY numero_empleado');
+        while ($e = $res->fetch_assoc()) {
+            $fila = [];
+            foreach ($cols as [$k, , $fmt]) {
+                $v = match ($k) {
+                    'departamento'   => $depNom[(int)$e['departamento_id']] ?? '',
+                    'puesto'         => $e['puesto_nombre'] ?? '',
+                    'centro_trabajo' => $cenNom[(int)($e['centro_trabajo_id'] ?? 0)] ?? '',
+                    'tipo_contrato'  => OPC_CONTRATO[$e['tipo_contrato']] ?? '',
+                    'periodo_pago'   => OPC_PERIODO[$e['periodo_pago']] ?? '',
+                    'estatus'        => OPC_ESTATUS[$e['estatus']] ?? '',
+                    'sexo'           => OPC_SEXO[$e['sexo']] ?? '',
+                    'estado_civil'   => OPC_CIVIL[$e['estado_civil']] ?? '',
+                    default          => $e[$k] ?? '',
+                };
+                if ($fmt === 'fecha')  $v = ($v && $v !== '0000-00-00') ? ['fecha' => substr((string)$v, 0, 10)] : null;
+                elseif ($fmt === 'moneda') $v = ($v !== '' && $v !== null) ? (float)$v : null;
+                else $v = (string)$v;
+                $fila[] = $v;
+            }
+            $filas[] = $fila;
+        }
+    } else {
+        $ej = ['nombre' => 'Juan', 'apellido_paterno' => 'Pérez', 'apellido_materno' => 'García',
+               'fecha_ingreso' => ['fecha' => date('Y-m-d')], 'departamento' => $listas['departamentos'][0] ?? '',
+               'tipo_contrato' => OPC_CONTRATO['indeterminado'], 'periodo_pago' => OPC_PERIODO['quincenal'],
+               'estatus' => OPC_ESTATUS['activo'], 'telefono' => '5512345678', 'notas' => 'Fila de ejemplo: bórrela o sobrescríbala'];
+        $filas[] = array_map(fn($c) => $ej[$c[0]] ?? null, $cols);
+    }
+
+    $instr = [
+        ['Cómo llenar la plantilla'],
+        ['• Un empleado por fila en la hoja "Empleados". Obligatorios: Nombre, Apellido paterno y Fecha de ingreso.'],
+        ['• Número de empleado vacío = empleado nuevo (se genera EMP-XXXX). Si el número ya existe, se ACTUALIZA ese empleado.'],
+        ['• Al actualizar, las celdas vacías no borran nada: solo se cambian las celdas con valor.'],
+        ['• Departamento, Puesto, Centro de trabajo y las opciones se eligen de la lista desplegable de cada celda.'],
+        ['  Con Puesto, el departamento se toma del catálogo de puestos (la columna Departamento es para quien no tiene puesto).'],
+        ['  Si falta un puesto, agréguelo primero en el panel: Empleados → Puestos, y vuelva a descargar la plantilla.'],
+        ['• Fechas: escríbalas como 31/12/2024. Teléfono, CURP, NSS, C.P. y CLABE ya están como texto (no pierden ceros).'],
+        ['• No cambie los títulos de la primera fila ni el nombre de la hoja "Empleados".'],
+    ];
+
+    $nombre = $descarga === 'empleados' ? 'empleados_' . date('Y-m-d') . '.xlsx' : 'plantilla_empleados.xlsx';
+    $bin = xlsxCrear([
+        ['nombre' => 'Empleados', 'encabezado' => true, 'filas' => $filas,
+         'columnas' => array_map(fn($c) => ['ancho' => $c[3], 'formato' => $c[2]], $cols), 'listas' => $validaciones],
+        ['nombre' => 'Instrucciones', 'filas' => $instr, 'columnas' => [['ancho' => 110]]],
+        ['nombre' => 'Listas', 'encabezado' => true, 'filas' => $filasL, 'oculta' => true,
+         'columnas' => array_map(fn() => ['ancho' => 28], $claves)],
+    ]);
+    $db->close();
+    header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    header('Content-Disposition: attachment; filename="' . $nombre . '"');
+    header('Content-Length: ' . strlen($bin));
+    echo $bin;
     exit;
 }
 
-/* ── Catálogos para validar departamento_id / puesto_id ───── */
-$deptIds    = array_map('intval', array_column(fetchAll($db->query('SELECT id FROM departamentos')), 'id'));
-/* puesto_id => departamento_id (para auto-asignar depto si el CSV lo omite) */
-$puestoMap  = [];
-foreach (fetchAll($db->query('SELECT id, departamento_id FROM puestos')) as $p) {
-    $puestoMap[(int)$p['id']] = (int)$p['departamento_id'];
-}
-$puestoIds = array_keys($puestoMap);
-
-$resultado = null; // ['importados'=>int,'omitidos'=>[...],'errores'=>[...]] o ['error'=>string]
+$resultado = null; // ['nuevos','actualizados','omitidos','errores'] o ['error'=>string]
 
 /* ── POST: procesar archivo ───────────────────────────────── */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'importar') {
-    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) { http_response_code(403); exit('Token inválido.'); }
+    $f   = $_FILES['archivo'] ?? null;
+    $ext = $f ? strtolower(pathinfo((string)$f['name'], PATHINFO_EXTENSION)) : '';
+    $filas = null;
 
-    if (!isset($_FILES['csv']) || $_FILES['csv']['error'] !== UPLOAD_ERR_OK) {
-        $resultado = ['error' => 'No se pudo subir el archivo. Verifica que sea un CSV válido.'];
-    } elseif (strtolower(pathinfo($_FILES['csv']['name'], PATHINFO_EXTENSION)) !== 'csv') {
-        $resultado = ['error' => 'El archivo debe tener extensión .csv'];
+    if (!$f || $f['error'] !== UPLOAD_ERR_OK) {
+        $resultado = ['error' => 'No se pudo subir el archivo. Intente de nuevo.'];
+    } elseif ($f['size'] > 8 * 1024 * 1024) {
+        $resultado = ['error' => 'El archivo pesa más de 8 MB.'];
+    } elseif ($ext === 'xlsx') {
+        try { $filas = xlsxLeer($f['tmp_name'], 'Empleados'); }
+        catch (RuntimeException $e) { $resultado = ['error' => $e->getMessage()]; }
+    } elseif ($ext === 'csv') {
+        $raw = (string)file_get_contents($f['tmp_name']);
+        $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
+        if (!mb_check_encoding($raw, 'UTF-8')) $raw = mb_convert_encoding($raw, 'UTF-8', 'Windows-1252');
+        $lineas = preg_split('/\r\n|\n|\r/', $raw);
+        $delim  = substr_count($lineas[0] ?? '', ';') > substr_count($lineas[0] ?? '', ',') ? ';' : ',';
+        $fh = fopen('php://temp', 'r+'); fwrite($fh, $raw); rewind($fh);
+        $filas = []; $n = 0;
+        while (($c = fgetcsv($fh, 0, $delim, '"', '')) !== false) $filas[++$n] = $c;
+        fclose($fh);
+    } elseif ($ext === 'xls') {
+        $resultado = ['error' => 'Es un Excel antiguo (.xls). En Excel use "Guardar como" → Libro de Excel (.xlsx) y súbalo de nuevo.'];
     } else {
-        $handle = fopen($_FILES['csv']['tmp_name'], 'r');
-        $first  = $handle ? fgets($handle) : false;
+        $resultado = ['error' => 'Suba la plantilla de Excel (.xlsx).'];
+    }
 
-        if ($first === false) {
+    if ($filas !== null) {
+        $encRow = array_key_first($filas);
+        $enc    = $encRow !== null ? $filas[$encRow] : [];
+        unset($filas[$encRow]);
+        $idx = mapaEncabezados($enc, $cols);
+        $faltan = array_diff(['nombre', 'apellido_paterno', 'fecha_ingreso'], array_keys($idx));
+
+        if (!$enc) {
             $resultado = ['error' => 'El archivo está vacío.'];
+        } elseif ($faltan) {
+            $resultado = ['error' => 'No se encontraron las columnas: ' . implode(', ', $faltan) . '. Use la plantilla sin cambiar los títulos de la primera fila.'];
         } else {
-            $first = preg_replace('/^\xEF\xBB\xBF/', '', $first);
-            $delim = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
-            $header = array_map(fn($c) => strtolower(trim($c)), str_getcsv($first, $delim));
-            $idx    = array_flip($header);
+            $depPorId = array_column($deptosTodos, 'nombre', 'id');
+            $cenPorClave = [];
+            foreach ($centros as $c) $cenPorClave[claveTxt($c['nombre'])] = (int)$c['id'];
 
-            $faltantes = array_diff(CSV_REQUERIDAS, array_keys($idx));
-            if ($faltantes) {
-                $resultado = ['error' => 'Faltan columnas obligatorias en el encabezado: ' . implode(', ', $faltantes)];
-            } else {
-                $insStmt = $db->prepare(
-                    'INSERT INTO empleados
-                       (numero_empleado,nombre,apellido_paterno,apellido_materno,
-                        fecha_nacimiento,sexo,estado_civil,curp,rfc,nss,
-                        telefono,email,email_corporativo,
-                        direccion,colonia,ciudad,estado_residencia,cp,
-                        departamento_id,puesto_id,puesto_nombre,
-                        tipo_contrato,fecha_ingreso,fecha_fin_contrato,
-                        salario_base,periodo_pago,banco,clabe_bancaria,
-                        estatus,fecha_baja,motivo_baja,aplicacion_id,notas)
-                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
-                );
-                $b = array_fill(0, 33, null);
-                $insStmt->bind_param(
-                    'ssssssssssssssssssiissssdssssssis',
-                    $b[0],$b[1],$b[2],$b[3],$b[4],$b[5],$b[6],$b[7],$b[8],$b[9],
-                    $b[10],$b[11],$b[12],$b[13],$b[14],$b[15],$b[16],$b[17],
-                    $b[18],$b[19],$b[20],$b[21],$b[22],$b[23],
-                    $b[24],$b[25],$b[26],$b[27],
-                    $b[28],$b[29],$b[30],$b[31],$b[32]
-                );
-                $updNumStmt = $db->prepare('UPDATE empleados SET numero_empleado=? WHERE id=?');
+            $nuevos = 0; $actualizados = 0; $sinCambios = 0; $omitidos = []; $errores = [];
+            $get = fn(array $fila, string $k) => isset($idx[$k]) ? trim((string)($fila[$idx[$k]] ?? '')) : '';
 
-                $importados = 0;
-                $omitidos   = [];
-                $errores    = [];
-                $numFila    = 1; // la fila 1 es el encabezado
+            foreach ($filas as $numFila => $fila) {
+                if (count(array_filter($fila, fn($c) => trim((string)$c) !== '')) === 0) continue;
 
-                $get = function (array $cols, array $idx, string $col) {
-                    return isset($idx[$col], $cols[$idx[$col]]) ? trim((string)$cols[$idx[$col]]) : '';
-                };
+                $err = [];
+                $nombre = $get($fila, 'nombre');
+                $ap_pat = $get($fila, 'apellido_paterno');
+                $quien  = trim("$nombre $ap_pat") ?: "(sin nombre)";
+                $numero = valorTextoNum($get($fila, 'numero_empleado'));
 
-                while (($cols = fgetcsv($handle, 0, $delim)) !== false) {
-                    $numFila++;
-                    if (count(array_filter($cols, fn($c) => trim((string)$c) !== '')) === 0) continue;
+                /* ¿Existe? → actualizar; si no → alta */
+                $existente = null;
+                if ($numero !== '') {
+                    $nE = $db->real_escape_string($numero);
+                    $existente = $db->query("SELECT id FROM empleados WHERE numero_empleado='$nE' LIMIT 1")->fetch_assoc();
+                }
+                if (!$existente && ($nombre === '' || $ap_pat === '' || $get($fila, 'fecha_ingreso') === '')) {
+                    $errores[] = "Fila $numFila — $quien: para un empleado nuevo, Nombre, Apellido paterno y Fecha de ingreso son obligatorios.";
+                    continue;
+                }
 
-                    $rowErrors = [];
+                $v = [];   // campo => valor a guardar (solo celdas con dato)
+                foreach (['nombre', 'apellido_paterno', 'apellido_materno', 'email', 'email_corporativo', 'direccion',
+                          'colonia', 'ciudad', 'estado_residencia', 'banco', 'motivo_baja', 'notas'] as $k) {
+                    $x = $get($fila, $k);
+                    if ($x !== '') $v[$k] = $x;
+                }
+                foreach (['curp', 'rfc'] as $k) { $x = strtoupper($get($fila, $k)); if ($x !== '') $v[$k] = $x; }
+                foreach (['nss', 'telefono', 'cp', 'clabe_bancaria'] as $k) { $x = valorTextoNum($get($fila, $k)); if ($x !== '') $v[$k] = $x; }
 
-                    $nombre            = $get($cols, $idx, 'nombre');
-                    $ap_pat            = $get($cols, $idx, 'apellido_paterno');
-                    $fecha_ingreso_raw = $get($cols, $idx, 'fecha_ingreso');
-                    $quien             = trim("$nombre $ap_pat") ?: "(fila $numFila)";
+                foreach (['fecha_ingreso' => 'Fecha de ingreso', 'fecha_nacimiento' => 'Fecha de nacimiento',
+                          'fecha_fin_contrato' => 'Fin de contrato', 'fecha_baja' => 'Fecha de baja'] as $k => $lbl) {
+                    $x = valorFecha($get($fila, $k));
+                    if ($x === false) $err[] = "$lbl \"" . $get($fila, $k) . '" no es una fecha válida (use 31/12/2024)';
+                    elseif ($x !== '') $v[$k] = $x;
+                }
 
-                    if ($nombre === '' || $ap_pat === '' || $fecha_ingreso_raw === '') {
-                        $errores[] = "Fila $numFila — $quien: nombre, apellido_paterno y fecha_ingreso son obligatorios.";
-                        continue;
-                    }
+                foreach (['sexo' => [OPC_SEXO, 'Sexo'], 'estado_civil' => [OPC_CIVIL, 'Estado civil'],
+                          'tipo_contrato' => [OPC_CONTRATO, 'Tipo de contrato'], 'periodo_pago' => [OPC_PERIODO, 'Periodo de pago'],
+                          'estatus' => [OPC_ESTATUS, 'Estatus']] as $k => [$opc, $lbl]) {
+                    $raw = $get($fila, $k);
+                    $x = valorOpcion($opc, $raw);
+                    if ($x === false) $err[] = "$lbl \"$raw\" no está en la lista";
+                    elseif ($x !== null) $v[$k] = $x;
+                }
 
-                    $fecha_ingreso = parseFechaCsv($fecha_ingreso_raw);
-                    if ($fecha_ingreso === false) {
-                        $errores[] = "Fila $numFila — $quien: fecha_ingreso con formato inválido (use AAAA-MM-DD o DD/MM/AAAA).";
-                        continue;
-                    }
+                $sal = str_replace([',', ' ', '$'], '', $get($fila, 'salario_base'));
+                if ($sal !== '') { if (is_numeric($sal)) $v['salario_base'] = (string)(float)$sal; else $err[] = "Salario \"$sal\" no es un número"; }
 
-                    $ap_mat = $get($cols, $idx, 'apellido_materno') ?: null;
+                /* Departamento (nombre o id del CSV anterior) */
+                $dRaw = $get($fila, 'departamento');
+                if ($dRaw !== '') {
+                    $did = null;
+                    if (ctype_digit($dRaw) && isset($depPorId[(int)$dRaw])) $did = (int)$dRaw;
+                    else foreach ($depPorId as $i => $dn) if (claveTxt($dn) === claveTxt($dRaw)) $did = (int)$i;
+                    if ($did === null) $err[] = "Departamento \"$dRaw\" no existe en el catálogo";
+                    else $v['departamento_id'] = $did;
+                }
 
-                    $fecha_nacimiento = parseFechaCsv($get($cols, $idx, 'fecha_nacimiento'));
-                    if ($fecha_nacimiento === false) { $rowErrors[] = "fecha_nacimiento con formato inválido"; $fecha_nacimiento = null; }
-                    elseif ($fecha_nacimiento === '') $fecha_nacimiento = null;
-
-                    $sexo_raw = $get($cols, $idx, 'sexo');
-                    $sexo = null;
-                    if ($sexo_raw !== '') {
-                        if (in_array($sexo_raw, SEXOS, true)) $sexo = $sexo_raw;
-                        else $rowErrors[] = "sexo '$sexo_raw' inválido (use M, F o NB)";
-                    }
-
-                    $edo_civil_raw = strtolower($get($cols, $idx, 'estado_civil'));
-                    $edo_civil = null;
-                    if ($edo_civil_raw !== '') {
-                        if (in_array($edo_civil_raw, ESTADOS_CIVILES, true)) $edo_civil = $edo_civil_raw;
-                        else $rowErrors[] = "estado_civil '$edo_civil_raw' inválido";
-                    }
-
-                    $curp = strtoupper($get($cols, $idx, 'curp')) ?: null;
-                    $rfc  = strtoupper($get($cols, $idx, 'rfc'))  ?: null;
-                    $nss  = $get($cols, $idx, 'nss') ?: null;
-
-                    $telefono   = $get($cols, $idx, 'telefono') ?: null;
-                    $email      = $get($cols, $idx, 'email') ?: null;
-                    $email_corp = $get($cols, $idx, 'email_corporativo') ?: null;
-
-                    $direccion = $get($cols, $idx, 'direccion') ?: null;
-                    $colonia   = $get($cols, $idx, 'colonia') ?: null;
-                    $ciudad    = $get($cols, $idx, 'ciudad') ?: 'CDMX';
-                    $edo_res   = $get($cols, $idx, 'estado_residencia') ?: null;
-                    $cp        = $get($cols, $idx, 'cp') ?: null;
-
-                    $dept_raw = $get($cols, $idx, 'departamento_id');
-                    $dept_id  = null;
-                    if ($dept_raw !== '') {
-                        if (ctype_digit($dept_raw) && in_array((int)$dept_raw, $deptIds, true)) $dept_id = (int)$dept_raw;
-                        else $rowErrors[] = "departamento_id '$dept_raw' no existe en el catálogo de departamentos";
-                    }
-
-                    $puesto_raw = $get($cols, $idx, 'puesto_id');
-                    $puesto_id  = null;
-                    if ($puesto_raw !== '') {
-                        if (ctype_digit($puesto_raw) && in_array((int)$puesto_raw, $puestoIds, true)) $puesto_id = (int)$puesto_raw;
-                        else $rowErrors[] = "puesto_id '$puesto_raw' no existe en el catálogo de puestos";
-                    }
-
-                    /* Si tiene puesto pero no departamento, resolverlo desde el catálogo */
-                    if ($puesto_id !== null && $dept_id === null) {
-                        $dept_id = $puestoMap[$puesto_id] ?? null;
-                    }
-
-                    $puesto_nom = $get($cols, $idx, 'puesto_nombre') ?: null;
-
-                    $tipo_raw = $get($cols, $idx, 'tipo_contrato');
-                    $tipo_contrato = 'indeterminado';
-                    if ($tipo_raw !== '') {
-                        if (in_array($tipo_raw, TIPOS_CONTRATO, true)) $tipo_contrato = $tipo_raw;
-                        else $rowErrors[] = "tipo_contrato '$tipo_raw' inválido";
-                    }
-
-                    $fecha_fin = parseFechaCsv($get($cols, $idx, 'fecha_fin_contrato'));
-                    if ($fecha_fin === false) { $rowErrors[] = "fecha_fin_contrato con formato inválido"; $fecha_fin = null; }
-                    elseif ($fecha_fin === '') $fecha_fin = null;
-
-                    $sal_raw = str_replace([',', ' ', '$'], '', $get($cols, $idx, 'salario_base'));
-                    $salario = null;
-                    if ($sal_raw !== '') {
-                        if (is_numeric($sal_raw)) $salario = (float)$sal_raw;
-                        else $rowErrors[] = "salario_base '$sal_raw' no es numérico";
-                    }
-
-                    $periodo_raw = $get($cols, $idx, 'periodo_pago');
-                    $periodo = 'quincenal';
-                    if ($periodo_raw !== '') {
-                        if (in_array($periodo_raw, PERIODOS_PAGO, true)) $periodo = $periodo_raw;
-                        else $rowErrors[] = "periodo_pago '$periodo_raw' inválido";
-                    }
-
-                    $banco = $get($cols, $idx, 'banco') ?: null;
-                    $clabe = $get($cols, $idx, 'clabe_bancaria') ?: null;
-
-                    $estatus_raw = $get($cols, $idx, 'estatus');
-                    $estatus = 'activo';
-                    if ($estatus_raw !== '') {
-                        if (in_array($estatus_raw, ESTATUSES, true)) $estatus = $estatus_raw;
-                        else $rowErrors[] = "estatus '$estatus_raw' inválido";
-                    }
-
-                    $fecha_baja = parseFechaCsv($get($cols, $idx, 'fecha_baja'));
-                    if ($fecha_baja === false) { $rowErrors[] = "fecha_baja con formato inválido"; $fecha_baja = null; }
-                    elseif ($fecha_baja === '') $fecha_baja = null;
-
-                    $motivo_baja = $get($cols, $idx, 'motivo_baja') ?: null;
-
-                    $aplicacion_raw = $get($cols, $idx, 'aplicacion_id');
-                    $aplicacion_id  = ($aplicacion_raw !== '' && ctype_digit($aplicacion_raw)) ? (int)$aplicacion_raw : null;
-
-                    $notas = $get($cols, $idx, 'notas') ?: null;
-
-                    $numero_csv = $get($cols, $idx, 'numero_empleado');
-
-                    if ($rowErrors) {
-                        $errores[] = "Fila $numFila — $quien: " . implode('; ', $rowErrors);
-                        continue;
-                    }
-
-                    $dup = buscarDuplicado($db, (string)$curp, (string)$rfc, $numero_csv);
-                    if ($dup) {
-                        $omitidos[] = "Fila $numFila — $quien: ya existe un empleado con el mismo {$dup['campo']} (registrado como {$dup['numero_empleado']}).";
-                        continue;
-                    }
-
-                    if ($numero_csv !== '') {
-                        $numero = $numero_csv;
+                /* Puesto: debe existir en el catálogo (nombre, o id/puesto_nombre del CSV anterior) */
+                $pRaw = $get($fila, 'puesto');
+                if ($pRaw === '' && isset($idx['puesto_nombre'])) $pRaw = $get($fila, 'puesto_nombre');
+                if ($pRaw !== '') {
+                    $p = ctype_digit($pRaw) ? ($catPuestos[(int)$pRaw] ?? null) : puestoPorTexto($catPuestos, $pRaw);
+                    if (!$p) {
+                        $sug = puestoSugerencia($catPuestos, $pRaw);
+                        $err[] = "Puesto \"$pRaw\" no existe en el catálogo" . ($sug ? " (¿quiso decir \"{$sug['nombre']}\"?)" : ' — agréguelo en Empleados → Puestos');
                     } else {
-                        $max    = (int)$db->query('SELECT COALESCE(MAX(id),0) FROM empleados')->fetch_row()[0];
-                        $numero = 'EMP-' . str_pad((string)($max + 1), 4, '0', STR_PAD_LEFT);
-                    }
-
-                    $vals = [
-                        $numero,$nombre,$ap_pat,$ap_mat,
-                        $fecha_nacimiento,$sexo,$edo_civil,$curp,$rfc,$nss,
-                        $telefono,$email,$email_corp,
-                        $direccion,$colonia,$ciudad,$edo_res,$cp,
-                        $dept_id,$puesto_id,$puesto_nom,
-                        $tipo_contrato,$fecha_ingreso,$fecha_fin,
-                        $salario,$periodo,$banco,$clabe,
-                        $estatus,$fecha_baja,$motivo_baja,$aplicacion_id,$notas,
-                    ];
-                    foreach ($vals as $i => $val) $b[$i] = $val;
-
-                    if ($insStmt->execute()) {
-                        if ($numero_csv === '') {
-                            $newId = $db->insert_id;
-                            $final = 'EMP-' . str_pad((string)$newId, 4, '0', STR_PAD_LEFT);
-                            $updNumStmt->bind_param('si', $final, $newId);
-                            $updNumStmt->execute();
-                        }
-                        $importados++;
-                    } else {
-                        $errores[] = "Fila $numFila — $quien: error al guardar (" . ($db->error ?: 'desconocido') . ").";
+                        $v['puesto_id'] = (int)$p['id'];
+                        $v['puesto_nombre'] = $p['nombre'];
+                        $v['departamento_id'] = (int)$p['departamento_id'];   // el puesto define el departamento
                     }
                 }
 
-                $resultado = ['importados' => $importados, 'omitidos' => $omitidos, 'errores' => $errores];
+                /* Centro de trabajo */
+                $cRaw = $get($fila, 'centro_trabajo');
+                if ($cRaw !== '' && $centrosOk) {
+                    $cid = $cenPorClave[claveTxt($cRaw)] ?? null;
+                    if ($cid === null) $err[] = "Centro de trabajo \"$cRaw\" no existe";
+                    else $v['centro_trabajo_id'] = $cid;
+                }
+
+                if ($err) { $errores[] = "Fila $numFila — $quien: " . implode('; ', $err) . '.'; continue; }
+
+                /* CURP/RFC que pertenezcan a OTRO empleado */
+                $idPropio = $existente ? (int)$existente['id'] : 0;
+                $choque = null;
+                foreach (['curp' => 'CURP', 'rfc' => 'RFC'] as $k => $lbl) {
+                    if (empty($v[$k])) continue;
+                    $x = $db->real_escape_string($v[$k]);
+                    $o = $db->query("SELECT numero_empleado FROM empleados WHERE $k='$x' AND id<>$idPropio LIMIT 1")->fetch_assoc();
+                    if ($o) { $choque = "$lbl ya registrado en el empleado {$o['numero_empleado']}"; break; }
+                }
+                /* Sin número: misma persona (nombre, apellidos y fecha de ingreso) = archivo subido dos veces */
+                if (!$choque && !$existente && $numero === '') {
+                    $apM = isset($v['apellido_materno']) ? "='" . $db->real_escape_string($v['apellido_materno']) . "'" : ' IS NULL';
+                    $o = $db->query("SELECT numero_empleado FROM empleados
+                        WHERE nombre='" . $db->real_escape_string($nombre) . "' AND apellido_paterno='" . $db->real_escape_string($ap_pat) . "'
+                          AND (apellido_materno$apM OR apellido_materno='') AND fecha_ingreso='" . $db->real_escape_string($v['fecha_ingreso']) . "' LIMIT 1")->fetch_assoc();
+                    if ($o) $choque = "ya existe como {$o['numero_empleado']} (mismo nombre y fecha de ingreso); para modificarlo escriba ese número en la fila";
+                }
+                if ($choque) { $omitidos[] = "Fila $numFila — $quien: $choque."; continue; }
+
+                $sqlVal = fn($x) => "'" . $db->real_escape_string((string)$x) . "'";
+                if ($existente) {
+                    if (!$v) { $sinCambios++; continue; }
+                    $set = implode(', ', array_map(fn($k) => "`$k`=" . $sqlVal($v[$k]), array_keys($v)));
+                    if (!$db->query("UPDATE empleados SET $set WHERE id=$idPropio")) $errores[] = "Fila $numFila — $quien: no se pudo actualizar.";
+                    elseif ($db->affected_rows > 0) $actualizados++;
+                    else $sinCambios++;
+                } else {
+                    $v += ['ciudad' => 'CDMX', 'tipo_contrato' => 'indeterminado', 'periodo_pago' => 'quincenal', 'estatus' => 'activo'];
+                    $v['numero_empleado'] = $numero !== '' ? $numero : 'TMP-' . bin2hex(random_bytes(6));
+                    $campos = implode(', ', array_map(fn($k) => "`$k`", array_keys($v)));
+                    $vals   = implode(', ', array_map($sqlVal, array_values($v)));
+                    if ($db->query("INSERT INTO empleados ($campos) VALUES ($vals)")) {
+                        $newId = (int)$db->insert_id;
+                        if ($numero === '') {
+                            $db->query("UPDATE empleados SET numero_empleado='EMP-" . str_pad((string)$newId, 4, '0', STR_PAD_LEFT) . "' WHERE id=$newId");
+                        }
+                        $nuevos++;
+                    } else {
+                        error_log('[Sharclean importar] ' . $db->error);
+                        $errores[] = "Fila $numFila — $quien: no se pudo guardar.";
+                    }
+                }
             }
+            $resultado = ['nuevos' => $nuevos, 'actualizados' => $actualizados, 'sin_cambios' => $sinCambios, 'omitidos' => $omitidos, 'errores' => $errores];
         }
-        if ($handle) fclose($handle);
     }
 }
 
@@ -347,21 +417,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 a{color:inherit;text-decoration:none;}
 .body{max-width:900px;margin:0 auto;padding:24px 16px;}
 .card{overflow:hidden;margin-bottom:20px}
-.card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f1f5f9;}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap}
 .card-header h2{font-size:15px;font-weight:700;color:#1e293b;}
 .card-body{padding:20px;}
-
-.hint{font-size:13px;color:#64748b;line-height:1.6;margin-bottom:14px;}
-.hint code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:12px;}
+.hint{font-size:13px;color:#475569;line-height:1.6;margin-bottom:16px;}
 .hint ul{margin:6px 0 6px 20px;}
-input[type=file]{display:block;margin:14px 0;font-size:13px;}
-
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.dl small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.dl a{flex:1;min-width:230px;display:block;padding:12px 14px;border:1px solid var(--line,#e2e8f0);border-radius:var(--r-ctl);font-weight:600;background:#fff}
+.dl a:hover{border-color:var(--brand)}
+.up{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:16px;border-top:1px solid #f1f5f9}
+.up input[type=file]{flex:1;min-width:220px;font-size:13px}
 .summary{display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap;}
-.summary div{flex:1;min-width:140px;background:#f8fafc;border-radius:8px;padding:14px;text-align:center;}
-.summary .num{font-size:26px;font-weight:800;}
+.summary div{flex:1;min-width:120px;background:#f8fafc;border-radius:8px;padding:14px;text-align:center;}
+.summary .num{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
 .summary .lbl{font-size:12px;color:#64748b;margin-top:2px;}
 .c-ok{color:#166534}.c-warn{color:#854d0e}.c-err{color:#991b1b}
-.detail-list{font-size:12px;color:#475569;background:#f8fafc;border-radius:8px;padding:12px 16px;margin-top:8px;max-height:260px;overflow-y:auto;}
+.detail-list{font-size:12.5px;color:#475569;background:#f8fafc;border-radius:8px;padding:12px 16px 12px 30px;margin-top:8px;max-height:300px;overflow-y:auto;}
 .detail-list li{margin-bottom:5px;}
 .detail-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:14px;}
 </style>
@@ -369,66 +441,63 @@ input[type=file]{display:block;margin:14px 0;font-size:13px;}
 </head>
 <body>
 
-<?php $navTitle = '👥 Empleados'; $activeModule = 'empleados'; require __DIR__ . '/_nav.php'; ?>
+<?php $navTitle = 'Importar empleados'; $activeModule = 'empleados'; require __DIR__ . '/_nav.php'; ?>
 
 <div class="body" role="main" id="contenido" tabindex="-1">
 
   <div class="card">
     <div class="card-header">
-      <h2>📤 Importar empleados desde CSV</h2>
-      <a href="empleados.php" class="btn-sm btn-muted">← Volver a Empleados</a>
+      <h2>Importar o actualizar empleados con Excel</h2>
+      <a href="empleados.php" class="btn btn-outline btn-sm">← Empleados</a>
     </div>
     <div class="card-body">
+      <div class="dl">
+        <a href="?descargar=plantilla">⬇ Plantilla vacía<small>Para dar de alta empleados nuevos</small></a>
+        <a href="?descargar=empleados">⬇ Empleados actuales<small>Para corregir datos o agregar más, y volver a subirla</small></a>
+      </div>
       <div class="hint">
-        Sube un archivo CSV con un empleado por fila. La primera fila debe contener
-        los nombres de columna exactamente como en la plantilla.
         <ul>
-          <li>Columnas obligatorias: <code>nombre</code>, <code>apellido_paterno</code>, <code>fecha_ingreso</code> (formato <code>AAAA-MM-DD</code> o <code>DD/MM/AAAA</code>).</li>
-          <li><code>numero_empleado</code> es opcional — si se deja vacío, se genera automáticamente (EMP-XXXX).</li>
-          <li><code>departamento_id</code> y <code>puesto_id</code> deben ser los IDs numéricos de los catálogos de Departamentos y Puestos (no el nombre).</li>
-          <li>Filas con CURP, RFC o número de empleado que ya existan en el sistema se omiten y se reportan al final — no se sobrescriben registros existentes.</li>
+          <li>Obligatorios para empleados nuevos: <strong>Nombre, Apellido paterno y Fecha de ingreso</strong>.</li>
+          <li>Si el <strong>Número de empleado</strong> ya existe, ese empleado se actualiza; las celdas vacías no borran datos.
+              Sin número, se da de alta y se le asigna uno (EMP-XXXX).</li>
+          <li>Departamento, Puesto<?= $centrosOk ? ', Centro de trabajo' : '' ?> y las opciones se eligen de la lista de cada celda.
+              Si falta un puesto, <a href="puestos.php" style="color:var(--brand);text-decoration:underline">agréguelo al catálogo</a> y descargue de nuevo.</li>
+          <li>Las filas con errores no se guardan; se listan al final con el motivo.</li>
         </ul>
-        <a href="?plantilla=1" class="btn-sm btn-outline">⬇ Descargar plantilla CSV</a>
       </div>
 
-      <form method="post" enctype="multipart/form-data">
+      <form method="post" enctype="multipart/form-data" class="up">
         <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
         <input type="hidden" name="action" value="importar">
-        <input type="file" name="csv" accept=".csv,text/csv" required>
-        <button type="submit" class="btn-sm btn-primary">Importar archivo</button>
+        <label class="sr-only" for="archivo">Archivo de Excel</label>
+        <input type="file" id="archivo" name="archivo" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+        <button type="submit" class="btn btn-primary">Subir y procesar</button>
       </form>
     </div>
   </div>
 
   <?php if ($resultado !== null): ?>
-  <div class="card">
-    <div class="card-header"><h2>Resultado de la importación</h2></div>
+  <div class="card" id="resultado">
+    <div class="card-header"><h2>Resultado</h2></div>
     <div class="card-body">
       <?php if (isset($resultado['error'])): ?>
-        <div class="alert alert-error">✗ <?= h($resultado['error']) ?></div>
+        <div class="alert alert-error" role="alert"><?= h($resultado['error']) ?></div>
       <?php else: ?>
-        <?php if ($resultado['importados'] > 0): ?>
-          <div class="alert alert-success">✓ Se importaron <?= $resultado['importados'] ?> empleado(s) correctamente.</div>
-        <?php endif ?>
-
-        <div class="summary">
-          <div><div class="num c-ok"><?= $resultado['importados'] ?></div><div class="lbl">Importados</div></div>
-          <div><div class="num c-warn"><?= count($resultado['omitidos']) ?></div><div class="lbl">Omitidos (duplicados)</div></div>
+        <div class="summary" role="status">
+          <div><div class="num c-ok"><?= $resultado['nuevos'] ?></div><div class="lbl">Nuevos</div></div>
+          <div><div class="num c-ok"><?= $resultado['actualizados'] ?></div><div class="lbl">Actualizados</div></div>
+          <div><div class="num"><?= $resultado['sin_cambios'] ?></div><div class="lbl">Sin cambios</div></div>
+          <div><div class="num c-warn"><?= count($resultado['omitidos']) ?></div><div class="lbl">Omitidos (ya existían)</div></div>
           <div><div class="num c-err"><?= count($resultado['errores']) ?></div><div class="lbl">Con error</div></div>
         </div>
 
         <?php if ($resultado['omitidos']): ?>
-          <div class="detail-title">Omitidos por duplicado</div>
-          <ul class="detail-list">
-            <?php foreach ($resultado['omitidos'] as $msg): ?><li><?= h($msg) ?></li><?php endforeach ?>
-          </ul>
+          <div class="detail-title">Omitidos</div>
+          <ul class="detail-list"><?php foreach ($resultado['omitidos'] as $msg): ?><li><?= h($msg) ?></li><?php endforeach ?></ul>
         <?php endif ?>
-
         <?php if ($resultado['errores']): ?>
-          <div class="detail-title">Filas con error (no importadas)</div>
-          <ul class="detail-list">
-            <?php foreach ($resultado['errores'] as $msg): ?><li><?= h($msg) ?></li><?php endforeach ?>
-          </ul>
+          <div class="detail-title">Filas con error (no se guardaron)</div>
+          <ul class="detail-list"><?php foreach ($resultado['errores'] as $msg): ?><li><?= h($msg) ?></li><?php endforeach ?></ul>
         <?php endif ?>
       <?php endif ?>
     </div>

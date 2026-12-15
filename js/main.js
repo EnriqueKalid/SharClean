@@ -480,7 +480,6 @@ function initChatbot() {
   const badge        = $('.chatbot__badge', chatbot);
 
   let isOpen        = false;
-  let lastShownFaqIdx = -1;  // evita repetir el mismo FAQ consecutivamente
 
   function open() {
     isOpen = true;
@@ -733,142 +732,44 @@ function initChatbot() {
     renderSuggestions(['¿Qué servicios ofrecen?', '¿Zona de cobertura?', 'Contactar asesor']);
   }
 
-  /* ── FAQ data ── */
-  const faqs = [
-    {
-      keywords: ['servicio','ofrecen','hacen','realizan','trabajan','especialidad','catalogo','catálogo','lista'],
-      response: 'En Sharclean ofrecemos:\n\n• Limpieza de Oficinas\n• Limpieza Industrial\n• Limpieza Comercial\n• Limpieza de Gimnasios\n• Limpieza Residencial\n• Lavado de Alfombras\n• Lavado Correctivo\n• Limpieza en Alturas\n• Pulido y Encerado\n\n¿Le gustaría más información sobre algún servicio?',
-      suggestions: ['¿Cómo cotizo?','¿Cuál es su zona de cobertura?','¿Tienen contratos mensuales?'],
-    },
-    {
-      keywords: ['oficina','escritorio','corporativo','limpieza general'],
-      response: 'Nuestro servicio de limpieza de oficinas incluye:\n\n• Limpieza y desinfección de áreas de trabajo\n• Limpieza de baños y cocinas\n• Aspirado y mopeo de pisos\n• Recolección de basura\n• Sanitización de superficies de contacto\n\nAdaptamos las rutinas a su horario. ¿Desea una cotización?',
-      suggestions: ['¿Cómo cotizo?','¿Tienen servicio diario?','¿Zona de cobertura?'],
-    },
-    {
-      keywords: ['industrial','nave','planta','bodega','fabrica','fábrica'],
-      response: 'Nuestro servicio de limpieza industrial incluye:\n\n• Limpieza profunda con equipos de alta presión\n• Aspirado industrial\n• Desengrasantes certificados\n• Manejo de residuos industriales\n\nAtendemos plantas, naves y bodegas de cualquier tamaño.',
-      suggestions: ['¿Cómo cotizo?','¿Zona de cobertura?','¿Tienen contratos?'],
-    },
-    {
-      keywords: ['comercial','tienda','plaza','local','negocio'],
-      response: 'El servicio de limpieza comercial incluye:\n\n• Pisos y vitrinas\n• Baños y áreas comunes\n• Servicio continuo adaptado a su horario comercial\n• Personal uniformado y verificado\n\n¿Le gustaría una cotización gratuita?',
-      suggestions: ['¿Cómo cotizo?','¿Tienen contratos?','¿Zona de cobertura?'],
-    },
-    {
-      keywords: ['gimnasio','gym','vestidor','alberca','equipo deportivo'],
-      response: 'Servicio especializado para gimnasios:\n\n• Desinfección de equipos de entrenamiento\n• Sanitización de vestidores y regaderas\n• Limpieza de albercas y áreas húmedas\n• Protocolos de higiene rigurosos\n\nGarantizamos ambientes seguros para sus usuarios.',
-      suggestions: ['¿Cómo cotizo?','¿Tienen contratos?','Contactar asesor'],
-    },
-    {
-      keywords: ['residencial','casa','departamento','hogar','condominio'],
-      response: 'Nuestro servicio de limpieza residencial incluye:\n\n• Casas y departamentos\n• Condominios y edificios\n• Personal verificado con antecedentes\n• Productos seguros para su familia y mascotas\n\n¿Desea agendar una visita de cotización?',
-      suggestions: ['¿Cómo cotizo?','¿Con qué frecuencia?','¿Zona de cobertura?'],
-    },
-    {
-      keywords: ['vidrio','ventana','fachada','cristal','exterior','altura','rapel','alturas'],
-      response: 'Servicio de limpieza en alturas:\n\n• Fachadas y ventanas exteriores\n• Personal certificado en trabajos verticales\n• Equipo de rappel y plataformas elevadoras\n• Productos especializados sin rayaduras\n\nAtendemos edificios de cualquier altura.',
-      suggestions: ['¿Cuánto cuesta?','¿Cómo cotizo?','¿Zona de cobertura?'],
-    },
-    {
-      keywords: ['alfombra','tapete','moqueta','mancha'],
-      response: 'El servicio de lavado de alfombras incluye:\n\n• Extracción con agua caliente a alta presión\n• Eliminación de manchas difíciles\n• Desodorización profunda\n• Tratamiento anti-ácaros y bacterias\n• Secado rápido (2-4 horas)',
-      suggestions: ['¿Cuánto tiempo tarda?','¿Cómo cotizo?','¿Trabajan en domicilio?'],
-    },
-    {
-      keywords: ['piso','mármol','granito','loseta','pulido','pulir','cristalizado','brillo','madera','encerado','encerar'],
-      response: 'El servicio de lavado correctivo y pulido incluye:\n\n• Pulido y cristalizado de mármol y granito\n• Encerado y mantenimiento de madera\n• Limpieza profunda de loseta\n• Remoción de manchas e incrustaciones\n• Aplicación de selladores protectores',
-      suggestions: ['¿Cuánto tarda?','¿Cómo cotizo?','¿Qué máquinas usan?'],
-    },
-    {
-      keywords: ['precio','costo','cuesta','cobran','tarifa','presupuesto','cotizar','cotización','cuánto','cuanto','gratis','gratuito'],
-      response: 'Nuestras cotizaciones son completamente gratuitas y sin compromiso. Los precios dependen de:\n\n• Tipo de servicio requerido\n• Metros cuadrados del área\n• Frecuencia del servicio\n• Ubicación del inmueble\n\nPuede solicitar su cotización en el formulario de esta página.',
-      suggestions: ['Ir al formulario de cotización','¿Tienen contratos mensuales?','¿Zona de cobertura?'],
-    },
-    {
-      keywords: ['horario','hora','cuando','cuándo','atienden','disponible','días','semana','sábado','domingo'],
-      response: 'Nuestro horario de atención es:\n\n• Lunes a Viernes: 8:00 am – 6:00 pm\n• Sábado: 9:00 am – 2:00 pm\n• Domingo: Cerrado (salvo emergencias)\n\nLos servicios pueden realizarse en el horario que mejor convenga a su empresa, incluyendo horario nocturno.',
-      suggestions: ['¿Atienden emergencias?','¿Hacen servicio nocturno?','¿Cómo cotizo?'],
-    },
-    {
-      keywords: ['zona','cobertura','ciudad','cdmx','edomex','puebla','morelos','toluca','veracruz','pachuca','queretaro','querétaro','potosi','potosí','dónde','donde'],
-      response: 'Actualmente ofrecemos servicios en:\n\n• Ciudad de México (CDMX)\n• Estado de México\n• San Luis Potosí\n• Querétaro\n• Puebla\n• Morelos\n• Toluca\n• Veracruz\n• Pachuca\n\nPara otras ciudades, consúltenos directamente.',
-      suggestions: ['¿Cómo cotizo?','Contactar asesor'],
-    },
-    {
-      keywords: ['contacto','llamar','teléfono','número','correo','email','whatsapp','asesor'],
-      response: () => 'Puede contactarnos por:\n\n📧 Email: ' + cfg.emailInfo + '\n💬 WhatsApp disponible en esta página\n\nHorario de atención: Lun–Vie 8am–6pm | Sáb 9am–2pm\n\n¡Respondemos en menos de 2 horas!',
-      suggestions: ['¿Cómo cotizo?','¿Cuál es su zona de cobertura?'],
-    },
-    {
-      keywords: ['trabajo','empleo','vacante','postular','sueldo','salario','prestaciones'],
-      response: () => '¡Nos alegra tu interés! En ' + cfg.empresa + ' ofrecemos:\n\n• Salario competitivo\n• Prestaciones de ley completas\n• Capacitación constante\n• Buen ambiente laboral\n\nIniciando el proceso de postulación...',
-      suggestions: [],
-    },
-    {
-      keywords: ['garantía','garantia','seguro','asegurado','certificación','calidad'],
-      response: 'Ofrecemos total respaldo:\n\n✅ Garantía de satisfacción en cada servicio\n✅ Personal verificado con antecedentes\n✅ Seguro de responsabilidad civil\n✅ Supervisión de calidad\n✅ Revisión sin costo si no está satisfecho\n\nMás de 10 años construyendo confianza.',
-      suggestions: ['¿Cómo cotizo?','¿Qué servicios ofrecen?'],
-    },
-    {
-      keywords: ['emergencia','urgente','urgencia','rápido','inmediato','hoy','ahora','24'],
-      response: () => '¡Sí, atendemos emergencias!\n\n📧 Email: ' + cfg.emailInfo + '\n\nEvaluamos cada caso y despachamos personal certificado en el menor tiempo posible.',
-      suggestions: ['Contactar asesor','¿Cómo cotizo?'],
-    },
-    {
-      keywords: ['contrato','mensual','quincenal','semanal','frecuencia','periódico','regular','recurrente'],
-      response: 'Ofrecemos contratos con distintas frecuencias:\n\n• Servicio diario\n• Semanal\n• Quincenal\n• Mensual\n• Eventual (una sola vez)\n\nLos contratos incluyen supervisión, reportes y descuentos especiales.',
-      suggestions: ['Solicitar cotización','Contactar asesor'],
-    },
-    {
-      keywords: ['hola','buenos','buen','saludos','hi','hey'],
-      response: '¡Hola! Bienvenido al chat de Sharclean. Estoy aquí para responder sus preguntas sobre nuestros servicios de limpieza y mantenimiento profesional. ¿En qué le puedo ayudar?',
-      suggestions: ['¿Qué servicios ofrecen?','¿Cómo cotizo?','¿Zona de cobertura?','¿Cuáles son sus horarios?'],
-    },
-    {
-      keywords: ['gracias','excelente','perfecto','muy bien','listo','entendido'],
-      response: '¡Con mucho gusto! Si necesita más información o desea solicitar una cotización gratuita, no dude en preguntar. ¡Que tenga un excelente día!',
-      suggestions: ['Solicitar cotización','Contactar asesor'],
-    },
-  ];
-
-  const stopWords = new Set(['de','la','el','los','las','un','una','en','y','o','a','su','sus','me','se','te','le','mi','que','con','por','para','es','son','al']);
-
-  function matchFaq(msg) {
-    const lower = msg.toLowerCase();
-    // Solo palabras de 3+ caracteres que no sean stopwords
-    const words = lower.split(/[\s,;.!?]+/).filter(w => w.length >= 3 && !stopWords.has(w));
-    let best = null, bestScore = 0, bestIdx = -1;
-
-    for (let i = 0; i < faqs.length; i++) {
-      const faq = faqs[i];
-      let score = 0;
-      for (const kw of faq.keywords) {
-        // Coincidencia exacta de frase: mayor peso
-        if (lower.includes(kw)) {
-          score += 2;
-        } else {
-          // Solo coincidencia exacta de palabra (no substring parcial)
-          for (const w of words) {
-            if (w === kw) score += 1;
-          }
-        }
-      }
-      // Penalizar el último FAQ mostrado para evitar repetición inmediata
-      if (i === lastShownFaqIdx) score = Math.max(0, score - 3);
-
-      if (score > bestScore) { bestScore = score; best = faq; bestIdx = i; }
-    }
-
-    if (bestScore >= 2) {
-      lastShownFaqIdx = bestIdx;
-      return best;
-    }
-    return null;
+  /* ── Respuestas: motor y contenido en db/bot.php (el mismo que contesta por WhatsApp) ── */
+  function renderLinks(enlaces) {
+    if (!enlaces || !enlaces.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'chatbot__links';
+    enlaces.forEach(e => {
+      if (!/^https?:\/\//i.test(e.url) && !/^\//.test(e.url)) return;
+      const a = document.createElement('a');
+      a.className = 'chatbot__link';
+      a.href = e.url;
+      a.textContent = e.texto;
+      if (/^https?:/i.test(e.url) && new URL(e.url, location.href).origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      wrap.appendChild(a);
+    });
+    if (wrap.children.length) { messages.appendChild(wrap); scrollToBottom(); }
   }
 
-  // Palabras clave que arrancan directamente el flujo de reclutamiento
-  const RECRUIT_KEYWORDS = ['postularme','postular','empleo','trabajo','vacante','vacantes','contratar','trabaj','sueldo','salario','prestaciones'];
+  async function preguntarBot(msg) {
+    showTyping();
+    const minimo = new Promise(r => setTimeout(r, 450));   // que no parezca instantáneo
+    let data = null;
+    try {
+      const fd = new FormData();
+      fd.append('msg', msg);
+      const res = await fetch('bot.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+      data = await res.json();
+    } catch (e) { data = null; }
+    await minimo;
+    hideTyping();
+    if (!data || !data.texto) {
+      appendMsg('No pude responder en este momento. Escríbanos a ' + cfg.emailInfo + ' o llame al ' + cfg.telefono + '.', 'bot');
+      renderSuggestions(['¿Qué servicios ofrecen?', '¿Cómo cotizo?']);
+      return;
+    }
+    appendMsg(data.texto, 'bot');
+    renderLinks(data.enlaces);
+    renderSuggestions(data.sugerencias);
+  }
 
   function sendMessage(text) {
     const msg = (text || input.value).trim();
@@ -905,49 +806,10 @@ function initChatbot() {
       return;
     }
 
-    if (msg === 'Contactar asesor') {
-      appendMsg(msg, 'user');
-      showTyping();
-      setTimeout(() => {
-        hideTyping();
-        appendMsg('Puedes contactarnos directamente:\n\n📧 ' + cfg.emailInfo + '\n\n¡Respondemos en menos de 2 horas! 😊', 'bot');
-        renderSuggestions(['¿Qué servicios ofrecen?', '¿Cómo cotizo?']);
-      }, 500);
-      return;
-    }
-
-    // ── Si escribe algo relacionado con empleo, arrancar reclutamiento ──
-    const msgLower = msg.toLowerCase();
-    const isJobRelated = RECRUIT_KEYWORDS.some(k => msgLower.includes(k));
-    if (isJobRelated) {
-      appendMsg(msg, 'user');
-      suggestionsEl.innerHTML = '';
-      showTyping();
-      setTimeout(() => {
-        hideTyping();
-        appendMsg('¡Qué buena noticia que te interese unirte al equipo! 🎉\nTe haré unas preguntas rápidas (menos de 5 minutos) para conocer tu perfil.', 'bot');
-        setTimeout(() => startRecruitment(), 800);
-      }, 600);
-      return;
-    }
-
-    // ── FAQ general ────────────────────────────────────────────
+    // ── Todo lo demás lo contesta el bot del servidor ─────────
     appendMsg(msg, 'user');
     suggestionsEl.innerHTML = '';
-    showTyping();
-
-    setTimeout(() => {
-      hideTyping();
-      const match = matchFaq(msg);
-      if (match) {
-        const resp = typeof match.response === 'function' ? match.response() : match.response;
-        appendMsg(resp, 'bot');
-        renderSuggestions(match.suggestions);
-      } else {
-        appendMsg('No encontré una respuesta específica. Para atenderle mejor:\n\n📧 ' + cfg.emailInfo + '\n\nNuestros asesores responden en menos de 2 horas.', 'bot');
-        renderSuggestions(['¿Qué servicios ofrecen?', '¿Cómo cotizo?', 'Contactar asesor']);
-      }
-    }, 600);
+    preguntarBot(msg);
   }
 
   on(sendBtn, 'click', () => sendMessage());

@@ -100,6 +100,6 @@ function appBaseUrl(): string
     $host = $_SERVER['HTTP_HOST'] ?? '';
     if (!preg_match('/^[a-z0-9.-]+(:\d{1,5})?$/i', $host)) $host = 'localhost';
     $dir  = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
-    $root = rtrim(preg_replace('#/(admin|portal)$#', '', $dir), '/');
+    $root = rtrim(preg_replace('#/(admin|portal|whatsapp)$#', '', $dir), '/');
     return (isHttps() ? 'https' : 'http') . '://' . $host . $root;
 }

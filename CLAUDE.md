@@ -54,6 +54,13 @@ Single-tenant, solo uso interno.
 | `admin/assets/a11y.js` | Cargado por `_nav.php`: asocia `<label>` sin `for` con el campo hermano (ids únicos, sirve en filas repetidas) y hace operable con teclado la multiselección `.msel`. Es red de seguridad: en formularios nuevos usar `<label for>` + `id` |
 | `db/color.php` | `marcaColores()` / `colorTinta()` — versión accesible (≥4.5:1 con texto blanco) del color de Configuración; alimenta `--brand` en panel, portal, login y correos. Nunca usar el color configurado "crudo" como fondo de texto |
 | `db/cp_lookup.php` | `buscarCodigoPostal()` compartido por `admin/cp_lookup.php` y `portal/cp_lookup.php` (este solo con registro en curso) |
+| `admin/puestos.php` + `db/puestos.php` | Catálogo de puestos y departamentos: normalizar puestos escritos a mano, alta/edición/fusión. El puesto del empleado es `puesto_id`; `puesto_nombre` es copia del catálogo (no hay campo libre) |
+| `admin/centros.php` + `db/centros.php` | Centros de trabajo (ubicación + radio) asignados por empleado; geocerca del check-in (`evaluarGeocerca()`) |
+| `admin/empleados_importar.php` + `db/xlsx.php` | Importar/actualizar empleados con Excel (.xlsx sin librerías: `xlsxCrear()`/`xlsxLeer()`); plantilla vacía o con los empleados actuales; acepta el CSV anterior |
+| `admin/assets/pdf-dividir.js` + `admin/assets/vendor/` | Dividir un PDF con varios documentos en el expediente (pdf.js 4.10 + pdf-lib 1.17 auto-hospedados, renombrados `.js`) |
+| `db/whatsapp.php` | Único punto de WhatsApp: `waLink()` (enlaces wa.me desde Configuración → WhatsApp), `waEnviarTexto()`/`waEnviarPlantilla()` (Business API) |
+| `db/bot.php` + `bot.php` | Bot de atención: base de conocimiento y motor únicos para el chat de la portada (`bot.php`) y WhatsApp |
+| `whatsapp/webhook.php` | Webhook de WhatsApp Business API (verificación, firma `X-Hub-Signature-256`, bitácora, respuesta con el bot). Inactivo hasta activarlo en Configuración |
 
 ## Reglas de seguridad del panel (Admin 2.0)
 
@@ -125,6 +132,8 @@ Nombre en servidor: `sharclea_dbapp` (ojo: diferente al `.env` local que dice `s
 12. `db/migrate_admin_v2.sql` ✅
 13. `db/migrate_expediente_v1.sql` ⏳ pendiente (`documento_tipos` con catálogo base + `empleado_documentos`)
 14. `db/migrate_registro_v1.sql` ⏳ pendiente (`empleados.registro_*`, `intentos_acceso`, config de la liga)
+15. `db/migrate_centros_trabajo_v1.sql` ⏳ pendiente (`centros_trabajo`, `empleados.centro_trabajo_id`, `asistencia.check*_distancia_m`)
+16. `db/migrate_whatsapp_v1.sql` ⏳ pendiente (config grupo `whatsapp` + `empresa_horario`, tabla `whatsapp_mensajes`)
 
 ## Estado de módulos RRHH
 
@@ -201,6 +210,18 @@ check-in a un radio permitido alrededor de la oficina/sitio de trabajo).
   exactamente un rostro ≥20% del ancho y score ≥0.7; se sube a ≤800 px (~100 KB). Requiere HTTPS
   (Permissions-Policy `camera=(self)` en el panel).
 - Logo del sistema: `images/brand/` (público, solo imágenes por `.htaccess`), NO en `uploads/`.
+
+## Notas de puestos, centros de trabajo e importación
+
+- Puestos: solo del catálogo. Registros antiguos con texto libre se normalizan en `admin/puestos.php` (sección "por normalizar"). Renombrar/fusionar un puesto actualiza `puesto_nombre` y `departamento_id` de sus empleados. El puesto define el departamento.
+- Geocerca: empleado con centro activo y con ubicación solo marca dentro de `radio_m` (+ precisión del GPS, máx. `GEOCERCA_MARGEN_MAX` = 100 m). Se valida en el navegador (antes de la selfie) y en `portal/checkin_submit.php`. Sin centro = sin restricción.
+- Importador Excel: número de empleado existente = actualizar (celdas vacías no borran); sin número = alta, salvo que ya exista la misma persona (nombre, apellidos y fecha de ingreso). Puestos/centros deben existir en el catálogo.
+
+## Notas de WhatsApp y bot
+
+- Nunca escribir números `wa.me` en las páginas: usar `waLink('clientes'|'reclutamiento')`. Si clientes está vacío se usa reclutamiento.
+- Para activar la Business API: en el `.env` del servidor `WHATSAPP_TOKEN` y `WHATSAPP_APP_SECRET`; en Configuración → WhatsApp el Phone number ID, token de verificación y "Usar API = Sí"; en Meta registrar el webhook `https://sharclean.com.mx/whatsapp/webhook.php`. Texto libre solo dentro de 24 h del último mensaje del cliente; para escribir primero se requieren plantillas aprobadas.
+- Respuestas del bot: editar `botIntenciones()` en `db/bot.php` (solo datos reales del sitio; nada de precios ni promesas no confirmadas).
 
 ## Notas del autorregistro de empleados
 
