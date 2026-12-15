@@ -163,6 +163,7 @@ $empleadosAll  = fetchAll($db->query("SELECT id, CONCAT(nombre,' ',apellido_pate
 $roster = [];
 if ($view === 'dia') {
     $deptWhere = $f_dept ? "AND e.departamento_id=$f_dept" : '';
+    $tzCols    = zonaHorariaDisponible($db) ? ', e.zona_horaria, a.checkin_tz_dispositivo, a.checkout_tz_dispositivo' : '';
     $roster = fetchAll($db->query(
         "SELECT e.id, e.numero_empleado,
                 CONCAT(e.nombre,' ',e.apellido_paterno) AS nombre_completo,
@@ -172,7 +173,7 @@ if ($view === 'dia') {
                 a.horas_trabajadas, a.horas_extra, a.retardo, a.minutos_retardo, a.observaciones,
                 a.capturado_por, a.checkin_lat, a.checkin_lng, a.checkout_lat, a.checkout_lng,
                 a.checkin_foto, a.checkout_foto, a.checkin_face_score, a.checkout_face_score,
-                a.revision_manual
+                a.revision_manual $tzCols
          FROM empleados e
          LEFT JOIN departamentos d ON d.id = e.departamento_id
          LEFT JOIN asistencia a ON a.empleado_id = e.id AND a.fecha = '$fecha'
@@ -475,6 +476,14 @@ input[type=text].inp-sm{width:180px;}
                   <?php if ($r['revision_manual']): ?>
                     <span class="retardo-badge" style="background:#fee2e2;color:#991b1b;">⚠ revisar</span>
                   <?php endif; ?>
+                  <?php
+                    /* Celular en otra zona horaria que la asignada al empleado (posible manipulación o viaje) */
+                    $zEmp = zonaEmpleado($r);
+                    foreach (['checkin_tz_dispositivo' => 'entrada', 'checkout_tz_dispositivo' => 'salida'] as $tzc => $tzl):
+                      $tzd = (string)($r[$tzc] ?? '');
+                      if ($tzd !== '' && difMinutosZonas($tzd, $zEmp) !== 0): ?>
+                    <span title="El celular reportó <?= h($tzd) ?>; el empleado tiene asignada <?= h($zEmp) ?>">🕒 <?= $tzl ?>: celular en otra zona</span>
+                  <?php endif; endforeach; ?>
                 </div>
               <?php else: ?><span style="color:#cbd5e1;">—</span><?php endif; ?>
             </td>

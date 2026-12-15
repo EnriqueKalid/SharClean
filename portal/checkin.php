@@ -10,7 +10,11 @@ $emp   = portalEmpleado();
 $db    = getPortalDB();
 $token = generateCsrfToken();
 
-$today = date('Y-m-d');
+$ahora = ahoraEn(zonaEmpleado($emp));      // "hoy" en la zona donde trabaja el empleado
+$today = $ahora->format('Y-m-d');
+const DIAS_ES  = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+$hoyTexto = ucfirst(DIAS_ES[(int)$ahora->format('w')]) . ' ' . $ahora->format('j') . ' de ' . MESES_ES[(int)$ahora->format('n') - 1];
 $hoy   = $db->query(
     "SELECT hora_entrada, hora_salida, horas_trabajadas, horas_extra, retardo
      FROM asistencia WHERE empleado_id=" . (int)$emp['id'] . " AND fecha='$today' LIMIT 1"
@@ -88,7 +92,7 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
 <div class="container">
 
   <div class="card">
-    <div class="card-title">Hoy, <?= h(ucfirst(date('l d \d\e F', strtotime($today)))) ?></div>
+    <div class="card-title">Hoy, <?= h($hoyTexto) ?></div>
     <div class="card-sub">Estatus de tu jornada</div>
     <div class="status-row">
       <span class="status-lbl">Entrada</span>
@@ -366,6 +370,7 @@ video,#preview{width:100%;border-radius:12px;background:#0f172a;margin-bottom:14
     fd.append('lng', String(lng));
     fd.append('foto', lastBlob, 'selfie.jpg');
     fd.append('face_score', lastFaceScore === null ? '' : String(lastFaceScore));
+    try { fd.append('tz_dispositivo', Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { /* navegador sin Intl */ }
 
     let res;
     try {

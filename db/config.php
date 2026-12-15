@@ -17,6 +17,13 @@ if (is_file($envFile)) {
     }
 }
 
+/* ── Zona horaria ──────────────────────────────────────────────
+   Antes el sistema usaba la zona del servidor del hosting (no la de México).
+   SERVER_TZ_ORIGINAL guarda esa zona para poder corregir los registros viejos. */
+define('SERVER_TZ_ORIGINAL', date_default_timezone_get());
+require_once __DIR__ . '/zona_horaria.php';
+date_default_timezone_set(zonaDefault());
+
 define('DB_HOST',    $_ENV['DB_HOST']    ?? 'localhost');
 define('DB_USER',    $_ENV['DB_USER']    ?? '');
 define('DB_PASS',    $_ENV['DB_PASS']    ?? '');
@@ -50,6 +57,8 @@ function getDB(): mysqli
     }
 
     $mysqli->set_charset(DB_CHARSET);
+    // NOW()/CURDATE() de MySQL en la misma zona que PHP (desfase actual, p. ej. -06:00)
+    $mysqli->query("SET time_zone = '" . (new DateTime())->format('P') . "'");
 
     return $mysqli;
 }

@@ -7,6 +7,7 @@ require_once __DIR__ . '/../db/csrf.php';
 require_once __DIR__ . '/../db/expediente.php';   // incluye db/foto_upload.php
 require_once __DIR__ . '/../db/registro.php';
 require_once __DIR__ . '/../db/mailer.php';
+require_once __DIR__ . '/../db/whatsapp.php';
 
 /* ── Helpers ──────────────────────────────────────────────── */
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
@@ -128,6 +129,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $portal_password = $_POST['portal_password'] ?? '';
         $portal_pin      = trim($_POST['portal_pin'] ?? '');
         $portal_activo   = ($_POST['portal_activo'] ?? '1') === '0' ? 0 : 1;
+        /* Zona horaria donde trabaja ('' = la del sistema); solo zonas de México conocidas */
+        $zona_horaria    = array_key_exists($_POST['zona_horaria'] ?? '', zonasDisponibles()) ? $_POST['zona_horaria'] : null;
 
         /* ── Foto de referencia: se valida por contenido real y se re-codifica a ≤800 px ── */
         $fotoReferenciaNueva = null;
@@ -239,6 +242,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $cols   = ['portal_username=?', 'portal_activo=?'];
             $types  = 'si';
             $params = [$portal_username, $portal_activo];
+            if (zonaHorariaDisponible($db) && array_key_exists('zona_horaria', $_POST)) {
+                $cols[]   = 'zona_horaria=?';
+                $types   .= 's';
+                $params[] = $zona_horaria;
+            }
 
             if ($fotoReferenciaNueva !== null) {
                 $cols[]   = 'foto_referencia=?';
@@ -348,40 +356,100 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             empFlash('ok', 'Se generó una liga nueva. La anterior (y las invitaciones ya enviadas) ya no funcionan.');
         }
         $redirect = ($_POST['volver'] ?? '') === 'invitar' ? 'empleados.php?invitar=1' : 'empleados.php?liga=1';
-    } elseif ($act === 'inv_correo') {
-        /* ── Invitación por correo a los empleados seleccionados (aún sin acceso al portal) ── */
-        $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['ids'] ?? [])))));
+    } elseif ($act === 'inv_correo' || $act === 'inv_wa_api') {
+        /* ── Invitación a los seleccionados (aún sin acceso al portal): por correo o por WhatsApp Business API ── */
+        $ids     = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['ids'] ?? [])))));
+        $porApi  = $act === 'inv_wa_api';
+        $destino = array_key_exists($_POST['destino'] ?? '', INVITACION_DESTINOS) ? $_POST['destino'] : 'ambos';
         if (!registroActivo()) {
             empFlash('err', 'Activa la liga de registro antes de enviar invitaciones.');
+        } elseif ($porApi && !waApiConfigurada()) {
+            empFlash('err', 'WhatsApp Business API no está configurada. Revisa Configuración → WhatsApp.');
         } elseif (!$ids) {
             empFlash('err', 'Selecciona al menos un empleado.');
         } else {
-            @set_time_limit(300);
+            @set_time_limit(600);
             $clave   = appConfig('registro_clave');
             $empresa = appConfig('empresa_nombre', 'la empresa');
             $track   = invitacionDisponible($db);
-            $lista   = fetchAll($db->query('SELECT e.id, e.nombre, e.numero_empleado, e.email, e.email_corporativo
+            $lista   = fetchAll($db->query('SELECT e.id, e.nombre, e.numero_empleado, e.telefono, e.email, e.email_corporativo
                                             FROM empleados e WHERE e.id IN (' . implode(',', $ids) . ') AND ' . REGISTRO_ELEGIBLE_SQL . '
                                             LIMIT 300'));
-            $ok = $fail = $sinCorreo = 0;
+            $ok = $fail = $sinDato = $correos = 0;
+            $ultimoError = '';
             foreach ($lista as $e) {
-                $to = empleadoCorreo($e);
-                if ($to === '') { $sinCorreo++; continue; }
-                $html = invitacionCorreoHtml($e, registroUrlPersonal($clave, (string)$e['numero_empleado']), $empresa);
-                if (sendMail($to, "Activa tu cuenta del portal de empleados – $empresa", $html)) {
-                    $ok++;
-                    if ($track) invitacionMarcar($db, (int)$e['id'], 'correo');
+                if ($porApi) {
+                    if (whatsappNumero((string)$e['telefono']) === '') { $sinDato++; continue; }
+                    $r = waEnviarInvitacion($e, $clave, $empresa);
+                    if ($r['ok']) {
+                        $ok++;
+                        if ($track) invitacionMarcar($db, (int)$e['id'], 'whatsapp');
+                    } else {
+                        $fail++;
+                        $ultimoError = $r['error'];
+                        if ($ok === 0 && $fail >= 3) break;     // misma falla en todos (token, plantilla): no seguir
+                    }
+                    usleep(150000);                              // no saturar a Meta
                 } else {
-                    $fail++;
+                    $dest = empleadoCorreos($e, $destino);
+                    if (!$dest) { $sinDato++; continue; }
+                    $html   = invitacionCorreoHtml($e, registroUrlPersonal($clave, (string)$e['numero_empleado']), $empresa);
+                    $alguno = false;
+                    foreach ($dest as $to) {
+                        if (sendMail($to, "Activa tu cuenta del portal de empleados – $empresa", $html)) { $alguno = true; $correos++; }
+                    }
+                    if ($alguno) {
+                        $ok++;
+                        if ($track) invitacionMarcar($db, (int)$e['id'], 'correo');
+                    } else {
+                        $fail++;
+                    }
                 }
             }
-            if ($ok)        empFlash('ok',  $ok === 1 ? 'Se envió 1 invitación por correo.' : "Se enviaron $ok invitaciones por correo.");
-            if ($fail)      empFlash('err', "No se pudo enviar el correo a $fail empleado(s). Revisa la configuración de correo.");
-            if ($sinCorreo) empFlash('err', "$sinCorreo empleado(s) no tienen correo válido: invítalos por WhatsApp.");
+            if ($porApi) {
+                if ($ok)      empFlash('ok',  $ok === 1 ? 'Se envió 1 invitación por WhatsApp.' : "Se enviaron $ok invitaciones por WhatsApp.");
+                if ($fail)    empFlash('err', "No se pudo enviar por WhatsApp a $fail empleado(s): $ultimoError");
+                if ($sinDato) empFlash('err', "$sinDato empleado(s) no tienen un celular válido en su ficha.");
+            } else {
+                if ($ok)      empFlash('ok',  ($ok === 1 ? 'Se invitó a 1 empleado' : "Se invitó a $ok empleados") . " por correo ($correos correo(s) enviado(s)).");
+                if ($fail)    empFlash('err', "No se pudo enviar el correo a $fail empleado(s). Revisa Configuración → Correo y el registro de envíos de cPanel.");
+                if ($sinDato) empFlash('err', "$sinDato empleado(s) no tienen correo " . ($destino === 'ambos' ? '' : mb_strtolower(INVITACION_DESTINOS[$destino]) . ' ') . 'válido: invítalos por WhatsApp.');
+            }
             $omitidos = count($ids) - count($lista);
             if ($omitidos > 0) empFlash('err', "$omitidos empleado(s) se omitieron porque ya tienen acceso o un registro en revisión.");
         }
         $redirect = 'empleados.php?invitar=1';
+    } elseif ($act === 'acc_correo') {
+        /* ── Recordatorio de acceso al Check-in para quienes YA tienen cuenta ── */
+        $ids     = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['ids'] ?? [])))));
+        $destino = array_key_exists($_POST['destino'] ?? '', INVITACION_DESTINOS) ? $_POST['destino'] : 'ambos';
+        if (!$ids) {
+            empFlash('err', 'Selecciona al menos un empleado.');
+        } else {
+            @set_time_limit(600);
+            $empresa = appConfig('empresa_nombre', 'la empresa');
+            $track   = invitacionDisponible($db);
+            $lista   = fetchAll($db->query('SELECT e.id, e.nombre, e.numero_empleado, e.email, e.email_corporativo, e.registro_estado,
+                                                   e.portal_username, (e.portal_password_hash IS NOT NULL) AS tiene_password,
+                                                   (e.portal_pin_hash IS NOT NULL) AS tiene_pin
+                                            FROM empleados e WHERE e.id IN (' . implode(',', $ids) . ') AND ' . REGISTRO_CON_ACCESO_SQL . '
+                                            LIMIT 300'));
+            $ok = $fail = $sinDato = $correos = 0;
+            foreach ($lista as $e) {
+                $dest = empleadoCorreos($e, $destino);
+                if (!$dest) { $sinDato++; continue; }
+                $html   = accesoCorreoHtml($e, $empresa);
+                $alguno = false;
+                foreach ($dest as $to) {
+                    if (sendMail($to, "Tu acceso al Check-in – $empresa", $html)) { $alguno = true; $correos++; }
+                }
+                if ($alguno) { $ok++; if ($track) invitacionMarcar($db, (int)$e['id'], 'correo'); } else { $fail++; }
+            }
+            if ($ok)      empFlash('ok',  ($ok === 1 ? 'Se envió el recordatorio a 1 empleado' : "Se envió el recordatorio a $ok empleados") . " ($correos correo(s)).");
+            if ($fail)    empFlash('err', "No se pudo enviar el correo a $fail empleado(s). Revisa Configuración → Correo.");
+            if ($sinDato) empFlash('err', "$sinDato empleado(s) no tienen correo " . ($destino === 'ambos' ? '' : mb_strtolower(INVITACION_DESTINOS[$destino]) . ' ') . 'válido.');
+        }
+        $redirect = 'empleados.php?invitar=1&inv_tab=acceso';
     } elseif ($act === 'inv_wa' && $id > 0) {
         /* ── El admin abrió el WhatsApp de la invitación: solo se registra la fecha (AJAX) ── */
         if (invitacionDisponible($db)) invitacionMarcar($db, $id, 'whatsapp');
@@ -451,6 +519,7 @@ $expOk  = expedienteDisponible($db);
 
 /* Autorregistro (si ya se ejecutó migrate_registro_v1.sql) */
 $regOk     = registroDisponible($db);
+$zonaOk    = zonaHorariaDisponible($db);   /* migrate_zona_horaria_v1.sql (se consulta antes de cerrar la BD) */
 $regPend   = $regOk ? registroPendientes($db) : 0;
 $regActiva = $regOk && registroActivo();
 $regUrl    = $regOk && strlen(appConfig('registro_clave')) === 32 ? registroUrl(appConfig('registro_clave')) : '';
@@ -463,6 +532,15 @@ $porInvitar = $regOk && !isset($_GET['form']) && !isset($_GET['edit']) && !isset
                           . ($invTrack ? ', e.invitacion_fecha, e.invitacion_canal' : '') . '
                            FROM empleados e WHERE ' . REGISTRO_ELEGIBLE_SQL . '
                            ORDER BY ' . ($invTrack ? 'e.invitacion_fecha IS NOT NULL, ' : '') . 'e.nombre, e.apellido_paterno
+                           LIMIT 500'))
+    : [];
+$conAcceso = $regOk && !isset($_GET['form']) && !isset($_GET['edit']) && !isset($_GET['from_aplicacion'])
+    ? fetchAll($db->query('SELECT e.id, e.nombre, e.apellido_paterno, e.apellido_materno, e.numero_empleado,
+                                  e.telefono, e.email, e.email_corporativo, e.registro_estado, e.portal_username,
+                                  (e.portal_password_hash IS NOT NULL) AS tiene_password, (e.portal_pin_hash IS NOT NULL) AS tiene_pin'
+                          . ($invTrack ? ', e.invitacion_fecha, e.invitacion_canal' : '') . '
+                           FROM empleados e WHERE ' . REGISTRO_CON_ACCESO_SQL . '
+                           ORDER BY e.nombre, e.apellido_paterno
                            LIMIT 500'))
     : [];
 $avance = $expOk ? expedienteAvance($db) : ['total' => 0, 'por_empleado' => []];
@@ -671,7 +749,11 @@ dialog#liga-dialog::backdrop{background:rgba(15,23,42,.5)}
 .inv-cnt{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:var(--brand,#0284c7);color:#fff;font-size:11px;font-weight:700;text-align:center}
 dialog#inv-dialog{border:none;border-radius:18px;padding:0;width:min(860px,96vw);max-height:90vh;box-shadow:0 24px 64px rgba(15,23,42,.3);margin:auto}
 dialog#inv-dialog::backdrop{background:rgba(15,23,42,.5)}
-#inv-dialog form.inv-form{display:flex;flex-direction:column;max-height:calc(90vh - 60px)}
+#inv-dialog form.inv-form{display:flex;flex-direction:column;max-height:calc(90vh - 110px)}
+#inv-dialog form.inv-form[hidden]{display:none}
+.inv-tabs{display:flex;gap:4px;padding:10px 22px 0;border-bottom:1px solid #f1f5f9}
+.inv-tabs button{border:none;background:none;font:inherit;font-size:13px;font-weight:700;color:#64748b;padding:10px 14px;border-bottom:2px solid transparent;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.inv-tabs button[aria-selected=true]{color:var(--brand,#0284c7);border-bottom-color:var(--brand,#0284c7)}
 .inv-top{padding:16px 22px;display:flex;flex-direction:column;gap:12px;font-size:13px;color:#475569;line-height:1.55;border-bottom:1px solid #f1f5f9}
 .inv-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .inv-tools input[type=search]{flex:1;min-width:180px;padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:10px;font:inherit}
@@ -683,6 +765,7 @@ dialog#inv-dialog::backdrop{background:rgba(15,23,42,.5)}
 .inv-wa{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:#25d366;color:#fff;font-weight:700;font-size:12px;text-decoration:none;white-space:nowrap}
 .inv-wa:hover{filter:brightness(.93)}
 .inv-wa.sent{background:#dcfce7;color:#15803d}
+.inv-wa-btn{background:#25d366;color:#fff;border:none}.inv-wa-btn:hover{filter:brightness(.93)}.inv-wa-btn[disabled]{opacity:.5}
 .inv-foot{padding:14px 22px;border-top:1px solid #f1f5f9;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .inv-foot .spacer{flex:1}
 @media(max-width:640px){.inv-list .col-mail{display:none}}
@@ -981,6 +1064,17 @@ require __DIR__ . '/_nav.php';
               <label>Fin de contrato <span>(si aplica)</span></label>
               <input type="date" name="fecha_fin_contrato" class="vf-inp" value="<?= $v('fecha_fin_contrato') ?>">
             </div>
+            <?php if ($zonaOk): ?>
+            <div class="vf-field">
+              <label>Zona horaria <span>(donde trabaja: define la hora de su check-in)</span></label>
+              <select name="zona_horaria" class="vf-inp">
+                <option value="">Del sistema — <?= h(ZONAS_MX[zonaDefault()] ?? zonaDefault()) ?></option>
+                <?php foreach (zonasDisponibles() as $zk => $zl): ?>
+                  <option value="<?= h($zk) ?>" <?= ($pre['zona_horaria'] ?? '') === $zk ? 'selected' : '' ?>><?= h($zl) ?></option>
+                <?php endforeach ?>
+              </select>
+            </div>
+            <?php endif ?>
             <div class="vf-field">
               <label>Salario base mensual <span>(MXN bruto)</span></label>
               <input type="number" name="salario_base" class="vf-inp" step="0.01" min="0" inputmode="decimal"
@@ -1384,35 +1478,70 @@ require __DIR__ . '/_nav.php';
 <?php
 $invEmpresa = appConfig('empresa_nombre', 'la empresa');
 $invClave   = appConfig('registro_clave');
-$invConMail = 0;
-foreach ($porInvitar as $pi) if (empleadoCorreo($pi) !== '') $invConMail++;
+$invWaApi   = waApiConfigurada();
+$invTab     = ($_GET['inv_tab'] ?? '') === 'acceso' ? 'acceso' : 'registro';
+$invConMail = $invConTel = 0;
+foreach ($porInvitar as $pi) {
+    if (empleadoCorreos($pi) !== []) $invConMail++;
+    if (whatsappNumero((string)$pi['telefono']) !== '') $invConTel++;
+}
+/* Avisos del último envío, dentro de la pestaña que lo hizo */
+$invFlash = function () use ($flash) {
+    if (!isset($_GET['invitar'])) return;
+    foreach ($flash['ok'] ?? [] as $m)  echo '<div class="alert alert-ok" style="margin:0">✓ ' . h($m) . '</div>';
+    foreach ($flash['err'] ?? [] as $m) echo '<div class="alert alert-err" style="margin:0">✗ ' . h($m) . '</div>';
+};
+$selDestino = function (): void {
+    echo '<label style="display:flex;gap:6px;align-items:center;white-space:nowrap">Correo a: <select name="destino" class="vf-inp inv-destino" style="width:auto;padding:6px 8px">';
+    foreach (INVITACION_DESTINOS as $k => $l) echo '<option value="' . $k . '">' . h($l) . '</option>';
+    echo '</select></label>';
+};
+$celdaCorreos = function (string $pers, string $empr): void {
+    if ($pers === '' && $empr === '') { echo '<span class="muted">Sin correo</span>'; return; }
+    if ($pers !== '') echo '<div><span class="muted">Personal:</span> ' . h($pers) . '</div>';
+    if ($empr !== '') echo '<div><span class="muted">Empresarial:</span> ' . h($empr) . '</div>';
+};
+$celdaWa = function (array $p, string $url) use ($invTrack, $regActiva): void {
+    if ($url === '') { echo '<span class="muted">Sin teléfono válido</span>'; return; }
+    $sent = $invTrack && str_contains((string)($p['invitacion_canal'] ?? ''), 'whatsapp');
+    echo '<a class="inv-wa ' . ($sent ? 'sent' : '') . '" href="' . h($url) . '" target="_blank" rel="noopener noreferrer" data-id="' . (int)$p['id'] . '">'
+       . ($sent ? '✓ Reenviar' : 'Abrir') . '</a>';
+};
+$ultimoEnvio = fn(array $p) => $invTrack && !empty($p['invitacion_fecha'])
+    ? fdt($p['invitacion_fecha']) . ' · ' . str_replace('+', ' y ', (string)$p['invitacion_canal']) : 'Nunca';
 ?>
 <dialog id="inv-dialog">
   <div class="liga-head">
-    <h3>Invitar a registrarse en el portal</h3>
+    <h3>Invitar y recordar acceso</h3>
     <button type="button" class="btn btn-ghost btn-sm" id="inv-cerrar" aria-label="Cerrar">✕</button>
   </div>
-  <form method="post" class="inv-form" id="inv-form">
+  <div class="inv-tabs" role="tablist">
+    <button type="button" role="tab" data-inv-tab="registro" aria-selected="<?= $invTab === 'registro' ? 'true' : 'false' ?>">Por registrarse <span class="inv-cnt"><?= count($porInvitar) ?></span></button>
+    <button type="button" role="tab" data-inv-tab="acceso" aria-selected="<?= $invTab === 'acceso' ? 'true' : 'false' ?>">Ya registrados <span class="inv-cnt"><?= count($conAcceso) ?></span></button>
+  </div>
+
+  <!-- ── Pestaña 1: invitación de autorregistro ── -->
+  <form method="post" class="inv-form" id="inv-form" data-inv-panel="registro" <?= $invTab === 'registro' ? '' : 'hidden' ?>>
     <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
-    <input type="hidden" name="action" value="inv_correo">
     <div class="inv-top">
-      <?php if (isset($_GET['invitar'])): ?>
-        <?php foreach ($flash['ok'] ?? [] as $m): ?><div class="alert alert-ok" style="margin:0">✓ <?= h($m) ?></div><?php endforeach ?>
-        <?php foreach ($flash['err'] ?? [] as $m): ?><div class="alert alert-err" style="margin:0">✗ <?= h($m) ?></div><?php endforeach ?>
-      <?php endif ?>
-      <p>Estos son los empleados que <strong>aún no tienen acceso</strong> al portal. Cada uno recibe su liga personal
+      <?php if ($invTab === 'registro') $invFlash(); ?>
+      <p>Empleados que <strong>aún no tienen acceso</strong> al portal. Cada uno recibe su liga personal
          (con su número de empleado ya escrito) para tomarse la selfie y crear su <strong>contraseña y/o PIN</strong>.
-         Al terminar quedan <strong>por aprobar</strong> aquí mismo.</p>
+         Al terminar quedan <strong>por aprobar</strong> y pasan a la pestaña <em>Ya registrados</em>.</p>
       <?php if (!$regActiva): ?>
         <div class="alert alert-err" style="margin:0">La liga de registro está desactivada: las invitaciones no funcionarán hasta que la actives.
           <button type="submit" form="inv-activar" class="btn btn-primary btn-sm" style="margin-left:8px">Activar liga</button></div>
       <?php elseif (!$invTrack): ?>
         <p class="muted" style="font-size:12px;color:#94a3b8">Para llevar el registro de a quién ya invitaste ejecuta <code>db/migrate_invitaciones_v1.sql</code>.</p>
       <?php endif ?>
+      <?php if (!$invWaApi): ?>
+        <p class="muted" style="font-size:12px;color:#94a3b8">Para enviar WhatsApp a todos los seleccionados con un clic, configura la API en <a href="configuracion.php?tab=whatsapp" style="text-decoration:underline">Configuración → WhatsApp</a>. Mientras tanto usa WhatsApp Web en cada renglón.</p>
+      <?php endif ?>
       <?php if ($porInvitar): ?>
       <div class="inv-tools">
-        <input type="search" id="inv-search" placeholder="Buscar empleado…" aria-label="Buscar empleado">
-        <label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="inv-all"> Seleccionar todos con correo</label>
+        <input type="search" class="inv-search" placeholder="Buscar empleado…" aria-label="Buscar empleado">
+        <label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" class="inv-all"> Seleccionar todos</label>
+        <?php $selDestino() ?>
       </div>
       <?php endif ?>
     </div>
@@ -1422,28 +1551,24 @@ foreach ($porInvitar as $pi) if (empleadoCorreo($pi) !== '') $invConMail++;
         <div class="empty">🎉 Todos los empleados activos ya tienen acceso al portal o un registro en revisión.</div>
       <?php else: ?>
       <table>
-        <thead><tr><th style="width:36px"></th><th>Empleado</th><th class="col-mail">Correo</th><th>WhatsApp</th><th>Última invitación</th></tr></thead>
+        <thead><tr><th style="width:36px"></th><th>Empleado</th><th class="col-mail">Correos</th><th>WhatsApp Web</th><th>Último envío</th></tr></thead>
         <tbody>
         <?php foreach ($porInvitar as $pi):
           $piNombre = trim($pi['nombre'] . ' ' . $pi['apellido_paterno'] . ' ' . ($pi['apellido_materno'] ?? ''));
-          $piMail   = empleadoCorreo($pi);
+          $piPers   = empleadoCorreos($pi, 'personal')[0] ?? '';
+          $piEmpr   = empleadoCorreos($pi, 'empresarial')[0] ?? '';
+          $piTel    = whatsappNumero((string)$pi['telefono']) !== '';
           $piWa     = $regActiva ? whatsappUrl((string)$pi['telefono'], invitacionTextoWhatsapp($pi, registroUrlPersonal($invClave, (string)$pi['numero_empleado']), $invEmpresa)) : '';
-          $piUlt    = $invTrack && $pi['invitacion_fecha'] ? fdt($pi['invitacion_fecha']) . ' · ' . str_replace('+', ' y ', (string)$pi['invitacion_canal']) : '';
+          $piSel    = $regActiva && ($piPers !== '' || $piEmpr !== '' || ($invWaApi && $piTel));
         ?>
-          <tr data-search="<?= h(mb_strtolower($piNombre . ' ' . $pi['numero_empleado'] . ' ' . $pi['telefono'] . ' ' . $piMail)) ?>">
-            <td><input type="checkbox" name="ids[]" value="<?= (int)$pi['id'] ?>" class="inv-chk" <?= $piMail === '' || !$regActiva ? 'disabled' : '' ?> aria-label="Seleccionar <?= h($piNombre) ?>"></td>
+          <tr data-search="<?= h(mb_strtolower($piNombre . ' ' . $pi['numero_empleado'] . ' ' . $pi['telefono'] . ' ' . $piPers . ' ' . $piEmpr)) ?>">
+            <td><input type="checkbox" name="ids[]" value="<?= (int)$pi['id'] ?>" class="inv-chk" <?= $piSel ? '' : 'disabled' ?>
+                       data-personal="<?= $piPers !== '' ? 1 : 0 ?>" data-empresarial="<?= $piEmpr !== '' ? 1 : 0 ?>" data-tel="<?= $piTel ? 1 : 0 ?>"
+                       aria-label="Seleccionar <?= h($piNombre) ?>"></td>
             <td><strong><?= h($piNombre) ?></strong><div class="muted"><?= h($pi['numero_empleado']) ?><?= $pi['registro_estado'] === 'rechazado' ? ' · registro rechazado' : '' ?></div></td>
-            <td class="col-mail"><?= $piMail !== '' ? h($piMail) : '<span class="muted">Sin correo</span>' ?></td>
-            <td>
-              <?php if ($piWa !== ''): ?>
-                <a class="inv-wa <?= $invTrack && str_contains((string)$pi['invitacion_canal'], 'whatsapp') ? 'sent' : '' ?>" href="<?= h($piWa) ?>" target="_blank" rel="noopener noreferrer" data-id="<?= (int)$pi['id'] ?>">
-                  <?= $invTrack && str_contains((string)$pi['invitacion_canal'], 'whatsapp') ? '✓ Reenviar' : 'Enviar' ?>
-                </a>
-              <?php else: ?>
-                <span class="muted"><?= $regActiva ? 'Sin teléfono válido' : '—' ?></span>
-              <?php endif ?>
-            </td>
-            <td class="muted inv-ult"><?= $piUlt !== '' ? h($piUlt) : 'Nunca' ?></td>
+            <td class="col-mail"><?php $celdaCorreos($piPers, $piEmpr) ?></td>
+            <td><?php if ($regActiva) $celdaWa($pi, $piWa); else echo '<span class="muted">—</span>'; ?></td>
+            <td class="muted inv-ult"><?= h($ultimoEnvio($pi)) ?></td>
           </tr>
         <?php endforeach ?>
         </tbody>
@@ -1453,13 +1578,72 @@ foreach ($porInvitar as $pi) if (empleadoCorreo($pi) !== '') $invConMail++;
 
     <?php if ($porInvitar): ?>
     <div class="inv-foot">
-      <span class="muted" style="font-size:12px;color:#94a3b8"><?= count($porInvitar) ?> sin acceso · <?= $invConMail ?> con correo.
-        WhatsApp se abre uno por uno desde tu sesión de WhatsApp Web o del celular.</span>
+      <span class="muted" style="font-size:12px;color:#94a3b8"><?= count($porInvitar) ?> sin acceso · <?= $invConMail ?> con correo · <?= $invConTel ?> con celular.</span>
       <span class="spacer"></span>
-      <button type="submit" class="btn btn-primary" id="inv-enviar" disabled>Enviar correo a seleccionados</button>
+      <button type="submit" name="action" value="inv_correo" class="btn btn-primary inv-btn-mail" disabled data-label="Enviar correo">Enviar correo</button>
+      <?php if ($invWaApi): ?>
+        <button type="submit" name="action" value="inv_wa_api" class="btn inv-wa-btn inv-btn-wa" disabled data-label="Enviar WhatsApp">Enviar WhatsApp</button>
+      <?php endif ?>
     </div>
     <?php endif ?>
   </form>
+
+  <!-- ── Pestaña 2: recordatorio de acceso al Check-in (ya registrados) ── -->
+  <form method="post" class="inv-form" id="acc-form" data-inv-panel="acceso" <?= $invTab === 'acceso' ? '' : 'hidden' ?>>
+    <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
+    <div class="inv-top">
+      <?php if ($invTab === 'acceso') $invFlash(); ?>
+      <p>Empleados que <strong>ya tienen cuenta</strong> (aprobados o en revisión). Reciben la liga del <strong>Check-in</strong>,
+         cómo entrar (su usuario o su número de empleado con PIN) y cómo instalarlo en el celular.
+         Nunca se envía la contraseña ni el PIN.</p>
+      <?php if ($conAcceso): ?>
+      <div class="inv-tools">
+        <input type="search" class="inv-search" placeholder="Buscar empleado…" aria-label="Buscar empleado">
+        <label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" class="inv-all"> Seleccionar todos</label>
+        <?php $selDestino() ?>
+      </div>
+      <?php endif ?>
+    </div>
+
+    <div class="inv-list">
+      <?php if (!$conAcceso): ?>
+        <div class="empty">Todavía no hay empleados con cuenta del portal.</div>
+      <?php else: ?>
+      <table>
+        <thead><tr><th style="width:36px"></th><th>Empleado</th><th>Entra con</th><th class="col-mail">Correos</th><th>WhatsApp Web</th><th>Último envío</th></tr></thead>
+        <tbody>
+        <?php foreach ($conAcceso as $pa):
+          $paNombre = trim($pa['nombre'] . ' ' . $pa['apellido_paterno'] . ' ' . ($pa['apellido_materno'] ?? ''));
+          $paPers   = empleadoCorreos($pa, 'personal')[0] ?? '';
+          $paEmpr   = empleadoCorreos($pa, 'empresarial')[0] ?? '';
+          $paWa     = whatsappUrl((string)$pa['telefono'], accesoTextoWhatsapp($pa, $invEmpresa));
+          $paComo   = array_map(fn($f) => $f[0] === 'usuario' ? 'usuario ' . $f[1] : 'PIN', accesoComoEntrar($pa));
+        ?>
+          <tr data-search="<?= h(mb_strtolower($paNombre . ' ' . $pa['numero_empleado'] . ' ' . $pa['telefono'] . ' ' . $paPers . ' ' . $paEmpr . ' ' . $pa['portal_username'])) ?>">
+            <td><input type="checkbox" name="ids[]" value="<?= (int)$pa['id'] ?>" class="inv-chk" <?= $paPers !== '' || $paEmpr !== '' ? '' : 'disabled' ?>
+                       data-personal="<?= $paPers !== '' ? 1 : 0 ?>" data-empresarial="<?= $paEmpr !== '' ? 1 : 0 ?>" data-tel="0"
+                       aria-label="Seleccionar <?= h($paNombre) ?>"></td>
+            <td><strong><?= h($paNombre) ?></strong><div class="muted"><?= h($pa['numero_empleado']) ?><?= $pa['registro_estado'] === 'pendiente' ? ' · <span class="badge b-reg">En revisión</span>' : '' ?></div></td>
+            <td class="muted"><?= h($paComo ? implode(' · ', $paComo) : '—') ?></td>
+            <td class="col-mail"><?php $celdaCorreos($paPers, $paEmpr) ?></td>
+            <td><?php $celdaWa($pa, $paWa) ?></td>
+            <td class="muted inv-ult"><?= h($ultimoEnvio($pa)) ?></td>
+          </tr>
+        <?php endforeach ?>
+        </tbody>
+      </table>
+      <?php endif ?>
+    </div>
+
+    <?php if ($conAcceso): ?>
+    <div class="inv-foot">
+      <span class="muted" style="font-size:12px;color:#94a3b8"><?= count($conAcceso) ?> con cuenta del portal.</span>
+      <span class="spacer"></span>
+      <button type="submit" name="action" value="acc_correo" class="btn btn-primary inv-btn-mail" disabled data-label="Enviar recordatorio por correo">Enviar recordatorio por correo</button>
+    </div>
+    <?php endif ?>
+  </form>
+
   <form method="post" id="inv-activar" hidden>
     <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
     <input type="hidden" name="action" value="reg_liga">
@@ -1474,29 +1658,59 @@ foreach ($porInvitar as $pi) if (empleadoCorreo($pi) !== '') $invConMail++;
   document.getElementById('inv-cerrar').addEventListener('click', () => dlg.close());
   if (new URLSearchParams(location.search).has('invitar')) dlg.showModal();
 
-  const chks = Array.from(dlg.querySelectorAll('.inv-chk:not([disabled])'));
-  const all = document.getElementById('inv-all'), btn = document.getElementById('inv-enviar');
-  function sync() {
-    const n = chks.filter(c => c.checked).length;
-    if (btn) { btn.disabled = n === 0; btn.textContent = n ? 'Enviar correo a ' + n + ' seleccionado(s)' : 'Enviar correo a seleccionados'; }
-    if (all) all.checked = n > 0 && chks.every(c => c.checked || c.closest('tr').hidden);
-  }
-  chks.forEach(c => c.addEventListener('change', sync));
-  all && all.addEventListener('change', () => { chks.forEach(c => { if (!c.closest('tr').hidden) c.checked = all.checked; }); sync(); });
-
-  const q = document.getElementById('inv-search');
-  q && q.addEventListener('input', function () {
-    const v = this.value.trim().toLowerCase();
-    dlg.querySelectorAll('tbody tr[data-search]').forEach(r => { r.hidden = v !== '' && !r.dataset.search.includes(v); });
+  /* Pestañas */
+  dlg.querySelectorAll('[data-inv-tab]').forEach(function (t) {
+    t.addEventListener('click', function () {
+      dlg.querySelectorAll('[data-inv-tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+      dlg.querySelectorAll('[data-inv-panel]').forEach(p => { p.hidden = p.dataset.invPanel !== t.dataset.invTab; });
+    });
   });
 
-  document.getElementById('inv-form').addEventListener('submit', function (e) {
-    const n = chks.filter(c => c.checked).length;
-    if (!n || !confirm('¿Enviar la invitación por correo a ' + n + ' empleado(s)?')) { e.preventDefault(); return; }
-    btn.disabled = true; btn.textContent = 'Enviando…';
+  /* Cada pestaña es un formulario con su propia selección, búsqueda y botones */
+  dlg.querySelectorAll('form.inv-form').forEach(function (form) {
+    const chks    = Array.from(form.querySelectorAll('.inv-chk:not([disabled])'));
+    const all     = form.querySelector('.inv-all');
+    const destino = form.querySelector('.inv-destino');
+    const btnMail = form.querySelector('.inv-btn-mail'), btnWa = form.querySelector('.inv-btn-wa');
+    const tieneCorreo = c => !destino ? false
+      : destino.value === 'personal'    ? c.dataset.personal === '1'
+      : destino.value === 'empresarial' ? c.dataset.empresarial === '1'
+      : (c.dataset.personal === '1' || c.dataset.empresarial === '1');
+    const cuenta = porWa => chks.filter(c => c.checked && (porWa ? c.dataset.tel === '1' : tieneCorreo(c))).length;
+    function sync() {
+      [[btnMail, false], [btnWa, true]].forEach(function ([b, porWa]) {
+        if (!b) return;
+        const n = cuenta(porWa);
+        b.disabled = n === 0;
+        b.textContent = b.dataset.label + (n ? ' (' + n + ')' : '');
+      });
+      if (all) all.checked = chks.some(c => c.checked) && chks.every(c => c.checked || c.closest('tr').hidden);
+    }
+    chks.forEach(c => c.addEventListener('change', sync));
+    destino && destino.addEventListener('change', sync);
+    all && all.addEventListener('change', () => { chks.forEach(c => { if (!c.closest('tr').hidden) c.checked = all.checked; }); sync(); });
+
+    const q = form.querySelector('.inv-search');
+    q && q.addEventListener('input', function () {
+      const v = this.value.trim().toLowerCase();
+      form.querySelectorAll('tbody tr[data-search]').forEach(r => { r.hidden = v !== '' && !r.dataset.search.includes(v); });
+    });
+
+    form.addEventListener('submit', function (e) {
+      const b = e.submitter;
+      if (!b || !b.name) return;                     // p. ej. "Activar liga" envía otro formulario
+      const porWa = b.value === 'inv_wa_api';
+      const n = cuenta(porWa);
+      const que = b.value === 'acc_correo' ? 'el recordatorio de acceso' : 'la invitación';
+      const txt = porWa ? '¿Enviar ' + que + ' por WhatsApp a ' + n + ' empleado(s)? Cada mensaje tiene un costo en Meta.'
+                        : '¿Enviar ' + que + ' por correo (' + destino.options[destino.selectedIndex].text.toLowerCase() + ') a ' + n + ' empleado(s)?';
+      if (!n || !confirm(txt)) { e.preventDefault(); return; }
+      /* Deshabilitar al siguiente ciclo: un botón deshabilitado antes del envío no manda su "action" */
+      setTimeout(() => { [btnMail, btnWa].forEach(x => { if (x) x.disabled = true; }); b.textContent = 'Enviando…'; }, 0);
+    });
   });
 
-  /* WhatsApp: se abre en otra pestaña y se registra la fecha de la invitación */
+  /* WhatsApp Web: se abre en otra pestaña y se registra la fecha del envío */
   dlg.querySelectorAll('a.inv-wa').forEach(function (a) {
     a.addEventListener('click', function () {
       const fd = new FormData();

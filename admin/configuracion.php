@@ -5,6 +5,9 @@ requirePermiso('configuracion');
 require_once __DIR__ . '/../db/csrf.php';
 require_once __DIR__ . '/../db/cp_import.php';
 require_once __DIR__ . '/../db/foto_upload.php';
+require_once __DIR__ . '/../db/registro.php';
+require_once __DIR__ . '/../db/whatsapp.php';
+require_once __DIR__ . '/../db/mailer.php';
 $db = getAdminDB();
 
 function fetchAll($result): array {
@@ -17,6 +20,40 @@ function fetchAll($result): array {
 $saved  = false;
 $errors = [];
 $csrf   = generateCsrfToken();
+
+// Mensaje de prueba de WhatsApp Business API (con la plantilla de invitación y datos ficticios)
+$waPrueba = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'wa_prueba') {
+    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) { http_response_code(403); exit('Token inválido.'); }
+    $num = whatsappNumero((string)($_POST['wa_numero'] ?? ''));
+    if (!waApiConfigurada()) {
+        $waPrueba = ['ok' => false, 'error' => 'Primero activa la API y guarda el ID del número, el token y el nombre de la plantilla.'];
+    } elseif ($num === '') {
+        $waPrueba = ['ok' => false, 'error' => 'Escribe un celular de 10 dígitos (o con lada internacional).'];
+    } else {
+        $waPrueba = waEnviarPlantilla($num, appConfig('wa_plantilla'), appConfig('wa_idioma', 'es_MX'),
+            ['Prueba', appConfig('empresa_nombre', 'Sharclean'), 'EMP-0000'],
+            registroCodigoInvitacion(str_repeat('0', 32), 'EMP-0000'));
+    }
+}
+
+// Correo de prueba: muestra si el servidor aceptó el envío (lo que pase después se ve en cPanel → Rastrear entrega)
+$correoPrueba = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'correo_prueba') {
+    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) { http_response_code(403); exit('Token inválido.'); }
+    $to = trim((string)($_POST['correo_destino'] ?? ''));
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        $correoPrueba = ['ok' => false, 'msg' => 'Escribe un correo válido.'];
+    } else {
+        $html = emailLayout('Correo de prueba', '<p>Este es un correo de prueba del sistema, enviado el '
+              . htmlspecialchars(date('d/m/Y H:i'), ENT_QUOTES, 'UTF-8') . '.</p><p>Si lo recibiste, el envío funciona. '
+              . 'En Gmail abre ⋮ → <strong>Mostrar original</strong> y revisa que SPF, DKIM y DMARC digan PASS.</p>');
+        $ok   = sendMail($to, 'Prueba de correo – ' . appConfig('empresa_nombre', 'Sharclean'), $html);
+        $correoPrueba = ['ok' => $ok, 'msg' => $ok
+            ? "El servidor aceptó el correo para $to. Si no llega en 5 minutos (revisa también Spam), entra a cPanel → Correo → Rastrear entrega, busca $to y copia el mensaje que aparece."
+            : 'El servidor NO aceptó el correo (la función mail() falló). Revisa el error_log de la carpeta admin/ o pregunta al hosting si el envío desde PHP está habilitado.'];
+    }
+}
 
 // Importar catálogo de códigos postales (SEPOMEX)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'importar_cp') {
@@ -63,6 +100,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($errors) && !isset($_POST['ac
                 $val = $logoGuardado;
             } elseif ($c['tipo'] === 'password' && trim($_POST[$clave] ?? '') === '') {
                 continue;   // en blanco = conservar la contraseña actual
+            } elseif ($clave === 'wa_activo' && !in_array($_POST[$clave] ?? '', ['0', '1'], true)) {
+                continue;
             } elseif ($clave === 'sistema_color' && !preg_match('/^#[0-9a-fA-F]{6}$/', trim($_POST[$clave] ?? ''))) {
                 continue;   // solo colores hex válidos (se imprimen dentro de <style>)
             } elseif (isset($_POST[$clave])) {
@@ -82,8 +121,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($errors) && !isset($_POST['ac
 }
 
 // ── Cargar config ─────────────────────────────────────────────────────────
-$tab = in_array($_GET['tab'] ?? '', ['empresa','correo','sistema','cp']) ? $_GET['tab'] : 'empresa';
+$tab = in_array($_GET['tab'] ?? '', ['empresa','correo','whatsapp','sistema','cp']) ? $_GET['tab'] : 'empresa';
 if (isset($_POST['accion']) && $_POST['accion'] === 'importar_cp') $tab = 'cp';
+if (isset($_POST['accion']) && $_POST['accion'] === 'wa_prueba')   $tab = 'whatsapp';
+if (isset($_POST['accion']) && $_POST['accion'] === 'correo_prueba') $tab = 'correo';
+/* Zona horaria: la del sistema, la que traía el servidor y la de MySQL (para corregir registros viejos) */
+$tzInfo = ['sistema' => zonaDefault(), 'servidor_php' => SERVER_TZ_ORIGINAL, 'mysql' => ''];
+if ($r = $db->query('SELECT @@global.time_zone AS g, @@system_time_zone AS s')) {
+    $t = $r->fetch_assoc();
+    $tzInfo['mysql'] = ($t['g'] === 'SYSTEM' ? 'SYSTEM (' . $t['s'] . ')' : $t['g']);
+}
 $savedMsg = isset($_GET['saved']);
 
 if ($tab === 'cp') {
@@ -94,6 +141,7 @@ if ($tab === 'cp') {
 $rows_empresa = fetchAll($db->query("SELECT * FROM config WHERE grupo='empresa' ORDER BY orden"));
 $rows_correo  = fetchAll($db->query("SELECT * FROM config WHERE grupo='correo'  ORDER BY orden"));
 $rows_sistema = fetchAll($db->query("SELECT * FROM config WHERE grupo='sistema' ORDER BY orden"));
+$rows_whatsapp = fetchAll($db->query("SELECT * FROM config WHERE grupo='whatsapp' ORDER BY orden"));
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -135,6 +183,11 @@ a{color:inherit;text-decoration:none}
 /* Password toggle */
 .pass-wrap{position:relative}
 .pass-wrap input{padding-right:44px}
+.wa-steps{padding-left:20px;line-height:1.75;color:#334155;font-size:13px}
+.wa-steps li{margin-bottom:6px}
+.wa-tpl{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin:6px 0 12px}
+.wa-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.wa-row .field{flex:1;min-width:200px;margin-bottom:0}
 .pass-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94a3b8;font-size:18px;line-height:1}
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=3">
@@ -155,6 +208,7 @@ a{color:inherit;text-decoration:none}
   <div class="tabs">
     <button class="tab-btn <?= $tab==='empresa'?'active':'' ?>" onclick="location.href='?tab=empresa'">🏢 Empresa</button>
     <button class="tab-btn <?= $tab==='correo'?'active':'' ?>"  onclick="location.href='?tab=correo'">📧 Correo</button>
+    <button class="tab-btn <?= $tab==='whatsapp'?'active':'' ?>" onclick="location.href='?tab=whatsapp'">💬 WhatsApp</button>
     <button class="tab-btn <?= $tab==='sistema'?'active':'' ?>" onclick="location.href='?tab=sistema'">🎨 Sistema</button>
     <button class="tab-btn <?= $tab==='cp'?'active':'' ?>"      onclick="location.href='?tab=cp'">📮 Códigos postales</button>
   </div>
@@ -222,11 +276,113 @@ a{color:inherit;text-decoration:none}
         que envía el sistema (notificaciones de contacto, cotizaciones, solicitudes de empleo).
       </p>
       <?php foreach ($rows_correo as $r): renderField($r); endforeach ?>
+      <span class="field-hint">La dirección del remitente debe ser de tu dominio (@<?= h(parse_url(appBaseUrl(), PHP_URL_HOST) ?: 'tu-dominio') ?>). Con una de Gmail u otro dominio, Gmail rechaza los correos.</span>
     </div>
-    <div style="display:flex;justify-content:flex-end">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
       <button type="submit" class="btn btn-primary">Guardar correo</button>
     </div>
   </form>
+
+  <form method="post" class="card">
+    <input type="hidden" name="accion" value="correo_prueba">
+    <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
+    <div class="card-title">Correo de prueba</div>
+    <?php if ($correoPrueba): ?>
+      <div class="alert <?= $correoPrueba['ok'] ? 'alert-success' : 'alert-error' ?>"><?= $correoPrueba['ok'] ? '✓ ' : '✗ ' ?><?= h($correoPrueba['msg']) ?></div>
+    <?php endif ?>
+    <div class="wa-row">
+      <div class="field">
+        <label for="correo_destino">Enviar un correo de prueba a</label>
+        <input type="email" id="correo_destino" name="correo_destino" placeholder="tucorreo@gmail.com" value="<?= h($_POST['correo_destino'] ?? '') ?>">
+      </div>
+      <button type="submit" class="btn btn-primary">Enviar prueba</button>
+    </div>
+  </form>
+
+  <!-- ═══ WHATSAPP ═════════════════════════════════════════════════════════ -->
+  <?php elseif ($tab === 'whatsapp'): ?>
+  <?php $waUrlBoton = appBaseUrl() . '/portal/registro.php?i={{1}}'; ?>
+  <?php if (!$rows_whatsapp): ?>
+    <div class="alert alert-error">Para habilitar esta sección ejecuta <code>db/migrate_whatsapp_v1.sql</code>.</div>
+  <?php else: ?>
+  <?php if ($waPrueba): ?>
+    <div class="alert <?= $waPrueba['ok'] ? 'alert-success' : 'alert-error' ?>">
+      <?= $waPrueba['ok'] ? '✓ Mensaje de prueba enviado. Revisa WhatsApp en ese celular.' : '✗ ' . h($waPrueba['error']) ?>
+    </div>
+  <?php endif ?>
+
+  <div class="card">
+    <div class="card-title">WhatsApp Business API (Meta)</div>
+    <p style="font-size:13px;color:#64748b;margin-bottom:14px;line-height:1.6">
+      Con la API, las invitaciones a los empleados se envían desde el servidor a todos los seleccionados con un clic.
+      Mientras esté desactivada, en Empleados → Invitar solo se puede usar WhatsApp Web (uno por uno).
+      Meta cobra cada mensaje de tipo <strong>Utilidad</strong> (centavos de dólar).
+    </p>
+    <ol class="wa-steps">
+      <li>En <strong>developers.facebook.com</strong> crea una app tipo <strong>Empresa</strong> y agrégale el producto <strong>WhatsApp</strong>. Registra y verifica el número que enviará los mensajes (no puede estar usándose en la app normal de WhatsApp).</li>
+      <li>En <strong>WhatsApp → Configuración de la API</strong> copia el <strong>Identificador del número de teléfono</strong> (Phone number ID).</li>
+      <li>En <strong>business.facebook.com → Configuración → Usuarios del sistema</strong> crea un usuario, asígnale la app y la cuenta de WhatsApp, y genera un <strong>token permanente</strong> con el permiso <code>whatsapp_business_messaging</code>.</li>
+      <li>En <strong>Administrador de WhatsApp → Plantillas</strong> crea la plantilla de abajo y espera a que Meta la apruebe (de minutos a horas).</li>
+      <li>Llena los datos de esta página, pon <strong>Activar = Sí</strong>, guarda y envía un mensaje de prueba.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Plantilla de invitación (créala igual en Meta)</div>
+    <div style="font-size:13px;color:#334155;line-height:1.7">
+      <strong>Categoría:</strong> Utilidad · <strong>Nombre:</strong> <code><?= h(appConfig('wa_plantilla', 'invitacion_portal')) ?></code> · <strong>Idioma:</strong> Español (MEX)
+    </div>
+    <div style="font-size:12px;font-weight:600;color:#475569;margin-top:12px">CUERPO</div>
+    <div class="wa-tpl">Hola {{1}}, Recursos Humanos de {{2}} te invita a activar tu cuenta del portal de empleados para registrar tu asistencia desde tu celular.
+
+Tu número de empleado es {{3}}. Toca el botón para comenzar; te pediremos el teléfono o correo que diste al contratarte, una selfie y tu contraseña o PIN.</div>
+    <div style="font-size:12px;color:#64748b">Ejemplos para Meta: {{1}} = Juan, {{2}} = <?= h(appConfig('empresa_nombre', 'Sharclean')) ?>, {{3}} = EMP-0012</div>
+    <div style="font-size:12px;font-weight:600;color:#475569;margin-top:12px">BOTÓN · Visitar sitio web · URL dinámica</div>
+    <div class="wa-tpl">Texto: Activar mi cuenta
+URL:   <?= h($waUrlBoton) ?></div>
+    <div style="font-size:12px;color:#64748b">Ejemplo de la variable del botón: <code>0123456789abcdef0123456789abcdef-EMP-0012</code></div>
+    <div style="font-size:12px;font-weight:600;color:#475569;margin-top:12px">SEGUNDO BOTÓN · Visitar sitio web · URL estática</div>
+    <div class="wa-tpl">Texto: Ya tengo cuenta: checar
+URL:   <?= h(portalLoginUrl()) ?></div>
+    <div style="font-size:12px;color:#64748b">Este botón va <strong>después</strong> del de "Activar mi cuenta" (el orden importa). Si tu plantilla ya está aprobada sin él, puedes agregarlo editándola en Meta; mientras tanto sigue funcionando igual.</div>
+  </div>
+
+  <form method="post">
+    <input type="hidden" name="grupo" value="whatsapp">
+    <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
+    <div class="card">
+      <div class="card-title">Credenciales</div>
+      <?php foreach ($rows_whatsapp as $r): ?>
+        <?php if ($r['clave'] === 'wa_activo'): ?>
+          <div class="field">
+            <label for="wa_activo">Activar envío por WhatsApp Business API</label>
+            <select id="wa_activo" name="wa_activo">
+              <option value="0" <?= $r['valor'] !== '1' ? 'selected' : '' ?>>No (solo WhatsApp Web)</option>
+              <option value="1" <?= $r['valor'] === '1' ? 'selected' : '' ?>>Sí</option>
+            </select>
+          </div>
+        <?php else: renderField($r); endif ?>
+      <?php endforeach ?>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+      <button type="submit" class="btn btn-primary">Guardar WhatsApp</button>
+    </div>
+  </form>
+
+  <form method="post" class="card">
+    <input type="hidden" name="accion" value="wa_prueba">
+    <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
+    <div class="card-title">Mensaje de prueba</div>
+    <div class="wa-row">
+      <div class="field">
+        <label for="wa_numero">Celular que recibirá la prueba</label>
+        <input type="tel" id="wa_numero" name="wa_numero" placeholder="55 1234 5678" value="<?= h($_POST['wa_numero'] ?? '') ?>">
+      </div>
+      <button type="submit" class="btn btn-primary">Enviar prueba</button>
+    </div>
+    <span class="field-hint">Usa la plantilla con datos ficticios (EMP-0000). El enlace del botón no activa ninguna cuenta.</span>
+  </form>
+  <?php endif ?>
 
   <!-- ═══ SISTEMA ══════════════════════════════════════════════════════════ -->
   <?php elseif ($tab === 'sistema'): ?>
@@ -261,6 +417,17 @@ a{color:inherit;text-decoration:none}
   </form>
 
   <!-- ═══ CÓDIGOS POSTALES ═════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-title">Zona horaria</div>
+    <p style="font-size:13px;color:#475569;line-height:1.7">
+      <strong>Zona del sistema:</strong> <?= h($tzInfo['sistema']) ?> — <?= h(date('d/m/Y H:i')) ?><br>
+      <strong>Zona que traía el servidor (PHP):</strong> <?= h($tzInfo['servidor_php']) ?><br>
+      <strong>Zona de MySQL:</strong> <?= h($tzInfo['mysql']) ?>
+    </p>
+    <p class="field-hint" style="margin-top:8px">La zona del sistema se cambia con <code>APP_TIMEZONE</code> en el <code>.env</code>.
+      Cada empleado puede tener su propia zona en su ficha (pestaña Laboral).</p>
+  </div>
+
   <?php elseif ($tab === 'cp'): ?>
   <?php if (isset($_GET['cp_ok'])): ?>
     <div class="alert alert-success">✓ Catálogo importado: <?= number_format((int)$_GET['cp_ok']) ?> registros.</div>

@@ -30,12 +30,17 @@ $errors = [];
 /* ── Liga vigente ─────────────────────────────────────────── */
 $claveVigente = appConfig('registro_clave');
 $k = (string)($_GET['k'] ?? '');
+$n = (string)($_GET['n'] ?? '');
+/* Liga personal de invitación: ?i=<clave>-<número de empleado> (correo y WhatsApp); ?k=…&n=… es el formato anterior */
+if (preg_match('/^([a-f0-9]{32})-([A-Za-z0-9-]{1,20})$/', (string)($_GET['i'] ?? ''), $mi)) {
+    [$k, $n] = [$mi[1], $mi[2]];
+}
 if ($k !== '' && ($_SESSION['reg']['k'] ?? '') !== $k) {
     $_SESSION['reg'] = ['k' => $k, 'step' => 'identificar', 't' => time()];
 }
-/* Liga personal de una invitación (&n=EMP-0001): solo pre-escribe el número de empleado */
-if ($k !== '' && isset($_GET['n']) && preg_match('/^[A-Za-z0-9-]{1,20}$/', (string)$_GET['n'])) {
-    $_SESSION['reg']['n'] = strtoupper((string)$_GET['n']);
+/* El número de empleado solo se pre-escribe: la identificación por teléfono/correo sigue igual */
+if ($k !== '' && preg_match('/^[A-Za-z0-9-]{1,20}$/', $n)) {
+    $_SESSION['reg']['n'] = strtoupper($n);
 }
 $reg = $_SESSION['reg'] ?? null;
 $ligaValida = registroActivo() && $reg !== null && hash_equals($claveVigente, (string)$reg['k']);

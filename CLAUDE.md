@@ -48,7 +48,10 @@ Single-tenant, solo uso interno.
 | `admin/assets/img-compress.js` | Comprime imágenes en el navegador antes de subir (`data-compress="px"`, `data-autosubmit`) |
 | `admin/assets/foto-referencia.js` | Cámara + validación facial (face-api del portal) de la foto de referencia del empleado |
 | `portal/registro.php` | Liga general de autorregistro: número de empleado + tel/correo de la ficha → código por correo (si tiene) → datos, selfie y contraseña; queda pendiente de aprobación |
-| `db/registro.php` | Helpers del autorregistro (liga/clave rotable, pendientes, normalizar teléfono) |
+| `db/registro.php` | Helpers del autorregistro (liga/clave rotable, pendientes, normalizar teléfono, liga personal `?i=<clave>-<num>`, correos por destino) |
+| `db/whatsapp.php` | WhatsApp Business Cloud API de Meta: `waEnviarPlantilla()` / `waEnviarInvitacion()` (plantilla aprobada con 3 variables + botón URL dinámica) |
+| `db/zona_horaria.php` | Zonas de México: `zonaDefault()` (APP_TIMEZONE o CDMX, aplicada en `db/config.php` a PHP y a la sesión MySQL), `zonaEmpleado()`, `ahoraEn()`. El check-in usa la hora del servidor en la zona del EMPLEADO |
+| `db/form_guard.php` | Anti-spam de formularios públicos: campo trampa, tiempo mínimo, dominio del correo con MX |
 | `portal/_boot.php` / `portal/_head.php` | Arranque del portal (sesión segura, cabeceras con cámara+GPS) y `<head>` común (app instalable) |
 | `portal/manifest.php` / `portal/icono.php` / `portal/sw.js` | Portal instalable como app (íconos desde el logo de Configuración; el SW no cachea nada) |
 | `db/cp_lookup.php` | `buscarCodigoPostal()` compartido por `admin/cp_lookup.php` y `portal/cp_lookup.php` (este solo con registro en curso) |
@@ -124,6 +127,8 @@ Nombre en servidor: `sharclea_dbapp` (ojo: diferente al `.env` local que dice `s
 13. `db/migrate_expediente_v1.sql` ⏳ pendiente (`documento_tipos` con catálogo base + `empleado_documentos`)
 14. `db/migrate_registro_v1.sql` ⏳ pendiente (`empleados.registro_*`, `intentos_acceso`, config de la liga)
 15. `db/migrate_invitaciones_v1.sql` ⏳ pendiente (opcional: fecha/canal de invitaciones de autorregistro; requiere la 14)
+16. `db/migrate_whatsapp_v1.sql` ⏳ pendiente (Configuración → WhatsApp: credenciales de WhatsApp Business Cloud API)
+17. `db/migrate_zona_horaria_v1.sql` ⏳ pendiente (`empleados.zona_horaria`, `asistencia.check{in,out}_tz_dispositivo`)
 
 ## Estado de módulos RRHH
 
@@ -178,10 +183,12 @@ check-in a un radio permitido alrededor de la oficina/sitio de trabajo).
   desde `admin/empleados.php`, sección ⑥ "Portal del empleado — check-in".
 - Verificación facial 100% en el navegador con `face-api.js` (auto-hospedado en
   `portal/assets/face-api/`, sin llamadas a servicios de terceros): compara la selfie
-  contra la `foto_referencia` del empleado. Es una validación "suave" — si no coincide tras
-  3 intentos, o si el dispositivo no soporta la comparación, se deja pasar el check-in pero
-  queda `revision_manual=1` para que el admin lo revise en `admin/asistencia.php`.
-  El servidor nunca hace la comparación — solo recibe el score ya calculado.
+  contra la `foto_referencia` del empleado. Validación ESTRICTA: si el rostro no coincide
+  (distancia > 0.55, score < 45) no se puede registrar; el servidor también rechaza score < 45
+  (`FACE_MIN_SCORE`). Solo si el dispositivo no puede verificar o no hay foto de referencia
+  válida se acepta con `revision_manual=1`. El servidor nunca hace la comparación.
+- Los modelos (`portal/assets/face-api/weights/*-shard*`) son binarios sin extensión: subirlos
+  por FTP en modo BINARIO (en modo texto pierden bytes y el reconocimiento no carga).
 - `getUserMedia` (cámara) y `navigator.geolocation` requieren contexto seguro (HTTPS o
   localhost) — probar siempre en el dominio real, no funciona en `http://`.
 - Las fórmulas de horas trabajadas/extra/retardo viven en `db/asistencia_calc.php`

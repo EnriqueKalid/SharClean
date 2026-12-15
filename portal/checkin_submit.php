@@ -83,6 +83,14 @@ if ($faceScore !== null && $faceScore < FACE_MIN_SCORE) {   // rostro que no coi
 // Sin verificación (celular sin soporte o foto de registro inservible): se acepta, pero queda para revisión
 $revisionFlag   = $faceScore === null ? 1 : 0;
 
+/* ── Hora: reloj del servidor, en la zona del EMPLEADO (la asigna RRHH; no la decide el celular) ── */
+$zonaEmp = zonaEmpleado($emp);
+$ahora   = ahoraEn($zonaEmp);
+// Zona que reporta el celular: solo se registra; si no coincide con la del empleado, queda para revisión
+$tzDisp  = (string)($_POST['tz_dispositivo'] ?? '');
+$tzDisp  = zonaValida($tzDisp) ? $tzDisp : '';
+if ($tzDisp !== '' && difMinutosZonas($tzDisp, $zonaEmp) !== 0) $revisionFlag = 1;
+
 /* Error de BD (mysqli lanza excepciones en PHP 8.1+): se responde JSON y se borra la foto huérfana */
 set_exception_handler(function (Throwable $t) use ($uploadDir, $filename) {
     error_log('[Sharclean checkin] ' . get_class($t) . ': ' . $t->getMessage() . ' en ' . $t->getFile() . ':' . $t->getLine());
@@ -91,9 +99,19 @@ set_exception_handler(function (Throwable $t) use ($uploadDir, $filename) {
     echo json_encode(['type' => 'error', 'msg' => 'No se pudo guardar tu registro por un problema del sistema. Intenta de nuevo en un momento; si continúa, avisa a Recursos Humanos.']);
 });
 
+/** Guarda la zona del celular (si ya se ejecutó migrate_zona_horaria_v1.sql). $col viene de una lista fija. */
+function guardarTzDispositivo(mysqli $db, string $col, int $asistId, string $tz): void
+{
+    if ($tz === '' || $asistId <= 0 || !in_array($col, ['checkin_tz_dispositivo', 'checkout_tz_dispositivo'], true)
+        || !zonaHorariaDisponible($db)) return;
+    $s = $db->prepare("UPDATE asistencia SET $col=? WHERE id=?");
+    $s->bind_param('si', $tz, $asistId);
+    $s->execute();
+}
+
 /* ── Determinar si es entrada o salida ─────────────────────── */
 $db    = getPortalDB();
-$today = date('Y-m-d');
+$today = $ahora->format('Y-m-d');
 $row   = $db->query("SELECT * FROM asistencia WHERE empleado_id=$empId AND fecha='$today' LIMIT 1")->fetch_assoc();
 
 if ($row && $row['hora_entrada'] && $row['hora_salida']) {
@@ -104,7 +122,7 @@ if ($row && $row['hora_entrada'] && $row['hora_salida']) {
 
 if (!$row || !$row['hora_entrada']) {
     /* ── Entrada ──────────────────────────────────────────── */
-    $horaAhora = date('H:i:s');
+    $horaAhora = $ahora->format('H:i:s');
     [$retardo, $minRetardo] = calcRetardo($horaAhora, $emp['hora_entrada_esperada'] ?? '08:00:00', (int)($emp['tolerancia_min'] ?? 10));
     $retardoI = $retardo ? 1 : 0;
 
@@ -127,13 +145,14 @@ if (!$row || !$row['hora_entrada']) {
         $s->bind_param('issiiddsdi', $empId, $today, $horaAhora, $retardoI, $minRetardo, $lat, $lng, $filename, $faceScore, $revisionFlag);
     }
     if (!$s->execute()) throw new RuntimeException('INSERT/UPDATE entrada: ' . $s->error);
+    guardarTzDispositivo($db, 'checkin_tz_dispositivo', $row ? (int)$row['id'] : (int)$db->insert_id, $tzDisp);
     $db->close();
     echo json_encode(['type' => 'success', 'msg' => '¡Entrada registrada a las ' . substr($horaAhora, 0, 5) . '!', 'accion' => 'entrada']);
     exit;
 }
 
 /* ── Salida ─────────────────────────────────────────────────── */
-$horaAhora        = date('H:i:s');
+$horaAhora        = $ahora->format('H:i:s');
 $horasTrabajadas  = calcHorasTrabajadas($row['hora_entrada'], $horaAhora);
 $horasExtra       = calcHorasExtra($horasTrabajadas, (int)($emp['jornada_horas'] ?? 8));
 
@@ -146,6 +165,7 @@ $s = $db->prepare(
 );
 $s->bind_param('sddddsdii', $horaAhora, $horasTrabajadas, $horasExtra, $lat, $lng, $filename, $faceScore, $revisionFlag, $row['id']);
 if (!$s->execute()) throw new RuntimeException('UPDATE salida: ' . $s->error);
+guardarTzDispositivo($db, 'checkout_tz_dispositivo', (int)$row['id'], $tzDisp);
 $db->close();
 
 echo json_encode(['type' => 'success', 'msg' => '¡Salida registrada a las ' . substr($horaAhora, 0, 5) . '! Horas trabajadas: ' . number_format((float)$horasTrabajadas, 1) . 'h', 'accion' => 'salida']);
