@@ -96,17 +96,43 @@ function valorOpcion(array $opc, string $raw)
     return false;
 }
 
-/** Fecha desde texto (AAAA-MM-DD, DD/MM/AAAA, DD-MM-AAAA) o número de serie de Excel. '' vacío, false inválida. */
-function valorFecha(string $s)
+/** Órdenes de fecha que puede tener el archivo (lo elige quien importa; nunca se adivina). */
+const ORDENES_FECHA = [
+    'dmy' => 'DD/MM/AAAA (México, ej. 25/03/1990)',
+    'mdy' => 'MM/DD/AAAA (Estados Unidos, ej. 03/25/1990)',
+];
+
+/**
+ * Fecha de una celda a 'Y-m-d' según el orden ELEGIDO ($orden = dmy | mdy).
+ *  · Celda con formato de fecha en Excel = número de serie: no es ambigua, se ignora el orden.
+ *  · AAAA-MM-DD siempre se acepta (no es ambigua).
+ *  · Texto con / - o . y con o sin ceros: 5/3/1990, 05-03-1990, 5.3.1990 → según $orden.
+ *  · Año de 2 dígitos: se rechaza (¿1990 o 2090?).
+ * '' vacío, false inválida o contradice el orden elegido.
+ */
+function valorFecha(string $s, string $orden = 'dmy')
 {
     $s = trim($s);
     if ($s === '') return '';
     if (is_numeric($s) && (float)$s > 1000 && (float)$s < 80000) return xlsxFecha((float)$s);
-    foreach (['Y-m-d', 'd/m/Y', 'j/n/Y', 'd-m-Y', 'Y-m-d H:i:s'] as $fmt) {
-        $d = DateTime::createFromFormat('!' . $fmt, $s);
-        if ($d && $d->format($fmt) === $s) return $d->format('Y-m-d');
+    if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})(?: \d{1,2}:\d{2}(?::\d{2})?)?$/', $s, $m)) {
+        [$y, $mes, $dia] = [(int)$m[1], (int)$m[2], (int)$m[3]];
+    } elseif (preg_match('/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/', $s, $m)) {
+        [$a, $b, $y] = [(int)$m[1], (int)$m[2], (int)$m[3]];
+        [$dia, $mes] = $orden === 'mdy' ? [$b, $a] : [$a, $b];
+    } else {
+        return false;
     }
-    return false;
+    return checkdate($mes, $dia, $y) && $y >= 1900 ? sprintf('%04d-%02d-%02d', $y, $mes, $dia) : false;
+}
+
+/** "25 mar 1990": para mostrar en el resultado cómo se interpretó cada fecha. */
+function fechaLegible(?string $ymd): string
+{
+    if (!$ymd) return '—';
+    static $m = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    [$y, $mes, $d] = array_map('intval', explode('-', $ymd));
+    return "$d {$m[$mes - 1]} $y";
 }
 
 /** Texto de celda numérica larga que Excel guardó como número (teléfono, CLABE…). */
@@ -202,7 +228,7 @@ if ($descarga === 'plantilla' || $descarga === 'empleados') {
         ['• Departamento, Puesto, Centro de trabajo y las opciones se eligen de la lista desplegable de cada celda.'],
         ['  Con Puesto, el departamento se toma del catálogo de puestos (la columna Departamento es para quien no tiene puesto).'],
         ['  Si falta un puesto, agréguelo primero en el panel: Empleados → Puestos, y vuelva a descargar la plantilla.'],
-        ['• Fechas: escríbalas como 31/12/2024. Teléfono, CURP, NSS, C.P. y CLABE ya están como texto (no pierden ceros).'],
+        ['• Fechas: en la plantilla las columnas de fecha ya tienen formato de fecha (31/12/2024). Si las escribe como texto o sube un CSV, al subirlo elija si vienen como DD/MM/AAAA o MM/DD/AAAA. Teléfono, CURP, NSS, C.P. y CLABE ya están como texto (no pierden ceros).'],
         ['• No cambie los títulos de la primera fila ni el nombre de la hoja "Empleados".'],
     ];
 
@@ -226,6 +252,9 @@ $resultado = null; // ['nuevos','actualizados','omitidos','errores'] o ['error'=
 
 /* ── POST: procesar archivo ───────────────────────────────── */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'importar') {
+    $ordenFechas = array_key_exists($_POST['orden_fechas'] ?? '', ORDENES_FECHA) ? $_POST['orden_fechas'] : 'dmy';
+    $fmtTxt      = $ordenFechas === 'mdy' ? 'MM/DD/AAAA' : 'DD/MM/AAAA';
+    $muestras    = [];   // cómo se interpretaron las fechas escritas como texto, para revisarlas
     $f   = $_FILES['archivo'] ?? null;
     $ext = $f ? strtolower(pathinfo((string)$f['name'], PATHINFO_EXTENSION)) : '';
     $filas = null;
@@ -303,9 +332,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'impor
 
                 foreach (['fecha_ingreso' => 'Fecha de ingreso', 'fecha_nacimiento' => 'Fecha de nacimiento',
                           'fecha_fin_contrato' => 'Fin de contrato', 'fecha_baja' => 'Fecha de baja'] as $k => $lbl) {
-                    $x = valorFecha($get($fila, $k));
-                    if ($x === false) $err[] = "$lbl \"" . $get($fila, $k) . '" no es una fecha válida (use 31/12/2024)';
-                    elseif ($x !== '') $v[$k] = $x;
+                    $crudo = $get($fila, $k);
+                    $x = valorFecha($crudo, $ordenFechas);
+                    if ($x === false) $err[] = "$lbl \"$crudo\" no es una fecha válida en formato $fmtTxt (o AAAA-MM-DD). Revise el formato elegido al subir";
+                    elseif ($x !== '') {
+                        $v[$k] = $x;
+                        // Solo las fechas escritas como texto dependen del formato elegido: se muestran para revisarlas
+                        if (!is_numeric(trim($crudo)) && preg_match('#^\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}$#', trim($crudo)) && count($muestras) < 10) {
+                            $muestras[] = "Fila $numFila — $quien: $lbl \"$crudo\" → " . fechaLegible($x);
+                        }
+                    }
                 }
 
                 foreach (['sexo' => [OPC_SEXO, 'Sexo'], 'estado_civil' => [OPC_CIVIL, 'Estado civil'],
@@ -398,7 +434,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'impor
                     }
                 }
             }
-            $resultado = ['nuevos' => $nuevos, 'actualizados' => $actualizados, 'sin_cambios' => $sinCambios, 'omitidos' => $omitidos, 'errores' => $errores];
+            $resultado = ['nuevos' => $nuevos, 'actualizados' => $actualizados, 'sin_cambios' => $sinCambios, 'omitidos' => $omitidos, 'errores' => $errores,
+                          'muestras' => $muestras, 'formato' => ORDENES_FECHA[$ordenFechas]];
         }
     }
 }
@@ -422,6 +459,8 @@ a{color:inherit;text-decoration:none;}
 .card-body{padding:20px;}
 .hint{font-size:13px;color:#475569;line-height:1.6;margin-bottom:16px;}
 .hint ul{margin:6px 0 6px 20px;}
+.fmt-fecha{font-size:13px;color:#334155}
+.up select{padding:8px 10px;border:1.5px solid #e2e8f0;border-radius:var(--r-ctl,8px);font:inherit;font-size:13px;background:#fff}
 .dl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .dl small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
 .dl a{flex:1;min-width:230px;display:block;padding:12px 14px;border:1px solid var(--line,#e2e8f0);border-radius:var(--r-ctl);font-weight:600;background:#fff}
@@ -471,6 +510,12 @@ a{color:inherit;text-decoration:none;}
         <input type="hidden" name="action" value="importar">
         <label class="sr-only" for="archivo">Archivo de Excel</label>
         <input type="file" id="archivo" name="archivo" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+        <label class="fmt-fecha" for="orden_fechas">Fechas escritas a mano vienen como:</label>
+        <select id="orden_fechas" name="orden_fechas">
+          <?php foreach (ORDENES_FECHA as $k => $l): ?>
+            <option value="<?= $k ?>" <?= ($_POST['orden_fechas'] ?? 'dmy') === $k ? 'selected' : '' ?>><?= h($l) ?></option>
+          <?php endforeach ?>
+        </select>
         <button type="submit" class="btn btn-primary">Subir y procesar</button>
       </form>
     </div>
@@ -491,6 +536,11 @@ a{color:inherit;text-decoration:none;}
           <div><div class="num c-err"><?= count($resultado['errores']) ?></div><div class="lbl">Con error</div></div>
         </div>
 
+        <?php if (!empty($resultado['muestras'])): ?>
+          <div class="detail-title">Revise que las fechas se leyeron bien (formato elegido: <?= h($resultado['formato']) ?>)</div>
+          <ul class="detail-list"><?php foreach ($resultado['muestras'] as $msg): ?><li><?= h($msg) ?></li><?php endforeach ?></ul>
+          <p class="hint" style="margin-top:6px">Si salen al revés (día y mes cambiados), corrija esos empleados en su ficha o vuelva a subir el archivo eligiendo el otro formato: los empleados con número se actualizan.</p>
+        <?php endif ?>
         <?php if ($resultado['omitidos']): ?>
           <div class="detail-title">Omitidos</div>
           <ul class="detail-list"><?php foreach ($resultado['omitidos'] as $msg): ?><li><?= h($msg) ?></li><?php endforeach ?></ul>

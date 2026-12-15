@@ -13,7 +13,7 @@ Single-tenant, solo uso interno.
 
 | Archivo | Rol |
 |---|---|
-| `admin/index.php` | Panel principal: Contactos, Cotizaciones, Aplicaciones, Vacantes |
+| `admin/index.php` | Panel principal: Contactos, Cotizaciones, Candidatos (`?tab=aplicaciones`), Vacantes |
 | `admin/empleados.php` | Directorio (búsqueda, avance de expediente) + ficha con pestañas: Datos personales, Laboral, Bancario, Portal y foto, Expediente |
 | `admin/asistencia.php` | Módulo de asistencia (vista día, resumen mensual, incidencias) |
 | `admin/login.php` | Login con credenciales desde `.env` |
@@ -48,7 +48,9 @@ Single-tenant, solo uso interno.
 | `admin/assets/img-compress.js` | Comprime imágenes en el navegador antes de subir (`data-compress="px"`, `data-autosubmit`) |
 | `admin/assets/foto-referencia.js` | Cámara + validación facial (face-api del portal) de la foto de referencia del empleado |
 | `portal/registro.php` | Liga general de autorregistro: número de empleado + tel/correo de la ficha → código por correo (si tiene) → datos, selfie y contraseña; queda pendiente de aprobación |
-| `db/registro.php` | Helpers del autorregistro (liga/clave rotable, pendientes, normalizar teléfono) |
+| `db/registro.php` | Helpers del autorregistro (liga/clave rotable, pendientes, normalizar teléfono, liga personal `?i=<clave>-<num>`, correos por destino) |
+| `db/zona_horaria.php` | Zonas de México: `zonaDefault()` (APP_TIMEZONE o CDMX, aplicada en `db/config.php` a PHP y a la sesión MySQL), `zonaEmpleado()`, `ahoraEn()`. El check-in usa la hora del servidor en la zona del EMPLEADO |
+| `db/form_guard.php` | Anti-spam de formularios públicos: campo trampa, tiempo mínimo, dominio del correo con MX |
 | `portal/_boot.php` / `portal/_head.php` | Arranque del portal (sesión segura, cabeceras con cámara+GPS) y `<head>` común (app instalable) |
 | `portal/manifest.php` / `portal/icono.php` / `portal/sw.js` | Portal instalable como app (íconos desde el logo de Configuración; el SW no cachea nada) |
 | `admin/assets/a11y.js` | Cargado por `_nav.php`: asocia `<label>` sin `for` con el campo hermano (ids únicos, sirve en filas repetidas) y hace operable con teclado la multiselección `.msel`. Es red de seguridad: en formularios nuevos usar `<label for>` + `id` |
@@ -58,7 +60,7 @@ Single-tenant, solo uso interno.
 | `admin/centros.php` + `db/centros.php` | Centros de trabajo (ubicación + radio) asignados por empleado; geocerca del check-in (`evaluarGeocerca()`) |
 | `admin/empleados_importar.php` + `db/xlsx.php` | Importar/actualizar empleados con Excel (.xlsx sin librerías: `xlsxCrear()`/`xlsxLeer()`); plantilla vacía o con los empleados actuales; acepta el CSV anterior |
 | `admin/assets/pdf-dividir.js` + `admin/assets/vendor/` | Dividir un PDF con varios documentos en el expediente (pdf.js 4.10 + pdf-lib 1.17 auto-hospedados, renombrados `.js`) |
-| `db/whatsapp.php` | Único punto de WhatsApp: `waLink()` (enlaces wa.me desde Configuración → WhatsApp), `waEnviarTexto()`/`waEnviarPlantilla()` (Business API) |
+| `db/whatsapp.php` | Único punto de WhatsApp: `waLink()` (enlaces wa.me desde Configuración → WhatsApp), `waEnviarTexto()`, `waEnviarPlantilla()` / `waEnviarInvitacion()` (Business API con claves `wa_*`) |
 | `db/bot.php` + `bot.php` | Bot de atención: base de conocimiento y motor únicos para el chat de la portada (`bot.php`) y WhatsApp |
 | `whatsapp/webhook.php` | Webhook de WhatsApp Business API (verificación, firma `X-Hub-Signature-256`, bitácora, respuesta con el bot). Inactivo hasta activarlo en Configuración |
 
@@ -132,8 +134,11 @@ Nombre en servidor: `sharclea_dbapp` (ojo: diferente al `.env` local que dice `s
 12. `db/migrate_admin_v2.sql` ✅
 13. `db/migrate_expediente_v1.sql` ⏳ pendiente (`documento_tipos` con catálogo base + `empleado_documentos`)
 14. `db/migrate_registro_v1.sql` ⏳ pendiente (`empleados.registro_*`, `intentos_acceso`, config de la liga)
-15. `db/migrate_centros_trabajo_v1.sql` ⏳ pendiente (`centros_trabajo`, `empleados.centro_trabajo_id`, `asistencia.check*_distancia_m`)
-16. `db/migrate_whatsapp_v1.sql` ⏳ pendiente (config grupo `whatsapp` + `empresa_horario`, tabla `whatsapp_mensajes`)
+15. `db/migrate_invitaciones_v1.sql` ⏳ pendiente (opcional: fecha/canal de invitaciones de autorregistro; requiere la 14)
+16. `db/migrate_whatsapp_v1.sql` ✅ (claves `wa_*`: credenciales de WhatsApp Business Cloud API y plantilla de invitación)
+17. `db/migrate_zona_horaria_v1.sql` ⏳ pendiente (`empleados.zona_horaria`, `asistencia.check{in,out}_tz_dispositivo`)
+18. `db/migrate_centros_trabajo_v1.sql` ⏳ pendiente (`centros_trabajo`, `empleados.centro_trabajo_id`, `asistencia.check*_distancia_m`)
+19. `db/migrate_whatsapp_v2.sql` ⏳ pendiente (números del sitio, bot, webhook, `empresa_horario`, tabla `whatsapp_mensajes`; quita las claves `whatsapp_api_activo`/`whatsapp_api_phone_id` duplicadas de las `wa_*`)
 
 ## Estado de módulos RRHH
 
@@ -148,6 +153,7 @@ Nombre en servidor: `sharclea_dbapp` (ojo: diferente al `.env` local que dice `s
 | Reportes | `admin/reportes.php` | ✅ Completo |
 | Configuración | `admin/configuracion.php` | ✅ Completo |
 | Usuarios y Perfiles | `admin/usuarios.php` | ✅ Completo (requiere ejecutar migrate_usuarios_v1.sql) |
+| Autorregistro + invitaciones (correo/WhatsApp, contraseña y/o PIN) | `portal/registro.php` + `admin/empleados.php` (📨 Invitar) + `db/registro.php` | ✅ Completo |
 | Check-in de empleados (portal self-service) | `portal/*` + `admin/empleados.php` (foto/credenciales) + `admin/asistencia.php` (auditoría) | ✅ Completo — autorregistro por liga (`portal/registro.php`) pendiente de `migrate_registro_v1.sql` |
 
 ## Siguiente módulo a desarrollar: Portal de vacaciones/incapacidades/permisos
@@ -187,10 +193,12 @@ check-in a un radio permitido alrededor de la oficina/sitio de trabajo).
   desde `admin/empleados.php`, sección ⑥ "Portal del empleado — check-in".
 - Verificación facial 100% en el navegador con `face-api.js` (auto-hospedado en
   `portal/assets/face-api/`, sin llamadas a servicios de terceros): compara la selfie
-  contra la `foto_referencia` del empleado. Es una validación "suave" — si no coincide tras
-  3 intentos, o si el dispositivo no soporta la comparación, se deja pasar el check-in pero
-  queda `revision_manual=1` para que el admin lo revise en `admin/asistencia.php`.
-  El servidor nunca hace la comparación — solo recibe el score ya calculado.
+  contra la `foto_referencia` del empleado. Validación ESTRICTA: si el rostro no coincide
+  (distancia > 0.55, score < 45) no se puede registrar; el servidor también rechaza score < 45
+  (`FACE_MIN_SCORE`). Solo si el dispositivo no puede verificar o no hay foto de referencia
+  válida se acepta con `revision_manual=1`. El servidor nunca hace la comparación.
+- Los modelos (`portal/assets/face-api/weights/*-shard*`) son binarios sin extensión: subirlos
+  por FTP en modo BINARIO (en modo texto pierden bytes y el reconocimiento no carga).
 - `getUserMedia` (cámara) y `navigator.geolocation` requieren contexto seguro (HTTPS o
   localhost) — probar siempre en el dominio real, no funciona en `http://`.
 - Las fórmulas de horas trabajadas/extra/retardo viven en `db/asistencia_calc.php`
@@ -220,7 +228,7 @@ check-in a un radio permitido alrededor de la oficina/sitio de trabajo).
 ## Notas de WhatsApp y bot
 
 - Nunca escribir números `wa.me` en las páginas: usar `waLink('clientes'|'reclutamiento')`. Si clientes está vacío se usa reclutamiento.
-- Para activar la Business API: en el `.env` del servidor `WHATSAPP_TOKEN` y `WHATSAPP_APP_SECRET`; en Configuración → WhatsApp el Phone number ID, token de verificación y "Usar API = Sí"; en Meta registrar el webhook `https://sharclean.com.mx/whatsapp/webhook.php`. Texto libre solo dentro de 24 h del último mensaje del cliente; para escribir primero se requieren plantillas aprobadas.
+- Para activar la Business API: en Configuración → WhatsApp el ID del número, el token (o `WHATSAPP_TOKEN` en el `.env`), la plantilla, el token de verificación y "Activar = Sí"; para el bot, `WHATSAPP_APP_SECRET` en el `.env`; en Meta registrar el webhook `https://sharclean.com.mx/whatsapp/webhook.php`. Texto libre solo dentro de 24 h del último mensaje del cliente; para escribir primero se requieren plantillas aprobadas.
 - Respuestas del bot: editar `botIntenciones()` en `db/bot.php` (solo datos reales del sitio; nada de precios ni promesas no confirmadas).
 
 ## Notas del autorregistro de empleados

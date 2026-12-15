@@ -338,5 +338,6 @@ select.inp{cursor:pointer;background:#fff}
 
 <?php endif ?>
 </main>
+<script src="admin/assets/fecha-legible.js?v=1" defer></script>
 </body>
 </html>

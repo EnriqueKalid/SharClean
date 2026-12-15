@@ -18,7 +18,7 @@ require_once __DIR__ . '/../db/bot.php';
 header('Content-Type: text/plain; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-if (appConfig('whatsapp_api_activo', '0') !== '1') { http_response_code(404); exit; }
+if (appConfig('wa_activo', '0') !== '1') { http_response_code(404); exit; }
 
 /* ── Verificación del webhook ── */
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
