@@ -296,6 +296,9 @@ input[type=text].inp-sm{width:180px;}
 .chk-audit a{color:var(--brand);text-decoration:underline;}
 /* Resumen grid */
 .res-cell{display:block;text-align:center;font-size:10px;font-weight:700;padding:3px 2px;border-radius:3px;min-width:22px;}
+.claves{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:10px 16px;list-style:none;border-bottom:1px solid var(--border);font-size:12px;color:#475569}
+.claves li{display:inline-flex;align-items:center;gap:6px}
+.claves .res-cell{display:inline-block;min-width:24px}
 .res-empty{background:#f8fafc;color:#cbd5e1;}
 /* Incidencias form */
 .inc-form{padding:16px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;}
@@ -534,17 +537,27 @@ input[type=text].inp-sm{width:180px;}
           <?php endforeach; ?>
         </select>
       </form>
-      <!-- Leyenda -->
-      <div style="display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap;">
-        <span style="font-size:11px;color:#64748b;">Leyenda:</span>
-        <?php foreach ([
-          ['#dcfce7','#166534','N'],['#ffedd5','#9a3412','FJ'],['#fee2e2','#991b1b','FI'],
-          ['#dbeafe','#1d4ed8','V'],['#f3e8ff','#7e22ce','Inc'],['#f1f5f9','#64748b','D']
-        ] as [$bg,$c,$lbl]): ?>
-          <span style="display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700;background:<?= $bg ?>;color:<?= $c ?>;"><?= $lbl ?></span>
-        <?php endforeach; ?>
-      </div>
     </div>
+    <?php
+    /* Claves de la cuadrícula: [fondo, texto, clave, significado]. Única lista para celdas y explicación. */
+    $colorMap = [
+      'normal'              => ['#dcfce7','#166534','N', 'Asistió'],
+      'falta_justificada'   => ['#ffedd5','#9a3412','FJ','Falta justificada'],
+      'falta_injustificada' => ['#fee2e2','#991b1b','FI','Falta injustificada'],
+      'vacaciones'          => ['#dbeafe','#1d4ed8','V', 'Vacaciones'],
+      'incapacidad'         => ['#f3e8ff','#7e22ce','I', 'Incapacidad'],
+      'permiso_goce'        => ['#ccfbf1','#0f766e','PG','Permiso con goce'],
+      'permiso_sin_goce'    => ['#fef9c3','#854d0e','PS','Permiso sin goce'],
+      'descanso'            => ['#f1f5f9','#64748b','D', 'Descanso'],
+      'festivo'             => ['#f1f5f9','#64748b','Fe','Festivo'],
+    ];
+    ?>
+    <ul class="claves" aria-label="Qué significa cada clave">
+      <?php foreach ($colorMap as [$bg,$c,$lbl,$txt]): ?>
+        <li><span class="res-cell" style="background:<?= $bg ?>;color:<?= $c ?>"><?= $lbl ?></span><?= $txt ?></li>
+      <?php endforeach; ?>
+      <li><span class="res-cell" style="background:#dcfce7;color:#166534;text-decoration:underline dotted">N</span>Subrayada: llegó tarde</li>
+    </ul>
 
     <?php if (empty($resumenEmps)): ?>
       <div class="empty">No hay empleados activos.</div>
@@ -565,12 +578,6 @@ input[type=text].inp-sm{width:180px;}
         <tbody>
         <?php foreach ($resumenEmps as $emp):
           $total_dias  = 0; $total_faltas = 0; $total_extra = 0.0;
-          $colorMap = [
-            'normal'=>['#dcfce7','#166534','N'],'falta_justificada'=>['#ffedd5','#9a3412','FJ'],
-            'falta_injustificada'=>['#fee2e2','#991b1b','FI'],'vacaciones'=>['#dbeafe','#1d4ed8','V'],
-            'incapacidad'=>['#f3e8ff','#7e22ce','I'],'permiso_goce'=>['#ccfbf1','#0f766e','PG'],
-            'permiso_sin_goce'=>['#fef9c3','#854d0e','PS'],'descanso'=>['#f1f5f9','#64748b','D'],'festivo'=>['#f1f5f9','#94a3b8','Fe'],
-          ];
         ?>
           <tr>
             <td style="position:sticky;left:0;z-index:1;background:#fff;">
@@ -583,11 +590,12 @@ input[type=text].inp-sm{width:180px;}
               $dow   = (int)date('N', strtotime("$mes-" . str_pad((string)$d,2,'0',STR_PAD_LEFT)));
               $isWeekend = in_array($dow, [6,7]);
               if ($celda) {
-                [$bg,$clr,$lbl] = $colorMap[$celda['tipo']] ?? ['#f1f5f9','#64748b','?'];
+                [$bg,$clr,$lbl,$txt] = $colorMap[$celda['tipo']] ?? ['#f1f5f9','#64748b','?','Sin clasificar'];
+                $tit = $d . ': ' . $txt . ($celda['retardo'] ? ' · llegó tarde' : '');
                 if ($celda['tipo'] === 'normal') $total_dias++;
                 elseif (str_contains($celda['tipo'],'falta')) $total_faltas++;
                 $total_extra += (float)($celda['horas_extra'] ?? 0);
-                echo "<td><span class='res-cell' style='background:$bg;color:$clr;" . ($celda['retardo'] ? 'text-decoration:underline dotted;' : '') . "'>$lbl</span></td>";
+                echo "<td><span class='res-cell' title='" . h($tit) . "' style='background:$bg;color:$clr;" . ($celda['retardo'] ? 'text-decoration:underline dotted;' : '') . "'>$lbl</span></td>";
               } else {
                 echo "<td><span class='res-cell res-empty'>" . ($isWeekend ? '—' : '') . "</span></td>";
               }
