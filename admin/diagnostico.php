@@ -40,20 +40,20 @@ if (isset($_GET['probar'])) {
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $raiz = dirname(__DIR__);
 
-// Huella de cada archivo en el repositorio (commit ebb5fd6), sin distinguir saltos de línea Windows/Linux
+// Huella de cada archivo en el repositorio (actualizar al cambiar cualquiera de estos archivos), sin distinguir saltos de línea Windows/Linux
 $esperado = [
-    'admin/empleados.php'    => 'c5bc0c6a547b8e6f810418ac262190ae',
+    'admin/empleados.php'    => '9ce80f13fd51abe653abecf60225437b',
     'admin/auth.php'         => '8ef816a4bcc4910c0813ccdf46f9ac71',
-    'admin/_nav.php'         => 'a8ad2cb13d3a9ec86c377fe277f9eaf7',
-    'admin/assets/admin.css' => '60aa1f9e04d6f801316e50607c0cb2df',
-    'db/registro.php'        => '8d370690088af630d68b5ceeec74d9f8',
-    'db/mailer.php'          => 'f6cc5a98f05cddd92ef7e044dba79510',
+    'admin/_nav.php'         => 'b30d8d20ea7249e44bd5930a24fd95ef',
+    'admin/assets/admin.css' => '79ae5beb4276d13f739b5b72acab8077',
+    'db/registro.php'        => '3e508d29e68d90ebb58b7dcee81b8ebe',
+    'db/mailer.php'          => 'ef10bcefbace4a4b7b1bfe9967518745',
     'db/expediente.php'      => '317dbbb55b46070b5b317e9b2ad10e3c',
     'db/foto_upload.php'     => 'b4e937dcbea280f6a06c03c969d6164b',
     'db/csrf.php'            => '315bb25053135314bf2944e8ac143346',
-    'db/security.php'        => 'a19f435ffee1c44b443dd12b5fb51d34',
+    'db/security.php'        => '136368e580254def89c94fd72b033dff',
     'db/app_config.php'      => '9b9769587f44aa82a1314395c1f911b7',
-    'db/config.php'          => 'e7014d42985cb2e7398b9dea29cc2bea',
+    'db/config.php'          => 'd93dd57692edbe45dc6c74c8ba24b074',
 ];
 
 $db = getAdminDB();

@@ -116,7 +116,7 @@ details.edit summary::-webkit-details-marker{display:none}
 
 @media (max-width:640px){.edit-form{grid-template-columns:1fr}.row{flex-wrap:wrap}.actions{width:100%;justify-content:flex-end}}
 </style>
-<link rel="stylesheet" href="assets/admin.css?v=3">
+<link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
 <body>
 <?php $navTitle = 'Catálogo de documentos'; $activeModule = 'empleados'; require __DIR__ . '/_nav.php'; ?>

@@ -69,7 +69,7 @@ body{font-size:14px}
 .btn-ghost{background:#fff;color:#b91c1c;border:1px solid #fecaca}.btn-ghost:hover{background:#fef2f2}
 
 </style>
-<link rel="stylesheet" href="assets/admin.css?v=3">
+<link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
 <body>
 <?php $navTitle = 'Mi perfil'; $activeModule = 'mi_perfil'; require __DIR__ . '/_nav.php'; ?>

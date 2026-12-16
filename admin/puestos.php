@@ -236,7 +236,7 @@ details.edit summary::-webkit-details-marker{display:none}
   .tools{justify-content:stretch}
 }
 </style>
-<link rel="stylesheet" href="assets/admin.css?v=3">
+<link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
 <body>
 <?php $navTitle = 'Puestos'; $activeModule = 'empleados'; require __DIR__ . '/_nav.php'; ?>

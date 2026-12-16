@@ -864,7 +864,7 @@ dialog#cam-dialog::backdrop{background:rgba(15,23,42,.6)}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.vf-grid{grid-template-columns:repeat(2,1fr)}.vf-span3{grid-column:span 2}.ficha-exp{margin-left:0;text-align:left}}
 @media(max-width:640px){.vf-grid,.vf-grid-2{grid-template-columns:1fr}.vf-span2,.vf-span3{grid-column:1}.doc{grid-template-columns:24px 1fr;padding:12px 16px}.doc .up-btn{grid-column:2}.form-wrap{padding:18px 16px}.save-bar{padding:12px 16px}.search{max-width:none}.toolbar .spacer{display:none}}
 </style>
-<link rel="stylesheet" href="assets/admin.css?v=3">
+<link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
 <body>
 

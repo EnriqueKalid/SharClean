@@ -161,7 +161,7 @@ details.edit summary::-webkit-details-marker{display:none}
 .asig-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
 @media (max-width:640px){.body{padding:16px}.edit-form{grid-template-columns:1fr}.row{flex-wrap:wrap}}
 </style>
-<link rel="stylesheet" href="assets/admin.css?v=3">
+<link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
 <body>
 <?php $navTitle = 'Centros de trabajo'; $activeModule = 'empleados'; require __DIR__ . '/_nav.php'; ?>

@@ -343,7 +343,7 @@ tr:hover td{background:#f8fafc}
 .dept-card .row-stat:last-child{border:none;font-weight:700}
 .no-data{padding:48px;text-align:center;color:var(--muted);font-size:13px}
 </style>
-<link rel="stylesheet" href="assets/admin.css?v=3">
+<link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
 <body>
 

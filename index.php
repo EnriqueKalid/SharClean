@@ -830,7 +830,7 @@ $waReclut    = waLink('reclutamiento');
     </div>
 
     <div class="footer__bottom">
-      <p class="footer__copy">&copy; <?php echo date('Y'); ?> Sharclean. Todos los derechos reservados.</p><a href="http://www.sisia.com.mx" target="_blank">SISIA</a></p>
+      <p class="footer__copy">&copy; <?php echo date('Y'); ?> Sharclean. Todos los derechos reservados.</p><a href="http://www.sisia.com.mx" target="_blank">SISIA</a>
       <div class="footer__bottom-links">
         <a href="#" class="footer__bottom-link" id="open-privacy">Aviso de privacidad</a>
         <a href="#" class="footer__bottom-link" id="open-terms">Términos de servicio</a>

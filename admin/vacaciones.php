@@ -224,7 +224,7 @@ tr:hover td{background:#fafbfc}
 #toast.ok{background:#dcfce7;color:#166534}
 #toast.err{background:#fee2e2;color:#991b1b}
 </style>
-<link rel="stylesheet" href="assets/admin.css?v=3">
+<link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
 <body>
 

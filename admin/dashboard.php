@@ -174,7 +174,7 @@ a{color:inherit;text-decoration:none}
 /* Fecha */
 .dash-fecha{font-size:13px;color:var(--muted);margin-bottom:24px}
 </style>
-<link rel="stylesheet" href="assets/admin.css?v=3">
+<link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
 <body>
 
