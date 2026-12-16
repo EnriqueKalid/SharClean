@@ -204,6 +204,9 @@ html.sb-collapsed .sb-collapse { transform: rotate(180deg); }
 .skip-link:focus { transform: none; }
 #contenido:focus { outline: none; }   /* destino del salto: no es un control */
 
+/* El atributo hidden siempre oculta, aunque la clase defina display (.btn, flex…) */
+[hidden] { display: none !important; }
+
 /* ── Componentes compartidos del panel ──────────────────────────────────
    Única definición de tarjeta, botón, alerta y etiqueta. Las páginas solo
    agregan lo propio (relleno, márgenes, anchos); no redefinen colores ni forma.
