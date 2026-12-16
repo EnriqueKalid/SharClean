@@ -78,7 +78,7 @@ foreach ($data['entry'] ?? [] as $entry) {
 
             if (appConfig('whatsapp_bot_activo', '1') !== '1') continue;
             if ($texto === '') {
-                waEnviarTexto($de, 'Por ahora solo puedo leer mensajes de texto. Escriba su pregunta y con gusto le ayudo.');
+                waEnviarTexto($de, 'Por ahora solo puedo leer mensajes de texto. Escribe tu pregunta y con gusto te ayudo.');
                 continue;
             }
             waEnviarTexto($de, botResponder($texto, 'whatsapp')['texto']);

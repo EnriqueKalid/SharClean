@@ -25,7 +25,7 @@ $waReclut    = waLink('reclutamiento');
   <meta name="author" content="Sharclean">
   <meta name="robots" content="index, follow">
   <meta property="og:title" content="Sharclean – Limpieza y Mantenimiento Profesional">
-  <meta property="og:description" content="Transformamos y conservamos sus espacios con los más altos estándares de calidad. Más de 10 años de experiencia en México.">
+  <meta property="og:description" content="Transformamos y conservamos tus espacios con los más altos estándares de calidad. Más de 10 años de experiencia en México.">
   <meta property="og:image" content="images/banner.jpg">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#0284C7">
@@ -171,7 +171,7 @@ $waReclut    = waLink('reclutamiento');
         Nuestros Servicios
       </span>
       <h2 class="section-title">Servicio <span>Especializado</span> en limpieza</h2>
-      <p class="section-subtitle">Desde la limpieza diaria hasta la limpieza profunda, cubrimos todas las necesidades de su inmueble con profesionalismo y tecnología de punta.</p>
+      <p class="section-subtitle">Desde la limpieza diaria hasta la limpieza profunda, cubrimos todas las necesidades de tu inmueble con profesionalismo y tecnología de punta.</p>
     </div>
 
     <!-- ── Por Contrato ── -->
@@ -189,7 +189,7 @@ $waReclut    = waLink('reclutamiento');
           </svg>
         </div>
         <h3 class="service-card__title">Limpieza de Oficinas</h3>
-        <p class="service-card__text">Asignación de personal capacitado para dar mantenimiento a sus espacios de trabajo impecables con rutinas de limpieza profesional y organización adaptadas a sus horarios.</p>
+        <p class="service-card__text">Asignación de personal capacitado para dar mantenimiento a tus espacios de trabajo impecables con rutinas de limpieza profesional y organización adaptadas a tus horarios.</p>
         <a href="#cotizacion" class="service-card__link">
           Solicitar servicio
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -218,7 +218,7 @@ $waReclut    = waLink('reclutamiento');
           </svg>
         </div>
         <h3 class="service-card__title">Limpieza Comercial</h3>
-        <p class="service-card__text">Asignación de personal dedicado para brindar servicio continuo a tiendas, plazas y centros comerciales. Pisos, vitrinas, baños y áreas comunes siempre presentables para sus clientes.</p>
+        <p class="service-card__text">Asignación de personal dedicado para brindar servicio continuo a tiendas, plazas y centros comerciales. Pisos, vitrinas, baños y áreas comunes siempre presentables para tus clientes.</p>
         <a href="#cotizacion" class="service-card__link">
           Solicitar servicio
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -232,7 +232,7 @@ $waReclut    = waLink('reclutamiento');
           </svg>                  
         </div>
         <h3 class="service-card__title">Limpieza Residencial</h3>
-        <p class="service-card__text">Asignación de personal capacitado para cuidar las áreas comunes de su condominio con el mismo profesionalismo que a una empresa. Limpieza de jardines, canchas, pasillos y salones con personal de confianza y verificado.</p>
+        <p class="service-card__text">Asignación de personal capacitado para cuidar las áreas comunes de tu condominio con el mismo profesionalismo que a una empresa. Limpieza de jardines, canchas, pasillos y salones con personal de confianza y verificado.</p>
         <a href="#cotizacion" class="service-card__link">
           Solicitar servicio
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -247,7 +247,7 @@ $waReclut    = waLink('reclutamiento');
           </svg>          
         </div>
         <h3 class="service-card__title">Limpieza de Gimnasios</h3>
-        <p class="service-card__text">Asignación de personal certificado para limpiar y cuidar equipos, vestidores, albercas y áreas de entrenamiento con protocolos de higiene rigurosos para la salud de sus usuarios.</p>
+        <p class="service-card__text">Asignación de personal certificado para limpiar y cuidar equipos, vestidores, albercas y áreas de entrenamiento con protocolos de higiene rigurosos para la salud de tus usuarios.</p>
         <a href="#cotizacion" class="service-card__link">
           Solicitar servicio
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -271,7 +271,7 @@ $waReclut    = waLink('reclutamiento');
           </svg>
         </div>
         <h3 class="service-card__title">Lavado de Alfombras</h3>
-        <p class="service-card__text">Eliminamos manchas, bacterias y ácaros con equipos de inyección/succión con productos especializados que prolongan la vida de sus alfombras.</p>
+        <p class="service-card__text">Eliminamos manchas, bacterias y ácaros con equipos de inyección/succión con productos especializados que prolongan la vida de tus alfombras.</p>
         <a href="#cotizacion" class="service-card__link">
           Solicitar servicio
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -448,8 +448,8 @@ $waReclut    = waLink('reclutamiento');
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
         Cotización Gratuita
       </span>
-      <h2 class="section-title">Solicite su Cotización <span>Sin Costo</span></h2>
-      <p class="section-subtitle">Complete el formulario y un asesor le contactará en menos de 24 horas con una propuesta personalizada para sus necesidades.</p>
+      <h2 class="section-title">Solicita tu Cotización <span>Sin Costo</span></h2>
+      <p class="section-subtitle">Completa el formulario y un asesor te contactará en menos de 24 horas con una propuesta personalizada para tus necesidades.</p>
     </div>
 
     <div class="quote__form reveal">
@@ -465,7 +465,7 @@ $waReclut    = waLink('reclutamiento');
 
           <div class="form-group">
             <label class="form-label" for="quote-company">Empresa / Organización</label>
-            <input class="form-input" type="text" id="quote-company" name="quote-company" placeholder="Nombre de su empresa" autocomplete="organization">
+            <input class="form-input" type="text" id="quote-company" name="quote-company" placeholder="Nombre de tu empresa" autocomplete="organization">
           </div>
 
           <div class="form-group">
@@ -481,7 +481,7 @@ $waReclut    = waLink('reclutamiento');
           <div class="form-group form-group--full">
             <label class="form-label" for="quote-service">Tipo de servicio requerido *</label>
             <select class="form-select" id="quote-service" name="quote-service" required>
-              <option value="">— Seleccione un servicio —</option>
+              <option value="">— Selecciona un servicio —</option>
               <optgroup label="Por Contrato">
                 <option value="Limpieza de Oficinas">Limpieza de Oficinas</option>
                 <option value="Limpieza Industrial">Limpieza Industrial</option>
@@ -510,7 +510,7 @@ $waReclut    = waLink('reclutamiento');
 
           <div class="form-group form-group--full">
             <label class="form-label" for="quote-message">Información adicional o comentarios</label>
-            <textarea class="form-textarea" id="quote-message" name="quote-message" rows="4" placeholder="Cuéntenos sobre sus necesidades específicas, frecuencia requerida, horarios disponibles..."></textarea>
+            <textarea class="form-textarea" id="quote-message" name="quote-message" rows="4" placeholder="Cuéntanos sobre tus necesidades específicas, frecuencia requerida, horarios disponibles..."></textarea>
           </div>
 
           <div class="form-group form-group--full">
@@ -678,10 +678,10 @@ $waReclut    = waLink('reclutamiento');
     <div class="text-center reveal">
       <span class="section-badge">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.4 10.72 19.79 19.79 0 01.34 2.1 2 2 0 012.33 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-        Contáctenos
+        Contáctanos
       </span>
       <h2 class="section-title">Estamos <span>Aquí para Ayudarle</span></h2>
-      <p class="section-subtitle">Comuníquese con nosotros por el canal de su preferencia. Respondemos en menos de 2 horas en horario de atención.</p>
+      <p class="section-subtitle">Comunícate con nosotros por el canal de tu preferencia. Respondemos en menos de 2 horas en horario de atención.</p>
     </div>
 
     <div class="contact__grid">
@@ -727,7 +727,7 @@ $waReclut    = waLink('reclutamiento');
       </div>
 
       <div class="contact__form-wrap reveal-right">
-        <h3 class="section-title" style="font-size:1.6rem;margin-bottom:1.5rem;">Envíenos un mensaje</h3>
+        <h3 class="section-title" style="font-size:1.6rem;margin-bottom:1.5rem;">Envíanos un mensaje</h3>
         <form id="contactForm" novalidate>
           <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
           <?= formGuardCampo('contact') ?>
@@ -735,7 +735,7 @@ $waReclut    = waLink('reclutamiento');
 
             <div class="form-group">
               <label class="form-label form-label--light" for="contact-name">Nombre completo *</label>
-              <input class="form-input form-input--light" type="text" id="contact-name" name="contact-name" placeholder="Su nombre completo" required autocomplete="name">
+              <input class="form-input form-input--light" type="text" id="contact-name" name="contact-name" placeholder="Tu nombre completo" required autocomplete="name">
             </div>
 
             <div class="form-group">
@@ -776,7 +776,7 @@ $waReclut    = waLink('reclutamiento');
         <div class="footer__logo">
             <img src="images/logo.png" alt="Sharclean" class="navbar__logo-img">                    
         </div>
-        <p class="footer__tagline">Transformamos y conservamos sus espacios con los más altos estándares de limpieza y mantenimiento profesional en México.</p>
+        <p class="footer__tagline">Transformamos y conservamos tus espacios con los más altos estándares de limpieza y mantenimiento profesional en México.</p>
         <div class="footer__social">
           <a href="#" class="footer__social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
@@ -852,7 +852,7 @@ $waReclut    = waLink('reclutamiento');
   <a href="<?= htmlspecialchars($waClientes, ENT_QUOTES, 'UTF-8') ?>"
      class="whatsapp-float__btn"
      target="_blank" rel="noopener noreferrer"
-     aria-label="Contáctenos por WhatsApp">
+     aria-label="Contáctanos por WhatsApp">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
     </svg>

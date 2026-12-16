@@ -570,7 +570,7 @@ dialog#cam-dialog::backdrop{background:rgba(15,23,42,.7)}
 
 <?php if ($step === 'datos'): ?>
 <script src="../admin/assets/img-compress.js?v=2"></script>
-<script src="../admin/assets/foto-referencia.js?v=5"></script>
+<script src="../admin/assets/foto-referencia.js?v=6"></script>
 <script>
 /* La selfie es obligatoria y no se puede marcar "required" (el campo está oculto) */
 document.getElementById('reg-form').addEventListener('submit', function (e) {

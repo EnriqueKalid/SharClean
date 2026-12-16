@@ -1096,7 +1096,7 @@ require __DIR__ . '/_nav.php';
             <?php if (empty($pre['puesto_id']) && trim((string)($pre['puesto_nombre'] ?? '')) !== ''): ?>
             <div class="vf-field">
               <span class="vf-legacy">Puesto escrito a mano: <strong><?= $v('puesto_nombre') ?></strong>.
-                Elija el equivalente del catálogo; si no existe, <a href="puestos.php">agréguelo</a>.</span>
+                Elige el equivalente del catálogo; si no existe, <a href="puestos.php">agrégalo</a>.</span>
               <input type="hidden" name="puesto_nombre_previo" value="<?= $v('puesto_nombre') ?>">
             </div>
             <?php endif ?>
@@ -1277,8 +1277,8 @@ require __DIR__ . '/_nav.php';
 
       <!-- Dividir un PDF con varios documentos (assets/pdf-dividir.js) -->
       <div class="split-intro">
-        <div><strong>¿Tiene todos los documentos escaneados en un solo PDF?</strong>
-          <span>Súbalo aquí, indique a qué documento corresponde cada página y se guardan por separado.</span></div>
+        <div><strong>¿Tienes todos los documentos escaneados en un solo PDF?</strong>
+          <span>Súbelo aquí, indica a qué documento corresponde cada página y se guardan por separado.</span></div>
         <label class="btn btn-outline btn-sm">Dividir un PDF
           <input type="file" id="split-file" accept="application/pdf" hidden>
         </label>
@@ -1371,6 +1371,30 @@ require __DIR__ . '/_nav.php';
 
 <?php else: /* ═══════════════════ DIRECTORIO ═══════════════════ */ ?>
 
+  <div class="page-head">
+    <div class="page-actions">
+      <details class="menu">
+        <summary class="btn btn-outline">Catálogos</summary>
+        <div class="menu-list">
+          <a href="puestos.php"><span>Puestos<small>Puestos y departamentos</small></span></a>
+          <?php if ($centrosOk): ?><a href="centros.php"><span>Centros de trabajo<small>Ubicación y radio del check-in</small></span></a><?php endif ?>
+          <?php if ($expOk): ?><a href="documentos_catalogo.php"><span>Documentos del expediente<small>Qué se pide y qué es obligatorio</small></span></a><?php endif ?>
+        </div>
+      </details>
+      <?php if ($regOk): ?>
+      <details class="menu">
+        <summary class="btn btn-outline">Acceso al portal<?php if ($porInvitar): ?> <span class="count-pill"><?= count($porInvitar) ?></span><?php endif ?></summary>
+        <div class="menu-list">
+          <button type="button" id="inv-btn"><span>Invitar a registrarse<small>Correo o WhatsApp a quien aún no tiene acceso</small></span><?php if ($porInvitar): ?><span class="count-pill"><?= count($porInvitar) ?></span><?php endif ?></button>
+          <button type="button" id="liga-btn"><span>Liga de registro<small>Activar, copiar o renovar la liga general</small></span></button>
+        </div>
+      </details>
+      <?php endif ?>
+      <a href="empleados_importar.php" class="btn btn-outline">Importar Excel</a>
+      <a href="empleados.php?form=1" class="btn btn-primary">+ Nuevo empleado</a>
+    </div>
+  </div>
+
   <div class="stats">
     <div class="stat">
       <div class="stat-val"><?= $cActivos ?></div>
@@ -1411,12 +1435,12 @@ require __DIR__ . '/_nav.php';
     <div class="alert alert-info">Para habilitar el expediente digital ejecuta <code>db/migrate_expediente_v1.sql</code>.</div>
   <?php endif ?>
 
-  <div class="toolbar">
-    <label class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="emp-search" placeholder="Buscar por nombre, número, puesto…" aria-label="Buscar empleado">
-    </label>
-    <form method="get" style="display:contents">
+  <div class="card">
+    <form method="get" class="filter-bar" role="search" aria-label="Filtrar empleados" onsubmit="return false">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="emp-search" placeholder="Buscar por nombre, número, puesto…" aria-label="Buscar empleado">
+      </label>
       <select name="f_dept" onchange="this.form.submit()" aria-label="Departamento">
         <option value="">Todos los departamentos</option>
         <?php foreach ($departamentos as $d): ?>
@@ -1429,23 +1453,9 @@ require __DIR__ . '/_nav.php';
           <option value="<?= $vv ?>" <?= $f_estatus===$vv ? 'selected' : '' ?>><?= $ll ?></option>
         <?php endforeach; ?>
       </select>
-      <?php if ($f_dept || $f_estatus): ?><a href="empleados.php" class="btn btn-ghost btn-sm">✕ Limpiar</a><?php endif; ?>
+      <?php if ($f_dept || $f_estatus): ?><a href="empleados.php" class="btn btn-outline btn-sm">Quitar filtros</a><?php endif; ?>
+      <span class="filter-count"><?= count($empleados) ?> empleado<?= count($empleados) === 1 ? '' : 's' ?></span>
     </form>
-    <span class="spacer"></span>
-    <a href="puestos.php" class="btn btn-ghost">Puestos</a>
-    <?php if ($centrosOk): ?><a href="centros.php" class="btn btn-ghost">Centros de trabajo</a><?php endif ?>
-    <?php if ($expOk): ?><a href="documentos_catalogo.php" class="btn btn-ghost">Catálogo de documentos</a><?php endif ?>
-    <?php if ($regOk): ?>
-      <button type="button" class="btn btn-ghost" id="inv-btn" title="Enviar por correo o WhatsApp la invitación para que registren su selfie, contraseña y/o PIN">
-        📨 Invitar a registrarse<?php if ($porInvitar): ?> <span class="inv-cnt"><?= count($porInvitar) ?></span><?php endif ?>
-      </button>
-      <button type="button" class="btn btn-ghost" id="liga-btn">🔗 Liga de registro</button>
-    <?php endif ?>
-    <a href="empleados_importar.php" class="btn btn-ghost">Importar Excel</a>
-    <a href="empleados.php?form=1" class="btn btn-primary">+ Nuevo empleado</a>
-  </div>
-
-  <div class="card">
     <?php if (empty($empleados)): ?>
       <div class="empty">
         No hay empleados con estos filtros.
@@ -1839,8 +1849,8 @@ $ultimoEnvio = fn(array $p) => $invTrack && !empty($p['invitacion_fecha'])
 </script>
 <?php endif ?>
 <script src="assets/img-compress.js?v=2"></script>
-<?php if ($showForm): ?><script src="assets/foto-referencia.js?v=5"></script><?php endif ?>
-<?php if ($editEmp && $expOk): ?><script src="assets/pdf-dividir.js?v=1" defer></script><?php endif ?>
+<?php if ($showForm): ?><script src="assets/foto-referencia.js?v=6"></script><?php endif ?>
+<?php if ($editEmp && $expOk): ?><script src="assets/pdf-dividir.js?v=2" defer></script><?php endif ?>
 <script>
 /* ── Directorio: búsqueda instantánea y fila clicable ── */
 (function () {

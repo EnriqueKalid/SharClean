@@ -39,7 +39,7 @@
   let detectorReady = null, recognitionReady = null;
 
   /* Mensaje con el detalle técnico al final, para poder diagnosticar desde una captura de pantalla */
-  const sinVerificacion = e => 'No se pudo cargar la verificación facial. Recargue la página e intente de nuevo; si continúa, avise al administrador del sistema.'
+  const sinVerificacion = e => 'No se pudo cargar la verificación facial. Recarga la página e intenta de nuevo; si sigue fallando, avisa al administrador del sistema.'
     + ' [Detalle: ' + ((e && (e.message || e.name)) || 'desconocido').toString().slice(0, 140) + ']';
 
   function setStatus(text, kind) {
@@ -76,11 +76,11 @@
 
   /** Un solo rostro, centrado y grande. Devuelve null si está bien, o el motivo. */
   function problemaEncuadre(dets, w, h) {
-    if (dets.length === 0) return 'Centre el rostro dentro del óvalo, con buena luz.';
+    if (dets.length === 0) return 'Centra el rostro dentro del óvalo, con buena luz.';
     if (dets.length > 1)   return 'Hay más de una persona. Debe aparecer solo el empleado.';
     const b = dets[0].box, cx = (b.x + b.width / 2) / w, cy = (b.y + b.height / 2) / h;
-    if (b.width / w < 0.2) return 'Acérquese un poco más.';
-    if (cx < 0.25 || cx > 0.75 || cy < 0.2 || cy > 0.75) return 'Centre el rostro dentro del óvalo.';
+    if (b.width / w < 0.2) return 'Acércate un poco más.';
+    if (cx < 0.25 || cx > 0.75 || cy < 0.2 || cy > 0.75) return 'Centra el rostro dentro del óvalo.';
     return null;
   }
 
@@ -90,8 +90,8 @@
     const dets = await fa.detectAllFaces(canvas, new fa.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 }));
     if (dets.length === 0) return 'No se detectó un rostro. Que mire de frente a la cámara, con buena luz.';
     if (dets.length > 1)   return 'Hay más de un rostro en la foto. Debe aparecer solo el empleado.';
-    if (dets[0].box.width / canvas.width < 0.2) return 'El rostro se ve muy pequeño. Acérquese más.';
-    if (dets[0].score < 0.7) return 'El rostro no se ve con claridad (luz o enfoque). Intente de nuevo.';
+    if (dets[0].box.width / canvas.width < 0.2) return 'El rostro se ve muy pequeño. Acércate más.';
+    if (dets[0].score < 0.7) return 'El rostro no se ve con claridad (luz o enfoque). Intenta de nuevo.';
     // Mismo proceso que el check-in (portal/checkin.php): si aquí no sale la huella, allá tampoco
     const ref = await fa.detectSingleFace(canvas, new fa.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 }))
       .withFaceLandmarks().withFaceDescriptor();
@@ -116,7 +116,7 @@
     preview.src = URL.createObjectURL(blob);
     preview.hidden = false;
     $('ref-initials')?.remove();
-    setStatus('✓ Rostro validado: esta foto servirá para verificar los check-in. Guarde los cambios para aplicarla.', 'ok');
+    setStatus('✓ Rostro validado: esta foto servirá para verificar los check-in. Guarda los cambios para aplicarla.', 'ok');
   }
 
   /** Valida con reconocimiento facial y solo entonces acepta. */
@@ -175,7 +175,7 @@
         const problema = problemaEncuadre(dets, video.videoWidth, video.videoHeight);
         oval && oval.classList.toggle('rostro-ok', !problema);
         btnCap.disabled = !!problema;
-        msg.textContent = problema || '¡Bien! Presione Capturar.';
+        msg.textContent = problema || '¡Bien! Presiona Capturar.';
       } catch (e) {
         console.error('[foto referencia] Falló la detección en vivo:', e);
       }
@@ -185,7 +185,7 @@
 
   $('ref-cam-btn').addEventListener('click', async function () {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setStatus('Este navegador no permite usar la cámara (se requiere HTTPS). Use "Subir foto".', 'err');
+      setStatus('Este navegador no permite usar la cámara (se requiere HTTPS). Usa "Subir foto".', 'err');
       return;
     }
     dlg.showModal();
@@ -197,8 +197,8 @@
       guiaEnVivo();
     } catch (e) {
       msg.textContent = e && e.name === 'NotAllowedError'
-        ? 'Permiso de cámara denegado. Habilítelo en el navegador o use "Subir foto".'
-        : 'No se pudo abrir la cámara. Use "Subir foto".';
+        ? 'Permiso de cámara denegado. Habilítalo en el navegador o usa "Subir foto".'
+        : 'No se pudo abrir la cámara. Usa "Subir foto".';
     }
   });
 
@@ -230,7 +230,7 @@
     try {
       bmp = await createImageBitmap(window.compressImage ? await window.compressImage(file, MAX_PX) : file);
     } catch (e) {
-      setStatus('No se pudo leer la imagen. Use una foto JPG o PNG.', 'err');
+      setStatus('No se pudo leer la imagen. Usa una foto JPG o PNG.', 'err');
       return;
     }
     await validarYAceptar(aCanvas(bmp, bmp.width, bmp.height), m => setStatus(m, 'err'));

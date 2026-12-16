@@ -52,7 +52,7 @@ function registrarFallo(mysqli $db, string $ip, string $user): void
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
         http_response_code(403);
-        exit('Token de seguridad inválido o vencido. Recargue la página e intente de nuevo.');
+        exit('Token de seguridad inválido o vencido. Recarga la página e intenta de nuevo.');
     }
     $user = trim($_POST['user'] ?? '');
     $pass = $_POST['pass'] ?? '';

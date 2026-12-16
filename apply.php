@@ -13,7 +13,7 @@ checkRateLimit('apply', 60);
 
 if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
     http_response_code(403);
-    echo json_encode(['type' => 'error', 'msg' => 'Token de seguridad inválido. Recargue la página e intente de nuevo.']);
+    echo json_encode(['type' => 'error', 'msg' => 'Token de seguridad inválido. Recarga la página e intenta de nuevo.']);
     exit;
 }
 
@@ -34,12 +34,12 @@ foreach ($required as $field) {
 }
 
 if (!empty($missing)) {
-    echo json_encode(['type' => 'error', 'msg' => 'Por favor complete los campos: ' . implode(', ', $missing) . '.']);
+    echo json_encode(['type' => 'error', 'msg' => 'Por favor completa los campos: ' . implode(', ', $missing) . '.']);
     exit;
 }
 
 if (filter_var($_POST['apply-email'], FILTER_VALIDATE_EMAIL) === false) {
-    echo json_encode(['type' => 'error', 'msg' => 'Por favor ingrese un correo electrónico válido.']);
+    echo json_encode(['type' => 'error', 'msg' => 'Por favor ingresa un correo electrónico válido.']);
     exit;
 }
 
@@ -70,7 +70,7 @@ if (!empty($_FILES['apply-cv']['name'])) {
     $destPath   = $uploadDir . $cvFilename;
 
     if (!move_uploaded_file($_FILES['apply-cv']['tmp_name'], $destPath)) {
-        echo json_encode(['type' => 'error', 'msg' => 'No se pudo guardar el archivo. Intente de nuevo.']);
+        echo json_encode(['type' => 'error', 'msg' => 'No se pudo guardar el archivo. Intenta de nuevo.']);
         exit;
     }
 }

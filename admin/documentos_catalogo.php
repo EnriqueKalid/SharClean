@@ -30,7 +30,7 @@ if (!expedienteDisponible($db)) {
             $obl    = isset($_POST['obligatorio']) ? 1 : 0;
             $orden  = (int)($_POST['orden'] ?? 0);
             if ($nombre === '' || strlen($nombre) > 120 || strlen($cat) > 60 || strlen($desc) > 255) {
-                $msg = 'err:Revise los datos: el nombre es obligatorio (máx. 120 caracteres).';
+                $msg = 'err:Revisa los datos: el nombre es obligatorio (máx. 120 caracteres).';
             } else {
                 $n = $db->real_escape_string($nombre);
                 $c = $db->real_escape_string($cat);
@@ -46,7 +46,7 @@ if (!expedienteDisponible($db)) {
         } elseif ($act === 'delete' && $id > 0) {
             $enUso = (int)$db->query("SELECT COUNT(*) FROM empleado_documentos WHERE tipo_id=$id")->fetch_row()[0];
             if ($enUso > 0) {
-                $msg = "err:No se puede eliminar: hay $enUso archivo(s) cargados con este tipo. Desactívelo en su lugar.";
+                $msg = "err:No se puede eliminar: hay $enUso archivo(s) cargados con este tipo. Desactívalo en su lugar.";
             } else {
                 $db->query("DELETE FROM documento_tipos WHERE id=$id");
                 $msg = 'ok:Documento eliminado del catálogo.';
@@ -123,7 +123,7 @@ details.edit summary::-webkit-details-marker{display:none}
 
 <div class="body" role="main" id="contenido" tabindex="-1">
   <?php if ($sinMigrar): ?>
-    <div class="alert alert-err">Ejecute primero <code>db/migrate_expediente_v1.sql</code> para habilitar el expediente digital.</div>
+    <div class="alert alert-err">Ejecuta primero <code>db/migrate_expediente_v1.sql</code> para habilitar el expediente digital.</div>
   <?php else: ?>
 
   <?php if ($flashMsg !== ''): ?>
@@ -131,7 +131,7 @@ details.edit summary::-webkit-details-marker{display:none}
   <?php endif ?>
 
   <div class="head-row">
-    <a href="empleados.php" class="btn btn-ghost">← Empleados</a>
+    <a href="empleados.php" class="btn btn-outline">← Empleados</a>
     <p>Los documentos <strong>obligatorios</strong> cuentan para el avance del expediente de cada empleado.
        Desactivar un tipo lo oculta de los expedientes sin borrar los archivos ya cargados.</p>
   </div>

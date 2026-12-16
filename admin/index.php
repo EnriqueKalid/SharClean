@@ -338,9 +338,6 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
     <a href="?tab=vacantes" class="tab-link <?= $tab==='vacantes' ? 'active' : '' ?>">
       Vacantes
     </a>
-    <a href="empleados.php" class="tab-link" style="border-color:#7c3aed;color:#7c3aed;">
-      👥 Empleados
-    </a>
   </div>
 
   <!-- Table card -->

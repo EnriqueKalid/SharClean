@@ -25,7 +25,7 @@ function checkRateLimit(string $key, int $seconds = 60): void
         if (ob_get_level()) ob_clean();
         echo json_encode([
             'type' => 'error',
-            'msg'  => "Por favor espere $remaining segundo(s) antes de enviar de nuevo.",
+            'msg'  => "Por favor espera $remaining segundo(s) antes de enviar de nuevo.",
         ]);
         exit;
     }

@@ -762,7 +762,7 @@ function initChatbot() {
     await minimo;
     hideTyping();
     if (!data || !data.texto) {
-      appendMsg('No pude responder en este momento. Escríbanos a ' + cfg.emailInfo + ' o llame al ' + cfg.telefono + '.', 'bot');
+      appendMsg('No pude responder en este momento. Escríbenos a ' + cfg.emailInfo + ' o llama al ' + cfg.telefono + '.', 'bot');
       renderSuggestions(['¿Qué servicios ofrecen?', '¿Cómo cotizo?']);
       return;
     }

@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_tok = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
     if (!verifyCsrfToken((string)$_tok)) {
         http_response_code(403);
-        exit('Token de seguridad inválido o vencido. Recargue la página e intente de nuevo.');
+        exit('Token de seguridad inválido o vencido. Recarga la página e intenta de nuevo.');
     }
     unset($_tok);
 }

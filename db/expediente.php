@@ -97,7 +97,7 @@ function guardarDocumentoEmpleado(mysqli $db, int $empId, ?int $tipoId, ?string 
         $r = procesarImagen($file, $dir, 'doc_', 2000);
         if (!$r['ok']) {
             return ['ok' => false, 'error' => "«{$original}»: " . ($r['error'] === 'El archivo no es una imagen JPG, PNG o WEBP válida.'
-                ? 'formato no permitido. Use PDF, JPG, PNG o WEBP.' : $r['error'])];
+                ? 'formato no permitido. Usa PDF, JPG, PNG o WEBP.' : $r['error'])];
         }
         $archivo = $r['filename'];
         $mime    = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][pathinfo($archivo, PATHINFO_EXTENSION)];

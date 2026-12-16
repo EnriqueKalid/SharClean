@@ -61,7 +61,29 @@
     }
   }
 
-  function init() { link(document); enhanceMsel(); }
+  /* Menús de acciones (<details class="menu">): solo uno abierto; se cierran al elegir,
+     al hacer clic fuera o con Esc (el foco regresa al botón) */
+  function menus() {
+    var abiertos = function () { return document.querySelectorAll('details.menu[open]'); };
+    document.addEventListener('click', function (e) {
+      abiertos().forEach(function (d) {
+        var dentro = d.contains(e.target);
+        if (!dentro || e.target.closest('.menu-list > a, .menu-list > button')) d.open = false;
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      abiertos().forEach(function (d) { d.open = false; d.querySelector('summary').focus(); });
+    });
+    document.querySelectorAll('details.menu').forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        if (!d.open) return;
+        abiertos().forEach(function (o) { if (o !== d) o.open = false; });
+      });
+    });
+  }
+
+  function init() { link(document); enhanceMsel(); menus(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 

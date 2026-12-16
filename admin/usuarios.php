@@ -258,9 +258,15 @@ require __DIR__ . '/_nav.php';
     <div class="alert alert-error">✗ <?= h($err) ?></div>
   <?php endforeach ?>
 
+  <?php if ($tab === 'usuarios' && !$showForm): ?>
+  <div class="page-head">
+    <div class="page-actions"><a href="?tab=usuarios&new=1" class="btn btn-primary">+ Nuevo usuario</a></div>
+  </div>
+  <?php endif ?>
+
   <div class="tabs">
-    <button class="tab-btn <?= $tab==='usuarios'?'active':'' ?>" onclick="location.href='?tab=usuarios'">👥 Usuarios</button>
-    <button class="tab-btn <?= $tab==='perfiles'?'active':'' ?>" onclick="location.href='?tab=perfiles'">🏷 Perfiles</button>
+    <button class="tab-btn <?= $tab==='usuarios'?'active':'' ?>" onclick="location.href='?tab=usuarios'">Usuarios</button>
+    <button class="tab-btn <?= $tab==='perfiles'?'active':'' ?>" onclick="location.href='?tab=perfiles'">Perfiles</button>
   </div>
 
   <?php if ($tab === 'usuarios'): ?>
@@ -326,9 +332,6 @@ require __DIR__ . '/_nav.php';
   <div class="card">
     <div class="card-head">
       <h3>Usuarios del sistema</h3>
-      <?php if (!$showForm): ?>
-      <a href="?tab=usuarios&new=1" class="btn btn-primary btn-sm">+ Nuevo usuario</a>
-      <?php endif ?>
     </div>
     <?php if (empty($usuarios)): ?>
       <div class="no-data">No hay usuarios registrados.</div>

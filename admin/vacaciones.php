@@ -257,7 +257,7 @@ tr:hover td{background:#fafbfc}
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
       <span style="font-size:13px;color:#64748b;">🔗 Link para empleados:</span>
       <code style="background:#f1f5f9;padding:4px 10px;border-radius:6px;font-size:13px;">solicitar.php</code>
-      <a href="../solicitar.php" target="_blank" class="btn btn-link btn" style="font-size:12px;">Abrir formulario ↗</a>
+      <a href="../solicitar.php" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Abrir formulario ↗</a>
     </div>
   </div>
 

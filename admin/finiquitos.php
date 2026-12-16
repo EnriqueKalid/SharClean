@@ -40,7 +40,7 @@ function fechaEsp(string $date): string {
 /* ── Cálculo principal ─────────────────────────────────────── */
 function calcFiniquito(array $emp, string $fechaTermino, int $diasPendientes, string $motivo): array {
     if (empty($emp['salario_base']) || (float)$emp['salario_base'] <= 0) {
-        throw new RuntimeException('Este empleado no tiene salario registrado. Actualice el expediente antes de continuar.');
+        throw new RuntimeException('Este empleado no tiene salario registrado. Actualiza el expediente antes de continuar.');
     }
     $fi = new DateTime($emp['fecha_ingreso']);
     $ft = new DateTime($fechaTermino);
@@ -382,9 +382,8 @@ textarea{resize:vertical;min-height:80px}
 <?php /* ═══════════════════════════ LIST VIEW ═══════════════════════════ */ ?>
 <?php if ($view === 'list'): ?>
 
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-  <h2 style="font-size:18px;color:#0f172a">Finiquitos y Liquidaciones</h2>
-  <a href="finiquitos.php?view=crear" class="btn btn-primary">+ Nuevo cálculo</a>
+<div class="page-head">
+  <div class="page-actions"><a href="finiquitos.php?view=crear" class="btn btn-primary">+ Nuevo cálculo</a></div>
 </div>
 
 <div class="card">

@@ -263,7 +263,7 @@ a{color:inherit;text-decoration:none;}
 .card-header h2{font-size:14px;font-weight:700;}
 /* Nav fecha */
 .date-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.date-nav a:not(.btn),.date-nav input{padding:5px 10px;border-radius:6px;border:1.5px solid #e2e8f0;font-size:13px;background:#fff;cursor:pointer;}
+.date-nav a:not(.btn),.date-nav input{height:var(--ctl-h-sm);padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);font-size:13px;background:#fff;cursor:pointer;}
 .date-nav a:not(.btn){color:#475569;}
 .date-nav a:not(.btn):hover{border-color:var(--brand);color:var(--brand);}
 /* Filtros */
@@ -341,9 +341,9 @@ input[type=text].inp-sm{width:180px;}
 
   <!-- Tabs de vista -->
   <div class="tabs">
-    <a href="?view=dia&fecha=<?= $fecha ?>"          class="tab-link <?= $view==='dia'         ? 'active' : '' ?>">📋 Vista diaria</a>
-    <a href="?view=resumen&mes=<?= $mes ?>"           class="tab-link <?= $view==='resumen'      ? 'active' : '' ?>">📆 Resumen mensual</a>
-    <a href="?view=incidencias&fecha=<?= $fecha ?>"  class="tab-link <?= $view==='incidencias'  ? 'active' : '' ?>">📌 Incidencias</a>
+    <a href="?view=dia&fecha=<?= $fecha ?>"          class="tab-link <?= $view==='dia'         ? 'active' : '' ?>">Vista diaria</a>
+    <a href="?view=resumen&mes=<?= $mes ?>"           class="tab-link <?= $view==='resumen'      ? 'active' : '' ?>">Resumen mensual</a>
+    <a href="?view=incidencias&fecha=<?= $fecha ?>"  class="tab-link <?= $view==='incidencias'  ? 'active' : '' ?>">Incidencias</a>
   </div>
 
   <?php /* ══════════════ VISTA DÍA ══════════════ */ if ($view === 'dia'): ?>
@@ -354,14 +354,14 @@ input[type=text].inp-sm{width:180px;}
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <!-- Navegar fecha -->
         <div class="date-nav">
-          <a href="?view=dia&fecha=<?= $prevFecha ?>&f_dept=<?= $f_dept ?>">‹ Anterior</a>
+          <a href="?view=dia&fecha=<?= $prevFecha ?>&f_dept=<?= $f_dept ?>" class="btn btn-outline btn-sm">‹ Anterior</a>
           <form method="get" style="display:contents;">
             <input type="hidden" name="view"   value="dia">
             <input type="hidden" name="f_dept" value="<?= $f_dept ?>">
             <input type="date" name="fecha" class="inp-sm" aria-label="Fecha a consultar" value="<?= h($fecha) ?>" onchange="this.form.submit()">
           </form>
-          <a href="?view=dia&fecha=<?= $nextFecha ?>&f_dept=<?= $f_dept ?>">Siguiente ›</a>
-          <a href="?view=dia&fecha=<?= date('Y-m-d') ?>" class="btn btn-primary">Hoy</a>
+          <a href="?view=dia&fecha=<?= $nextFecha ?>&f_dept=<?= $f_dept ?>" class="btn btn-outline btn-sm">Siguiente ›</a>
+          <a href="?view=dia&fecha=<?= date('Y-m-d') ?>" class="btn btn-outline btn-sm">Hoy</a>
         </div>
         <!-- Bulk present -->
         <form method="post">
@@ -369,9 +369,9 @@ input[type=text].inp-sm{width:180px;}
           <input type="hidden" name="action"     value="bulk_present">
           <input type="hidden" name="fecha"      value="<?= h($fecha) ?>">
           <input type="hidden" name="back_view"  value="dia">
-          <button type="submit" class="btn btn-success"
+          <button type="submit" class="btn btn-success btn-sm"
                   onclick="return confirm('¿Marcar como presentes a todos los empleados sin registro en esta fecha?')">
-            ✅ Marcar todos presentes
+            Marcar todos presentes
           </button>
         </form>
       </div>
@@ -511,13 +511,13 @@ input[type=text].inp-sm{width:180px;}
     <div class="card-header">
       <h2>Resumen mensual — <?= h(ucfirst($mesLabel)) ?></h2>
       <div class="date-nav">
-        <a href="?view=resumen&mes=<?= $prevMes ?>&f_dept=<?= $f_dept ?>">‹ Mes anterior</a>
+        <a href="?view=resumen&mes=<?= $prevMes ?>&f_dept=<?= $f_dept ?>" class="btn btn-outline btn-sm">‹ Mes anterior</a>
         <form method="get" style="display:contents;">
           <input type="hidden" name="view"   value="resumen">
           <input type="hidden" name="f_dept" value="<?= $f_dept ?>">
           <input type="month" name="mes" class="inp-sm" value="<?= h($mes) ?>" onchange="this.form.submit()">
         </form>
-        <a href="?view=resumen&mes=<?= $nextMes ?>&f_dept=<?= $f_dept ?>">Mes siguiente ›</a>
+        <a href="?view=resumen&mes=<?= $nextMes ?>&f_dept=<?= $f_dept ?>" class="btn btn-outline btn-sm">Mes siguiente ›</a>
       </div>
     </div>
 

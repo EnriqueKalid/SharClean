@@ -42,18 +42,18 @@ $raiz = dirname(__DIR__);
 
 // Huella de cada archivo en el repositorio (actualizar al cambiar cualquiera de estos archivos), sin distinguir saltos de línea Windows/Linux
 $esperado = [
-    'admin/empleados.php'    => '9ce80f13fd51abe653abecf60225437b',
-    'admin/auth.php'         => '8ef816a4bcc4910c0813ccdf46f9ac71',
+    'admin/empleados.php'    => '25aa796e14caedf4a081d3d2123e10ff',
+    'admin/auth.php'         => 'ac83e7d0c1a76a1d8b2b845e537f506c',
     'admin/_nav.php'         => 'b30d8d20ea7249e44bd5930a24fd95ef',
-    'admin/assets/admin.css' => '57ea96ba808ecf407ea4e76ae066cb44',
+    'admin/assets/admin.css' => 'cbc0e589197e9bc64209407809dbebbc',
     'db/registro.php'        => '3e508d29e68d90ebb58b7dcee81b8ebe',
     'db/mailer.php'          => 'ef10bcefbace4a4b7b1bfe9967518745',
-    'db/expediente.php'      => '317dbbb55b46070b5b317e9b2ad10e3c',
-    'db/foto_upload.php'     => 'b4e937dcbea280f6a06c03c969d6164b',
+    'db/expediente.php'      => 'a79293ad873b5cd996a9545075b1e582',
+    'db/foto_upload.php'     => '6b931d25dbed01a8fdaabe43655e1113',
     'db/csrf.php'            => '315bb25053135314bf2944e8ac143346',
     'db/security.php'        => '136368e580254def89c94fd72b033dff',
     'db/app_config.php'      => '9b9769587f44aa82a1314395c1f911b7',
-    'db/config.php'          => 'd93dd57692edbe45dc6c74c8ba24b074',
+    'db/config.php'          => 'da05ebe08d2a162664133225469271ab',
 ];
 
 $db = getAdminDB();

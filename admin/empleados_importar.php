@@ -216,7 +216,7 @@ if ($descarga === 'plantilla' || $descarga === 'empleados') {
         $ej = ['nombre' => 'Juan', 'apellido_paterno' => 'Pérez', 'apellido_materno' => 'García',
                'fecha_ingreso' => ['fecha' => date('Y-m-d')], 'departamento' => $listas['departamentos'][0] ?? '',
                'tipo_contrato' => OPC_CONTRATO['indeterminado'], 'periodo_pago' => OPC_PERIODO['quincenal'],
-               'estatus' => OPC_ESTATUS['activo'], 'telefono' => '5512345678', 'notas' => 'Fila de ejemplo: bórrela o sobrescríbala'];
+               'estatus' => OPC_ESTATUS['activo'], 'telefono' => '5512345678', 'notas' => 'Fila de ejemplo: bórrala o sobrescríbela'];
         $filas[] = array_map(fn($c) => $ej[$c[0]] ?? null, $cols);
     }
 
@@ -227,9 +227,9 @@ if ($descarga === 'plantilla' || $descarga === 'empleados') {
         ['• Al actualizar, las celdas vacías no borran nada: solo se cambian las celdas con valor.'],
         ['• Departamento, Puesto, Centro de trabajo y las opciones se eligen de la lista desplegable de cada celda.'],
         ['  Con Puesto, el departamento se toma del catálogo de puestos (la columna Departamento es para quien no tiene puesto).'],
-        ['  Si falta un puesto, agréguelo primero en el panel: Empleados → Puestos, y vuelva a descargar la plantilla.'],
-        ['• Fechas: en la plantilla las columnas de fecha ya tienen formato de fecha (31/12/2024). Si las escribe como texto o sube un CSV, al subirlo elija si vienen como DD/MM/AAAA o MM/DD/AAAA. Teléfono, CURP, NSS, C.P. y CLABE ya están como texto (no pierden ceros).'],
-        ['• No cambie los títulos de la primera fila ni el nombre de la hoja "Empleados".'],
+        ['  Si falta un puesto, agrégalo primero en el panel: Empleados → Puestos, y vuelve a descargar la plantilla.'],
+        ['• Fechas: en la plantilla las columnas de fecha ya tienen formato de fecha (31/12/2024). Si las escribes como texto o subes un CSV, al subirlo elige si vienen como DD/MM/AAAA o MM/DD/AAAA. Teléfono, CURP, NSS, C.P. y CLABE ya están como texto (no pierden ceros).'],
+        ['• No cambies los títulos de la primera fila ni el nombre de la hoja "Empleados".'],
     ];
 
     $nombre = $descarga === 'empleados' ? 'empleados_' . date('Y-m-d') . '.xlsx' : 'plantilla_empleados.xlsx';
@@ -260,7 +260,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'impor
     $filas = null;
 
     if (!$f || $f['error'] !== UPLOAD_ERR_OK) {
-        $resultado = ['error' => 'No se pudo subir el archivo. Intente de nuevo.'];
+        $resultado = ['error' => 'No se pudo subir el archivo. Intenta de nuevo.'];
     } elseif ($f['size'] > 8 * 1024 * 1024) {
         $resultado = ['error' => 'El archivo pesa más de 8 MB.'];
     } elseif ($ext === 'xlsx') {
@@ -277,9 +277,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'impor
         while (($c = fgetcsv($fh, 0, $delim, '"', '')) !== false) $filas[++$n] = $c;
         fclose($fh);
     } elseif ($ext === 'xls') {
-        $resultado = ['error' => 'Es un Excel antiguo (.xls). En Excel use "Guardar como" → Libro de Excel (.xlsx) y súbalo de nuevo.'];
+        $resultado = ['error' => 'Es un Excel antiguo (.xls). En Excel usa "Guardar como" → Libro de Excel (.xlsx) y súbelo de nuevo.'];
     } else {
-        $resultado = ['error' => 'Suba la plantilla de Excel (.xlsx).'];
+        $resultado = ['error' => 'Sube la plantilla de Excel (.xlsx).'];
     }
 
     if ($filas !== null) {
@@ -292,7 +292,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'impor
         if (!$enc) {
             $resultado = ['error' => 'El archivo está vacío.'];
         } elseif ($faltan) {
-            $resultado = ['error' => 'No se encontraron las columnas: ' . implode(', ', $faltan) . '. Use la plantilla sin cambiar los títulos de la primera fila.'];
+            $resultado = ['error' => 'No se encontraron las columnas: ' . implode(', ', $faltan) . '. Usa la plantilla sin cambiar los títulos de la primera fila.'];
         } else {
             $depPorId = array_column($deptosTodos, 'nombre', 'id');
             $cenPorClave = [];
@@ -334,7 +334,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'impor
                           'fecha_fin_contrato' => 'Fin de contrato', 'fecha_baja' => 'Fecha de baja'] as $k => $lbl) {
                     $crudo = $get($fila, $k);
                     $x = valorFecha($crudo, $ordenFechas);
-                    if ($x === false) $err[] = "$lbl \"$crudo\" no es una fecha válida en formato $fmtTxt (o AAAA-MM-DD). Revise el formato elegido al subir";
+                    if ($x === false) $err[] = "$lbl \"$crudo\" no es una fecha válida en formato $fmtTxt (o AAAA-MM-DD). Revisa el formato elegido al subir";
                     elseif ($x !== '') {
                         $v[$k] = $x;
                         // Solo las fechas escritas como texto dependen del formato elegido: se muestran para revisarlas
@@ -373,7 +373,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'impor
                     $p = ctype_digit($pRaw) ? ($catPuestos[(int)$pRaw] ?? null) : puestoPorTexto($catPuestos, $pRaw);
                     if (!$p) {
                         $sug = puestoSugerencia($catPuestos, $pRaw);
-                        $err[] = "Puesto \"$pRaw\" no existe en el catálogo" . ($sug ? " (¿quiso decir \"{$sug['nombre']}\"?)" : ' — agréguelo en Empleados → Puestos');
+                        $err[] = "Puesto \"$pRaw\" no existe en el catálogo" . ($sug ? " (¿quisiste decir \"{$sug['nombre']}\"?)" : ' — agrégalo en Empleados → Puestos');
                     } else {
                         $v['puesto_id'] = (int)$p['id'];
                         $v['puesto_nombre'] = $p['nombre'];
@@ -406,7 +406,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'impor
                     $o = $db->query("SELECT numero_empleado FROM empleados
                         WHERE nombre='" . $db->real_escape_string($nombre) . "' AND apellido_paterno='" . $db->real_escape_string($ap_pat) . "'
                           AND (apellido_materno$apM OR apellido_materno='') AND fecha_ingreso='" . $db->real_escape_string($v['fecha_ingreso']) . "' LIMIT 1")->fetch_assoc();
-                    if ($o) $choque = "ya existe como {$o['numero_empleado']} (mismo nombre y fecha de ingreso); para modificarlo escriba ese número en la fila";
+                    if ($o) $choque = "ya existe como {$o['numero_empleado']} (mismo nombre y fecha de ingreso); para modificarlo escribe ese número en la fila";
                 }
                 if ($choque) { $omitidos[] = "Fila $numFila — $quien: $choque."; continue; }
 
@@ -500,7 +500,7 @@ a{color:inherit;text-decoration:none;}
           <li>Si el <strong>Número de empleado</strong> ya existe, ese empleado se actualiza; las celdas vacías no borran datos.
               Sin número, se da de alta y se le asigna uno (EMP-XXXX).</li>
           <li>Departamento, Puesto<?= $centrosOk ? ', Centro de trabajo' : '' ?> y las opciones se eligen de la lista de cada celda.
-              Si falta un puesto, <a href="puestos.php" style="color:var(--brand);text-decoration:underline">agréguelo al catálogo</a> y descargue de nuevo.</li>
+              Si falta un puesto, <a href="puestos.php" style="color:var(--brand);text-decoration:underline">agrégalo al catálogo</a> y descarga de nuevo.</li>
           <li>Las filas con errores no se guardan; se listan al final con el motivo.</li>
         </ul>
       </div>
@@ -537,9 +537,9 @@ a{color:inherit;text-decoration:none;}
         </div>
 
         <?php if (!empty($resultado['muestras'])): ?>
-          <div class="detail-title">Revise que las fechas se leyeron bien (formato elegido: <?= h($resultado['formato']) ?>)</div>
+          <div class="detail-title">Revisa que las fechas se leyeron bien (formato elegido: <?= h($resultado['formato']) ?>)</div>
           <ul class="detail-list"><?php foreach ($resultado['muestras'] as $msg): ?><li><?= h($msg) ?></li><?php endforeach ?></ul>
-          <p class="hint" style="margin-top:6px">Si salen al revés (día y mes cambiados), corrija esos empleados en su ficha o vuelva a subir el archivo eligiendo el otro formato: los empleados con número se actualizan.</p>
+          <p class="hint" style="margin-top:6px">Si salen al revés (día y mes cambiados), corrige esos empleados en su ficha o vuelve a subir el archivo eligiendo el otro formato: los empleados con número se actualizan.</p>
         <?php endif ?>
         <?php if ($resultado['omitidos']): ?>
           <div class="detail-title">Omitidos</div>

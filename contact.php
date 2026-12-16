@@ -25,14 +25,14 @@ checkRateLimit('contact', 60);
 
 if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
     http_response_code(403);
-    echo json_encode(['type' => 'error', 'msg' => 'Token de seguridad inválido. Recargue la página e intente de nuevo.']);
+    echo json_encode(['type' => 'error', 'msg' => 'Token de seguridad inválido. Recarga la página e intenta de nuevo.']);
     exit;
 }
 
 /* Bots (campo trampa lleno o envío instantáneo): se responde "éxito" sin guardar ni enviar nada */
 if (formGuardEsBot()) {
     error_log('[Sharclean contact] Envío descartado por filtro anti-bots, IP ' . ($_SERVER['REMOTE_ADDR'] ?? '?'));
-    echo json_encode(['type' => 'success', 'msg' => '¡Gracias! Recibimos su información.']);
+    echo json_encode(['type' => 'success', 'msg' => '¡Gracias! Recibimos tu información.']);
     exit;
 }
 
@@ -52,7 +52,7 @@ if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors[] = 'El formato del correo no es válido.';
 }
 if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL) && !correoDominioRecibe($email)) {
-    $errors[] = 'El dominio de su correo (' . substr(strrchr($email, '@'), 1) . ') no recibe correos. Revise que esté bien escrito.';
+    $errors[] = 'El dominio de tu correo (' . substr(strrchr($email, '@'), 1) . ') no recibe correos. Revisa que esté bien escrito.';
 }
 
 if (!empty($errors)) {
@@ -73,7 +73,7 @@ try {
     $db->close();
 } catch (RuntimeException $e) {
     error_log('[Sharclean Contact] DB Error: ' . $e->getMessage());
-    echo json_encode(['type' => 'error', 'msg' => 'Error al guardar el mensaje. Intente de nuevo o escríbanos directamente.']);
+    echo json_encode(['type' => 'error', 'msg' => 'Error al guardar el mensaje. Intenta de nuevo o escríbenos directamente.']);
     exit;
 }
 
@@ -98,9 +98,9 @@ sendMail($cfgEmailInfo, "Nuevo mensaje de contacto – $name | $cfgEmpresa", $no
 // Auto-reply to sender
 $replyHtml = emailLayout('Hemos recibido tu mensaje', "
 <h2 style='margin:0 0 16px;color:#0284C7;font-size:20px;'>¡Gracias por escribirnos!</h2>
-<p>Estimado/a <strong>" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "</strong>,</p>
-<p>Hemos recibido su mensaje y le responderemos a la brevedad posible.</p>
-<p>Si su consulta es urgente, puede contactarnos directamente:</p>
+<p>Hola, <strong>" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "</strong>,</p>
+<p>Recibimos tu mensaje y te responderemos lo antes posible.</p>
+<p>Si tu consulta es urgente, puedes contactarnos directamente:</p>
 <ul style='line-height:2.2;padding-left:20px;'>
   <li>Email: <a href='mailto:$cfgEmailInfo' style='color:#0284C7;'>$cfgEmailInfo</a></li>
   <li>Teléfono / WhatsApp: $cfgTelefono</li>
@@ -111,5 +111,5 @@ sendMail($email, "Hemos recibido tu mensaje – $cfgEmpresa", $replyHtml);
 
 echo json_encode([
     'type' => 'success',
-    'msg'  => '¡Mensaje enviado! Nos pondremos en contacto con usted a la brevedad. Gracias por escribirnos.',
+    'msg'  => '¡Mensaje enviado! Nos pondremos en contacto contigo muy pronto. Gracias por escribirnos.',
 ]);

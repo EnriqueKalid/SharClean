@@ -27,7 +27,7 @@ $ahora = time();
 $_SESSION['bot_t'] = array_values(array_filter($_SESSION['bot_t'] ?? [], fn($t) => $t > $ahora - 60));
 if (count($_SESSION['bot_t']) >= 40) {
     http_response_code(429);
-    echo json_encode(['texto' => 'Está enviando mensajes muy rápido. Espere un momento e intente de nuevo.', 'sugerencias' => [], 'enlaces' => []]);
+    echo json_encode(['texto' => 'Estás enviando mensajes muy rápido. Espera un momento e intenta de nuevo.', 'sugerencias' => [], 'enlaces' => []]);
     exit;
 }
 $_SESSION['bot_t'][] = $ahora;
@@ -35,7 +35,7 @@ session_write_close();
 
 $msg = trim((string)($_POST['msg'] ?? ''));
 if ($msg === '') {
-    echo json_encode(['texto' => '¿En qué le puedo ayudar?', 'sugerencias' => [], 'enlaces' => []]);
+    echo json_encode(['texto' => '¿En qué te puedo ayudar?', 'sugerencias' => [], 'enlaces' => []]);
     exit;
 }
 

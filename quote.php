@@ -27,14 +27,14 @@ checkRateLimit('quote', 60);
 
 if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
     http_response_code(403);
-    echo json_encode(['type' => 'error', 'msg' => 'Token de seguridad inválido. Recargue la página e intente de nuevo.']);
+    echo json_encode(['type' => 'error', 'msg' => 'Token de seguridad inválido. Recarga la página e intenta de nuevo.']);
     exit;
 }
 
 /* Bots (campo trampa lleno o envío instantáneo): se responde "éxito" sin guardar ni enviar nada */
 if (formGuardEsBot()) {
     error_log('[Sharclean quote] Envío descartado por filtro anti-bots, IP ' . ($_SERVER['REMOTE_ADDR'] ?? '?'));
-    echo json_encode(['type' => 'success', 'msg' => '¡Gracias! Recibimos su información.']);
+    echo json_encode(['type' => 'success', 'msg' => '¡Gracias! Recibimos tu información.']);
     exit;
 }
 
@@ -59,13 +59,13 @@ $errors = [];
 if (empty($name))    $errors[] = 'El nombre es requerido.';
 if (empty($phone))   $errors[] = 'El teléfono es requerido.';
 if (empty($email))   $errors[] = 'El correo electrónico es requerido.';
-if (empty($service)) $errors[] = 'Seleccione un tipo de servicio.';
+if (empty($service)) $errors[] = 'Selecciona un tipo de servicio.';
 
 if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors[] = 'El formato del correo electrónico no es válido.';
 }
 if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL) && !correoDominioRecibe($email)) {
-    $errors[] = 'El dominio de su correo (' . substr(strrchr($email, '@'), 1) . ') no recibe correos. Revise que esté bien escrito.';
+    $errors[] = 'El dominio de tu correo (' . substr(strrchr($email, '@'), 1) . ') no recibe correos. Revisa que esté bien escrito.';
 }
 
 if (!empty($phone) && !preg_match('/^\+?[\d\s\-().]{10,}$/', $phone)) {
@@ -115,7 +115,7 @@ try {
     $db->close();
 } catch (RuntimeException $e) {
     error_log('[Sharclean Quote] DB Error: ' . $e->getMessage());
-    echo json_encode(['type' => 'error', 'msg' => 'Error al guardar su solicitud. Inténtelo de nuevo o contáctenos directamente.']);
+    echo json_encode(['type' => 'error', 'msg' => 'Error al guardar tu solicitud. Inténtalo de nuevo o contáctanos directamente.']);
     exit;
 }
 
@@ -153,10 +153,10 @@ if (!$mailSent) error_log('[Sharclean Quote] Failed to send notification email f
 /* ── Auto-reply to client ───────────────────────────────────── */
 $replyHtml = emailLayout('Recibimos tu solicitud', "
 <h2 style='margin:0 0 16px;color:#0284C7;font-size:20px;'>¡Solicitud recibida!</h2>
-<p>Estimado/a <strong>" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "</strong>,</p>
-<p>Hemos recibido su solicitud de cotización para el servicio de <strong>" . htmlspecialchars($service, ENT_QUOTES, 'UTF-8') . "</strong>.</p>
-<p>Un asesor se pondrá en contacto con usted en las próximas <strong>24 horas hábiles</strong> con una propuesta personalizada.</p>
-<p>Si necesita atención urgente:</p>
+<p>Hola, <strong>" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "</strong>,</p>
+<p>Recibimos tu solicitud de cotización para el servicio de <strong>" . htmlspecialchars($service, ENT_QUOTES, 'UTF-8') . "</strong>.</p>
+<p>Un asesor se pondrá en contacto contigo en las próximas <strong>24 horas hábiles</strong> con una propuesta personalizada.</p>
+<p>Si necesitas atención urgente:</p>
 <ul style='line-height:2.2;padding-left:20px;'>
   <li>Email: <a href='mailto:$cfgEmailInfo' style='color:#0284C7;'>$cfgEmailInfo</a></li>
   <li>Teléfono / WhatsApp: $cfgTelefono</li>
@@ -168,5 +168,5 @@ sendMail($email, "Recibimos tu solicitud de cotización – $cfgEmpresa", $reply
 /* ── Success response ───────────────────────────────────────── */
 echo json_encode([
     'type' => 'success',
-    'msg'  => '¡Solicitud enviada correctamente! Un asesor se pondrá en contacto con usted en menos de 24 horas. También recibirá una confirmación en su correo.',
+    'msg'  => '¡Solicitud enviada correctamente! Un asesor se pondrá en contacto contigo en menos de 24 horas. También recibirás una confirmación en tu correo.',
 ]);

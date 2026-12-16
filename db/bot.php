@@ -27,31 +27,31 @@ function botIntenciones(): array
     $cot = ['¿Cómo cotizo?', 'Contactar asesor'];
     return [
         'saludo' => ['claves' => ['hola', 'buenos dias', 'buenas tardes', 'buenas noches', 'buenas', 'saludos', 'que tal', 'hey'],
-            'texto' => "¡Hola! Bienvenido(a) a {empresa}. Puedo ayudarle con información de nuestros servicios de limpieza, cotizaciones, cobertura, horarios o vacantes. ¿En qué le ayudo?",
+            'texto' => "¡Hola! Bienvenido(a) a {empresa}. Puedo ayudarte con información de nuestros servicios de limpieza, cotizaciones, cobertura, horarios o vacantes. ¿En qué te ayudo?",
             'sug' => ['¿Qué servicios ofrecen?', '¿Cómo cotizo?', '¿Zona de cobertura?', 'Busco trabajo']],
         'gracias' => ['claves' => ['gracias', 'muchas gracias', 'excelente', 'perfecto', 'muy bien', 'listo', 'entendido', 'ok gracias', 'adios', 'hasta luego', 'bye'],
-            'texto' => "¡Con mucho gusto! Si necesita algo más o desea una cotización sin costo, aquí estoy. ¡Que tenga un excelente día!",
+            'texto' => "¡Con mucho gusto! Si necesitas algo más o quieres una cotización sin costo, aquí estoy. ¡Que tengas un excelente día!",
             'sug' => $sug],
         'servicios' => ['claves' => ['servicios', 'que ofrecen', 'que hacen', 'a que se dedican', 'catalogo', 'que limpian', 'tipos de limpieza', 'opciones', 'servicio'],
-            'texto' => "En {empresa} ofrecemos:\n\n• Limpieza de oficinas\n• Limpieza industrial\n• Limpieza comercial\n• Limpieza residencial (condominios)\n• Limpieza de gimnasios\n• Lavado de alfombras\n• Lavado correctivo de pisos\n• Limpieza en alturas (fachadas y vidrios)\n• Pulido y encerado de pisos\n• Personal para eventos sociales\n\n¿Sobre cuál le gustaría saber más?",
+            'texto' => "En {empresa} ofrecemos:\n\n• Limpieza de oficinas\n• Limpieza industrial\n• Limpieza comercial\n• Limpieza residencial (condominios)\n• Limpieza de gimnasios\n• Lavado de alfombras\n• Lavado correctivo de pisos\n• Limpieza en alturas (fachadas y vidrios)\n• Pulido y encerado de pisos\n• Personal para eventos sociales\n\n¿Sobre cuál te gustaría saber más?",
             'sug' => ['Limpieza de oficinas', 'Limpieza industrial', 'Limpieza en alturas', '¿Cómo cotizo?']],
         'oficinas' => ['claves' => ['oficina', 'oficinas', 'corporativo', 'escritorio', 'despacho', 'consultorio'],
-            'texto' => "Limpieza de oficinas: asignamos personal capacitado para mantener sus espacios de trabajo impecables, con rutinas de limpieza profesional adaptadas a sus horarios.\n\nIncluye áreas de trabajo, baños y cocinas, pisos, recolección de basura y sanitización de superficies de contacto.",
+            'texto' => "Limpieza de oficinas: asignamos personal capacitado para mantener tus espacios de trabajo impecables, con rutinas de limpieza profesional adaptadas a tus horarios.\n\nIncluye áreas de trabajo, baños y cocinas, pisos, recolección de basura y sanitización de superficies de contacto.",
             'sug' => $cot],
         'industrial' => ['claves' => ['industrial', 'nave', 'naves', 'planta', 'bodega', 'bodegas', 'fabrica', 'almacen', 'maquila'],
             'texto' => "Limpieza industrial: personal calificado para limpieza profunda de plantas, naves industriales y bodegas, con equipos de alta presión, aspirado industrial y productos químicos certificados.",
             'sug' => $cot],
         'comercial' => ['claves' => ['comercial', 'tienda', 'tiendas', 'plaza', 'centro comercial', 'local', 'negocio', 'restaurante', 'sucursal'],
-            'texto' => "Limpieza comercial: personal dedicado para dar servicio continuo a tiendas, plazas y centros comerciales. Pisos, vitrinas, baños y áreas comunes siempre presentables para sus clientes.",
+            'texto' => "Limpieza comercial: personal dedicado para dar servicio continuo a tiendas, plazas y centros comerciales. Pisos, vitrinas, baños y áreas comunes siempre presentables para tus clientes.",
             'sug' => $cot],
         'residencial' => ['claves' => ['residencial', 'condominio', 'condominios', 'fraccionamiento', 'edificio', 'areas comunes', 'casa', 'departamento', 'hogar', 'jardin', 'alberca'],
-            'texto' => "Limpieza residencial: cuidamos las áreas comunes de su condominio con el mismo profesionalismo que a una empresa. Jardines, canchas, pasillos y salones, con personal de confianza y verificado.",
+            'texto' => "Limpieza residencial: cuidamos las áreas comunes de tu condominio con el mismo profesionalismo que a una empresa. Jardines, canchas, pasillos y salones, con personal de confianza y verificado.",
             'sug' => $cot],
         'gimnasios' => ['claves' => ['gimnasio', 'gimnasios', 'gym', 'vestidor', 'vestidores', 'regaderas', 'club deportivo'],
-            'texto' => "Limpieza de gimnasios: personal certificado para limpiar y cuidar equipos, vestidores, albercas y áreas de entrenamiento, con protocolos de higiene rigurosos para la salud de sus usuarios.",
+            'texto' => "Limpieza de gimnasios: personal certificado para limpiar y cuidar equipos, vestidores, albercas y áreas de entrenamiento, con protocolos de higiene rigurosos para la salud de tus usuarios.",
             'sug' => $cot],
         'alfombras' => ['claves' => ['alfombra', 'alfombras', 'tapete', 'tapetes', 'moqueta', 'tapiceria', 'manchas', 'acaros'],
-            'texto' => "Lavado de alfombras: eliminamos manchas, bacterias y ácaros con equipos de inyección/succión y productos especializados que prolongan la vida de sus alfombras.",
+            'texto' => "Lavado de alfombras: eliminamos manchas, bacterias y ácaros con equipos de inyección/succión y productos especializados que prolongan la vida de tus alfombras.",
             'sug' => $cot],
         'correctivo' => ['claves' => ['lavado correctivo', 'correctivo', 'concreto', 'incrustaciones', 'estacionamiento', 'grandes superficies'],
             'texto' => "Lavado correctivo: lavado profundo de grandes superficies de concreto, mármol y loseta. Removemos incrustaciones y devolvemos el aspecto original con maquinaria industrial especializada.",
@@ -63,19 +63,19 @@ function botIntenciones(): array
             'texto' => "Pulido y encerado de pisos: cristalización, pulido y encerado para restaurar el brillo y proteger la superficie. Resultados visibles desde la primera sesión.",
             'sug' => $cot],
         'eventos' => ['claves' => ['evento', 'eventos', 'fiesta', 'boda', 'concierto', 'congreso', 'personal eventual', 'feria'],
-            'texto' => "Personal para eventos: asignamos personal eventual para atender sus espacios durante eventos sociales, culturales y de entretenimiento.",
+            'texto' => "Personal para eventos: asignamos personal eventual para atender tus espacios durante eventos sociales, culturales y de entretenimiento.",
             'sug' => $cot],
         'cotizar' => ['claves' => ['cotizar', 'cotizacion', 'presupuesto', 'precio', 'precios', 'costo', 'cuesta', 'cuanto cobran', 'tarifa', 'cuanto', 'gratis', 'propuesta'],
-            'texto' => "Nuestras cotizaciones son sin costo y sin compromiso. El precio depende del tipo de servicio, los metros cuadrados, la frecuencia y la ubicación del inmueble.\n\nLlene el formulario de cotización y un asesor le contactará en menos de 24 horas con una propuesta personalizada.",
+            'texto' => "Nuestras cotizaciones son sin costo y sin compromiso. El precio depende del tipo de servicio, los metros cuadrados, la frecuencia y la ubicación del inmueble.\n\nLlena el formulario de cotización y un asesor te contactará en menos de 24 horas con una propuesta personalizada.",
             'sug' => ['Ir al formulario de cotización', 'Contactar asesor'], 'accion' => 'cotizar'],
         'cobertura' => ['claves' => ['cobertura', 'zona', 'zonas', 'donde trabajan', 'ciudades', 'estados', 'cdmx', 'ciudad de mexico', 'edomex', 'estado de mexico', 'puebla', 'morelos', 'cuernavaca', 'toluca', 'veracruz', 'pachuca', 'hidalgo', 'queretaro', 'san luis potosi', 'potosi', 'llegan', 'foraneo'],
-            'texto' => "Damos servicio en:\n\n• Ciudad de México\n• Estado de México (incluida Toluca)\n• San Luis Potosí\n• Querétaro\n• Puebla\n• Morelos\n• Veracruz\n• Pachuca\n\nSi su inmueble está en otra ciudad, consúltenos.",
+            'texto' => "Damos servicio en:\n\n• Ciudad de México\n• Estado de México (incluida Toluca)\n• San Luis Potosí\n• Querétaro\n• Puebla\n• Morelos\n• Veracruz\n• Pachuca\n\nSi tu inmueble está en otra ciudad, consúltanos.",
             'sug' => $cot],
         'horario' => ['claves' => ['horario', 'horarios', 'a que hora', 'que dias', 'abren', 'cierran', 'atienden', 'nocturno', 'fin de semana', 'sabado', 'domingo'],
-            'texto' => "Horario de atención: {horario}.\n\nLos servicios de limpieza se programan en el horario que mejor convenga a su empresa, incluso nocturno.",
+            'texto' => "Horario de atención: {horario}.\n\nLos servicios de limpieza se programan en el horario que mejor convenga a tu empresa, incluso nocturno.",
             'sug' => $cot],
         'contacto' => ['claves' => ['contacto', 'contactar', 'asesor', 'llamar', 'telefono', 'numero', 'correo', 'email', 'whatsapp', 'hablar con alguien', 'atencion', 'ejecutivo'],
-            'texto' => "Puede contactarnos por:\n\n📞 Teléfono: {telefono}\n📧 Correo: {email}{whatsapp_linea}\n\nHorario: {horario}. Respondemos en menos de 2 horas en horario de atención.",
+            'texto' => "Puedes contactarnos por:\n\n📞 Teléfono: {telefono}\n📧 Correo: {email}{whatsapp_linea}\n\nHorario: {horario}. Respondemos en menos de 2 horas en horario de atención.",
             'sug' => ['¿Cómo cotizo?', '¿Dónde están?'], 'enlaces' => '{enlaces_contacto}'],
         'ubicacion' => ['claves' => ['donde estan', 'direccion', 'ubicacion', 'oficinas', 'domicilio', 'sucursales', 'ixtapaluca', 'polanco', 'visitarlos'],
             'texto' => "Nuestras oficinas:\n\n• Oficina central: Ixtapaluca, Estado de México\n• Oficina de reclutamiento: Polanco, CDMX",
@@ -99,16 +99,16 @@ function botIntenciones(): array
             'texto' => "Ofrecemos servicio diario, semanal, quincenal, mensual o eventual (una sola vez). Los contratos incluyen supervisión y reportes.",
             'sug' => $cot],
         'emergencia' => ['claves' => ['emergencia', 'urgente', 'urgencia', 'inmediato', 'hoy mismo', 'lo antes posible'],
-            'texto' => "Atendemos emergencias: evaluamos cada caso y enviamos personal en el menor tiempo posible. Llámenos al {telefono}{whatsapp_corto}.",
+            'texto' => "Atendemos emergencias: evaluamos cada caso y enviamos personal en el menor tiempo posible. Llámanos al {telefono}{whatsapp_corto}.",
             'sug' => ['Contactar asesor']],
         'empleo' => ['claves' => ['trabajo', 'empleo', 'vacante', 'vacantes', 'postular', 'postularme', 'contratan', 'busco trabajo', 'solicito empleo', 'sueldo', 'salario', 'prestaciones', 'reclutamiento', 'entrevista', 'bolsa de trabajo'],
-            'texto' => "¡Qué gusto que quiera unirse a {empresa}! Ofrecemos salario competitivo, prestaciones de ley, capacitación constante y un excelente ambiente de trabajo.",
+            'texto' => "¡Qué gusto que quieras unirte a {empresa}! Ofrecemos salario competitivo, prestaciones de ley, capacitación constante y un excelente ambiente de trabajo.",
             'sug' => ['💼 Quiero postularme'], 'accion' => 'reclutamiento', 'enlaces' => '{enlaces_empleo}'],
         'colaborador' => ['claves' => ['soy empleado', 'ya trabajo', 'checar', 'check in', 'checkin', 'asistencia', 'portal', 'nomina', 'recibo', 'vacaciones', 'permiso', 'incapacidad', 'mi cuenta'],
-            'texto' => "Si ya trabaja con nosotros:\n\n• Para marcar entrada y salida, use el portal de empleados.\n• Para solicitar vacaciones o permisos, use el formulario de solicitudes.\n\nPara dudas de nómina, comuníquese con Recursos Humanos.",
+            'texto' => "Si ya trabajas con nosotros:\n\n• Para marcar entrada y salida, usa el portal de empleados.\n• Para solicitar vacaciones o permisos, usa el formulario de solicitudes.\n\nPara dudas de nómina, comunícate con Recursos Humanos.",
             'sug' => ['Contactar asesor'], 'enlaces' => '{enlaces_colaborador}'],
         'privacidad' => ['claves' => ['privacidad', 'datos personales', 'aviso de privacidad', 'terminos', 'condiciones'],
-            'texto' => "Puede consultar nuestro Aviso de privacidad y los Términos y condiciones al pie de la página del sitio.",
+            'texto' => "Puedes consultar nuestro Aviso de privacidad y los Términos y condiciones al pie de la página del sitio.",
             'sug' => $sug],
     ];
 }
@@ -157,7 +157,7 @@ function botResponder(string $mensaje, string $canal = 'web'): array
     elseif ($mejorP < 2) $mejor = null;
 
     $int = $mejor ? botIntenciones()[$mejor] : [
-        'texto' => "No encontré una respuesta específica a su pregunta. Un asesor puede ayudarle:\n\n📞 {telefono}\n📧 {email}{whatsapp_linea}",
+        'texto' => "No encontré una respuesta específica a tu pregunta. Un asesor puede ayudarte:\n\n📞 {telefono}\n📧 {email}{whatsapp_linea}",
         'sug' => ['¿Qué servicios ofrecen?', '¿Cómo cotizo?', 'Contactar asesor'], 'enlaces' => '{enlaces_contacto}',
     ];
 
@@ -169,7 +169,7 @@ function botResponder(string $mensaje, string $canal = 'web'): array
         '{telefono}' => appConfig('empresa_telefono', '+52 55-8945-4415'),
         '{horario}'  => appConfig('empresa_horario', 'Lunes – Viernes: 9:00 am – 6:00 pm'),
         '{whatsapp_linea}' => ($wa && $canal === 'web') ? "\n💬 WhatsApp: con el botón de abajo" : '',
-        '{whatsapp_corto}' => ($wa && $canal === 'web') ? ' o escríbanos por WhatsApp' : '',
+        '{whatsapp_corto}' => ($wa && $canal === 'web') ? ' o escríbenos por WhatsApp' : '',
     ];
     $base = rtrim(appBaseUrlSeguro(), '/');
     $enlacesPorClave = [
@@ -185,7 +185,7 @@ function botResponder(string $mensaje, string $canal = 'web'): array
         foreach ($enlaces as [$t, $u]) $texto .= "\n\n$t: $u";
         if ($mejor === 'cotizar') $texto .= "\n\nFormulario de cotización: $base/#cotizacion";
         $sugs = array_filter($int['sug'] ?? [], fn($s) => !preg_match('/^(💼|Ir al|Ver vacantes)/u', $s));
-        if ($sugs) $texto .= "\n\nTambién puede preguntarme: " . implode(' · ', array_slice($sugs, 0, 3));
+        if ($sugs) $texto .= "\n\nTambién puedes preguntarme: " . implode(' · ', array_slice($sugs, 0, 3));
     }
     return [
         'texto'       => $texto,

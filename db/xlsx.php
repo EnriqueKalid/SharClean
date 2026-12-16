@@ -136,7 +136,7 @@ function xlsxCrear(array $hojas): string
             $x .= '<dataValidations count="' . count($h['listas']) . '">';
             foreach ($h['listas'] as $l) {
                 $x .= '<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorStyle="warning"'
-                    . ' errorTitle="Valor fuera de la lista" error="Elija un valor de la lista desplegable." sqref="' . $esc($l['rango']) . '">'
+                    . ' errorTitle="Valor fuera de la lista" error="Elige un valor de la lista desplegable." sqref="' . $esc($l['rango']) . '">'
                     . '<formula1>' . $esc($l['origen']) . '</formula1></dataValidation>';
             }
             $x .= '</dataValidations>';

@@ -129,7 +129,7 @@ function procesarLogo(array $file, string $destDir): array
     $info  = @getimagesize($file['tmp_name']);
     $tipos = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_WEBP => 'webp'];
     if (!$info || !isset($tipos[$info[2]]) || $info[0] * $info[1] > 40_000_000) {
-        return ['ok' => false, 'error' => 'Formato de logo no permitido. Use PNG, JPG o WEBP.'];
+        return ['ok' => false, 'error' => 'Formato de logo no permitido. Usa PNG, JPG o WEBP.'];
     }
 
     if (!is_dir($destDir)) mkdir($destDir, 0755, true);

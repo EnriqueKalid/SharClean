@@ -31,9 +31,9 @@ if (!$sinMigrar && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $coords = parsearCoordenadas($ubic);
         $radio  = (int)($_POST['radio_m'] ?? 150);
         if ($nombre === '' || mb_strlen($nombre) > 150 || mb_strlen($dir) > 255) {
-            $msg = 'err:Escriba el nombre del centro (máx. 150 caracteres).';
+            $msg = 'err:Escribe el nombre del centro (máx. 150 caracteres).';
         } elseif ($ubic !== '' && !$coords) {
-            $msg = 'err:No se reconoció la ubicación. Pegue las coordenadas (ej. 19.4326, -99.1332) o el enlace de Google Maps.';
+            $msg = 'err:No se reconoció la ubicación. Pega las coordenadas (ej. 19.4326, -99.1332) o el enlace de Google Maps.';
         } elseif ($radio < 30 || $radio > 5000) {
             $msg = 'err:El radio debe estar entre 30 y 5000 metros.';
         } else {
@@ -107,7 +107,7 @@ $form = function (array $c) use ($csrf): void {
           <button type="button" class="btn btn-outline btn-sm js-aqui">Usar mi ubicación actual</button>
           <a class="btn btn-outline btn-sm js-mapa" target="_blank" rel="noopener" href="#"<?= $ubic === '' ? ' hidden' : '' ?>>Ver en mapa</a>
         </div>
-        <small class="hint js-hint">En Google Maps: clic derecho sobre el lugar → copie las coordenadas que aparecen arriba y péguelas aquí.</small>
+        <small class="hint js-hint">En Google Maps: clic derecho sobre el lugar → copia las coordenadas que aparecen arriba y pégalas aquí.</small>
       </div>
       <div class="foot"><button type="submit" class="btn btn-primary btn-sm"><?= $cid ? 'Guardar' : 'Agregar centro' ?></button></div>
     </form>
@@ -168,7 +168,7 @@ details.edit summary::-webkit-details-marker{display:none}
 
 <div class="body" role="main" id="contenido" tabindex="-1">
   <?php if ($sinMigrar): ?>
-    <div class="alert alert-err">Ejecute primero <code>db/migrate_centros_trabajo_v1.sql</code> para habilitar los centros de trabajo.</div>
+    <div class="alert alert-err">Ejecuta primero <code>db/migrate_centros_trabajo_v1.sql</code> para habilitar los centros de trabajo.</div>
   <?php else: ?>
 
   <?php if ($flashMsg !== ''): ?>
@@ -267,7 +267,7 @@ details.edit summary::-webkit-details-marker{display:none}
       mapa.hidden = !c;
       if (c) mapa.href = 'https://www.google.com/maps?q=' + c[0] + ',' + c[1];
       var mal = inp.value.trim() !== '' && !c;
-      hint.textContent = mal ? 'No se reconoce: pegue "latitud, longitud" o el enlace de Google Maps.' : hintTxt;
+      hint.textContent = mal ? 'No se reconoce: pega "latitud, longitud" o el enlace de Google Maps.' : hintTxt;
       hint.classList.toggle('err', mal);
     }
     inp.addEventListener('input', sync); sync();
@@ -277,9 +277,9 @@ details.edit summary::-webkit-details-marker{display:none}
       navigator.geolocation.getCurrentPosition(function (p) {
         inp.value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6);
         sync(); aqui.disabled = false;
-        hint.textContent = 'Ubicación tomada (precisión ±' + Math.round(p.coords.accuracy) + ' m). Úsela solo si está en el centro.';
+        hint.textContent = 'Ubicación tomada (precisión ±' + Math.round(p.coords.accuracy) + ' m). Úsala solo si estás en el centro.';
       }, function () {
-        aqui.disabled = false; hint.textContent = 'No se pudo obtener la ubicación. Revise el permiso del navegador (requiere HTTPS).';
+        aqui.disabled = false; hint.textContent = 'No se pudo obtener la ubicación. Revisa el permiso del navegador (requiere HTTPS).';
       }, { enableHighAccuracy: true, timeout: 12000 });
     });
   });

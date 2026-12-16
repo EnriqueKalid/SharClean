@@ -103,11 +103,11 @@
       nombreArchivo = f.name.replace(/\.pdf$/i, '');
       pdfDoc = await pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
     } catch (e) {
-      estado.textContent = 'No se pudo abrir el archivo. Verifique que sea un PDF sin contraseña.';
+      estado.textContent = 'No se pudo abrir el archivo. Verifica que sea un PDF sin contraseña.';
       return;
     }
     const total = pdfDoc.numPages;
-    if (total > 80) { estado.textContent = 'El PDF tiene ' + total + ' páginas; el máximo es 80. Divídalo en partes.'; return; }
+    if (total > 80) { estado.textContent = 'El PDF tiene ' + total + ' páginas; el máximo es 80. Divídelo en partes.'; return; }
     const ops = opciones();
     let sugeridas = 0;
     for (let i = 1; i <= total; i++) {
@@ -146,8 +146,8 @@
       } catch (e) { /* página ilegible: queda sin asignar */ }
     }
     estado.textContent = total + ' página(s). ' + (sugeridas
-      ? sugeridas + ' con sugerencia automática (revíselas). '
-      : 'No se detectó texto para sugerir (documento escaneado): asigne cada página. ')
+      ? sugeridas + ' con sugerencia automática (revísalas). '
+      : 'No se detectó texto para sugerir (documento escaneado): asigna cada página. ')
       + 'Las páginas con el mismo documento se guardan juntas en un solo PDF.';
     actualizar();
   });
@@ -183,8 +183,8 @@
     resumen.innerHTML = gs.length
       ? 'Se guardarán <strong>' + gs.length + ' documento(s)</strong>: ' + gs.map(g => esc(g.etiqueta) + ' (' + g.paginas.length + ' pág.)').join(', ')
         + (sinAsignar ? '. <span class="split-warn">' + sinAsignar + ' página(s) sin asignar no se guardarán.</span>' : '.')
-      : 'Asigne al menos una página a un documento.';
-    if (faltaNombre) resumen.innerHTML += ' <span class="split-warn">Escriba el nombre del documento adicional.</span>';
+      : 'Asigna al menos una página a un documento.';
+    if (faltaNombre) resumen.innerHTML += ' <span class="split-warn">Escribe el nombre del documento adicional.</span>';
     btnOk.disabled = !gs.length || faltaNombre;
   }
 

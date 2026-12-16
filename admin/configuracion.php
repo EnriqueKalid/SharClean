@@ -62,8 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'impor
     $f = $_FILES['cp_file'] ?? null;
     if (!$f || $f['error'] !== UPLOAD_ERR_OK) {
         $errors[] = ($f && in_array($f['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE]))
-            ? 'El archivo excede el tamaño máximo de subida del servidor. Suba el .zip en lugar del .txt.'
-            : 'Seleccione el archivo descargado de SEPOMEX.';
+            ? 'El archivo excede el tamaño máximo de subida del servidor. Sube el .zip en lugar del .txt.'
+            : 'Selecciona el archivo descargado de SEPOMEX.';
     } else {
         $r = importarCatalogoCP($db, $f['tmp_name']);
         if ($r['ok']) {
@@ -224,11 +224,11 @@ a{color:inherit;text-decoration:none}
   <?php endforeach ?>
 
   <div class="tabs">
-    <button class="tab-btn <?= $tab==='empresa'?'active':'' ?>" onclick="location.href='?tab=empresa'">🏢 Empresa</button>
-    <button class="tab-btn <?= $tab==='correo'?'active':'' ?>"  onclick="location.href='?tab=correo'">📧 Correo</button>
-    <button class="tab-btn <?= $tab==='whatsapp'?'active':'' ?>" onclick="location.href='?tab=whatsapp'">💬 WhatsApp</button>
-    <button class="tab-btn <?= $tab==='sistema'?'active':'' ?>" onclick="location.href='?tab=sistema'">🎨 Sistema</button>
-    <button class="tab-btn <?= $tab==='cp'?'active':'' ?>"      onclick="location.href='?tab=cp'">📮 Códigos postales</button>
+    <button class="tab-btn <?= $tab==='empresa'?'active':'' ?>" onclick="location.href='?tab=empresa'">Empresa</button>
+    <button class="tab-btn <?= $tab==='correo'?'active':'' ?>"  onclick="location.href='?tab=correo'">Correo</button>
+    <button class="tab-btn <?= $tab==='whatsapp'?'active':'' ?>" onclick="location.href='?tab=whatsapp'">WhatsApp</button>
+    <button class="tab-btn <?= $tab==='sistema'?'active':'' ?>" onclick="location.href='?tab=sistema'">Sistema</button>
+    <button class="tab-btn <?= $tab==='cp'?'active':'' ?>"      onclick="location.href='?tab=cp'">Códigos postales</button>
   </div>
 
   <?php
@@ -249,7 +249,7 @@ a{color:inherit;text-decoration:none}
       echo '<input type="password" id="'.h($clave).'" name="'.h($clave).'" value="" placeholder="'.($val !== '' ? '•••••••• (guardada)' : '').'" autocomplete="new-password">';
       echo '<button type="button" class="pass-toggle" onclick="togglePass(\''.h($clave).'\')">👁</button>';
       echo '</div>';
-      echo '<span class="field-hint">Déjelo en blanco para no modificar la contraseña.</span>';
+      echo '<span class="field-hint">Déjalo en blanco para no modificar la contraseña.</span>';
     } elseif ($tipo === 'boolean') {
       echo '<select id="'.h($clave).'" name="'.h($clave).'"><option value="1"'.($val === '1' ? ' selected' : '').'>Sí</option><option value="0"'.($val !== '1' ? ' selected' : '').'>No</option></select>';
     } elseif ($tipo === 'textarea') {
@@ -527,7 +527,7 @@ URL:   <?= h(portalLoginUrl()) ?></div>
   <div class="card">
     <div class="card-title">Catálogo Nacional de Códigos Postales</div>
     <?php if ($cpStats === null): ?>
-      <div class="alert alert-error">La tabla <code>codigos_postales</code> no existe. Ejecute primero <code>db/migrate_codigos_postales_v1.sql</code>.</div>
+      <div class="alert alert-error">La tabla <code>codigos_postales</code> no existe. Ejecuta primero <code>db/migrate_codigos_postales_v1.sql</code>.</div>
     <?php else: ?>
       <p style="margin-bottom:6px">
         <strong><?= number_format((int)$cpStats['n']) ?></strong> asentamientos en
@@ -547,9 +547,9 @@ URL:   <?= h(portalLoginUrl()) ?></div>
         <label for="cp_file">Archivo de SEPOMEX</label>
         <input type="file" id="cp_file" name="cp_file" accept=".zip,.txt" required>
         <span class="field-hint">
-          Descárguelo en <a href="https://www.correosdemexico.gob.mx/SSLServicios/ConsultaCP/CodigoPostal_Exportar.aspx"
+          Descárgalo en <a href="https://www.correosdemexico.gob.mx/SSLServicios/ConsultaCP/CodigoPostal_Exportar.aspx"
           target="_blank" rel="noopener" style="color:var(--brand);text-decoration:underline">Correos de México</a>
-          eligiendo <em>Todos</em> los estados y formato <em>TXT</em>. Suba el .zip tal cual o el CPdescarga.txt.
+          eligiendo <em>Todos</em> los estados y formato <em>TXT</em>. Sube el .zip tal cual o el CPdescarga.txt.
           La importación reemplaza el catálogo completo.
         </span>
       </div>

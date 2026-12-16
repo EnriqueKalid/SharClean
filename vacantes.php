@@ -292,7 +292,7 @@ if ($filterId > 0) {
           <div class="form-group form-group--full">
             <label class="form-label form-label--light" for="apply-position">Puesto de interés *</label>
             <select class="form-input form-input--light" id="apply-position" name="apply-position" required style="background:var(--light);border:1.5px solid rgba(15,23,42,0.10);color:var(--dark);padding:0.8rem 1rem;border-radius:var(--radius-md);">
-              <option value="">— Seleccione un puesto —</option>
+              <option value="">— Selecciona un puesto —</option>
               <?php foreach ($vacantes as $v): ?>
               <option value="<?= htmlspecialchars($v['titulo'], ENT_QUOTES, 'UTF-8') ?>">
                 <?= htmlspecialchars($v['titulo'], ENT_QUOTES, 'UTF-8') ?><?= $v['ubicacion'] ? ' – '.htmlspecialchars($v['ubicacion'], ENT_QUOTES, 'UTF-8') : '' ?>
@@ -368,7 +368,7 @@ if ($filterId > 0) {
         <div class="footer__logo">
             <img src="images/logo.png" alt="Sharclean" class="navbar__logo-img">                    
         </div>
-        <p class="footer__tagline">Transformamos y conservamos sus espacios con los más altos estándares de limpieza y mantenimiento profesional en México.</p>
+        <p class="footer__tagline">Transformamos y conservamos tus espacios con los más altos estándares de limpieza y mantenimiento profesional en México.</p>
         <div class="footer__social">
           <a href="#" class="footer__social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>

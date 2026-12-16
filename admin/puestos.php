@@ -45,11 +45,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nombre = puestoLimpiarNombre($_POST['nombre'] ?? '');
         $dep    = (int)($_POST['departamento_id'] ?? 0);
         if ($nombre === '' || mb_strlen($nombre) > 150) {
-            $msg = 'err:Escriba el nombre del puesto (máx. 150 caracteres).';
+            $msg = 'err:Escribe el nombre del puesto (máx. 150 caracteres).';
         } elseif (!isset($deps[$dep])) {
-            $msg = 'err:Elija el departamento del puesto.';
+            $msg = 'err:Elige el departamento del puesto.';
         } elseif ($dup = puestoDuplicado($cat, $nombre, $id)) {
-            $msg = 'err:Ya existe el puesto "' . $dup['nombre'] . '". Use ese o fusiónelos.';
+            $msg = 'err:Ya existe el puesto "' . $dup['nombre'] . '". Usa ese o fusiónalos.';
         } else {
             $n = $db->real_escape_string($nombre);
             if ($id > 0 && isset($cat[$id])) {
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($act === 'puesto_delete' && isset($cat[$id])) {
         $n = (int)$db->query("SELECT COUNT(*) FROM empleados WHERE puesto_id=$id")->fetch_row()[0];
         if ($n > 0) {
-            $msg = "err:No se puede eliminar: $n empleado(s) tienen este puesto. Fusiónelo con otro o desactívelo.";
+            $msg = "err:No se puede eliminar: $n empleado(s) tienen este puesto. Fusiónalo con otro o desactívalo.";
         } else {
             $db->query("DELETE FROM puestos WHERE id=$id");
             $msg = 'ok:Puesto eliminado.';
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($act === 'puesto_merge' && isset($cat[$id])) {
         $dest = (int)($_POST['destino'] ?? 0);
         if ($dest === $id || !isset($cat[$dest])) {
-            $msg = 'err:Elija el puesto con el que se fusionará.';
+            $msg = 'err:Elige el puesto con el que se fusionará.';
         } else {
             $db->query("UPDATE empleados SET puesto_id=$dest WHERE puesto_id=$id");
             $movidos = $db->affected_rows;
@@ -119,11 +119,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $msg = $hechos
             ? "ok:$hechos puesto(s) normalizados, $empleados empleado(s) actualizados." . ($errores ? ' Pendientes: ' . implode('; ', $errores) . '.' : '')
-            : 'err:' . ($errores ? implode('; ', $errores) : 'Elija a qué puesto corresponde al menos un texto.');
+            : 'err:' . ($errores ? implode('; ', $errores) : 'Elige a qué puesto corresponde al menos un texto.');
     } elseif ($act === 'dep_save') {
         $nombre = puestoLimpiarNombre($_POST['nombre'] ?? '');
         if ($nombre === '' || mb_strlen($nombre) > 100) {
-            $msg = 'err:Escriba el nombre del departamento.';
+            $msg = 'err:Escribe el nombre del departamento.';
         } else {
             $dup = null;
             foreach ($deps as $did => $dn) if ($did !== $id && puestoClave($dn) === puestoClave($nombre)) $dup = $dn;
@@ -261,8 +261,8 @@ details.edit summary::-webkit-details-marker{display:none}
       <h2>Puestos escritos a mano por normalizar</h2>
       <span><?= count($pendientes) ?> texto(s) · <?= array_sum(array_column($pendientes, 'n')) ?> empleado(s)</span>
     </div>
-    <p class="card-note">Elija a qué puesto del catálogo corresponde cada texto, o créelo como puesto nuevo.
-      Ya viene preseleccionada la sugerencia cuando el nombre se parece a uno existente; revísela antes de aplicar.</p>
+    <p class="card-note">Elige a qué puesto del catálogo corresponde cada texto, o créalo como puesto nuevo.
+      Ya viene preseleccionada la sugerencia cuando el nombre se parece a uno existente; revísala antes de aplicar.</p>
     <table class="norm">
       <thead><tr><th>Texto en la ficha</th><th>Empleados</th><th>Asignar al puesto</th></tr></thead>
       <tbody>

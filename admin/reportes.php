@@ -354,10 +354,10 @@ tr:hover td{background:#f8fafc}
   <!-- Tabs — solo muestra las que el usuario tiene permiso -->
   <?php
   $TAB_LABELS = [
-      'headcount'  => '👥 Empleados',
-      'asistencia' => '📅 Asistencia',
-      'nomina'     => '📋 Nómina',
-      'incidencias'=> '📋 Incidencias',
+      'headcount'  => 'Empleados',
+      'asistencia' => 'Asistencia',
+      'nomina'     => 'Nómina',
+      'incidencias'=> 'Incidencias',
   ];
   ?>
   <div class="tabs">

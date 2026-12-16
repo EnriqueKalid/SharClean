@@ -729,11 +729,14 @@ select.inp{cursor:pointer;background:#fff}
 
 <?php else: /* ══════ LISTA DE PERÍODOS ═══════ */ ?>
 
+  <div class="page-head">
+    <div class="page-actions"><button type="button" class="btn btn-primary" onclick="toggleForm()">+ Nuevo período</button></div>
+  </div>
+
   <!-- Formulario nuevo período -->
-  <div class="card" id="formCard">
+  <div class="card" id="formCard" hidden>
     <div class="card-header">
-      <span class="card-title">📋 Períodos de nómina</span>
-      <button class="btn btn-primary btn-sm" onclick="toggleForm()">+ Nuevo período</button>
+      <span class="card-title">Nuevo período</span>
     </div>
 
     <div id="formNew" style="display:none;border-top:1px solid #e2e8f0;padding-top:16px;margin-top:4px;">
@@ -778,7 +781,7 @@ select.inp{cursor:pointer;background:#fff}
   <!-- Tabla de períodos -->
   <div class="card" style="padding:0;">
     <?php if (empty($periodos)): ?>
-      <p style="padding:40px;text-align:center;color:var(--muted);">No hay períodos registrados. Cree el primero con el botón de arriba.</p>
+      <p style="padding:40px;text-align:center;color:var(--muted);">No hay períodos registrados. Crea el primero con el botón de arriba.</p>
     <?php else: ?>
     <div class="tbl-wrap">
       <table>
@@ -847,8 +850,11 @@ async function post(data) {
 
 /* ── Lista: toggle form ──────────────────────────────────── */
 function toggleForm() {
-  const f = document.getElementById('formNew');
-  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  const c = document.getElementById('formCard'), f = document.getElementById('formNew');
+  const abrir = c.hidden;
+  c.hidden = !abrir;
+  f.style.display = abrir ? 'block' : 'none';
+  if (abrir) { c.scrollIntoView({ block: 'nearest' }); const p = c.querySelector('input:not([type=hidden]), select'); if (p) p.focus(); }
 }
 
 const createForm = document.getElementById('createForm');

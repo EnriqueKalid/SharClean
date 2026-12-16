@@ -51,7 +51,7 @@ function getDB(): mysqli
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'type' => 'error',
-            'msg'  => 'Error de conexión a la base de datos. Por favor inténtelo más tarde.',
+            'msg'  => 'Error de conexión a la base de datos. Por favor inténtalo más tarde.',
         ]);
         exit;
     }

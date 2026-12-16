@@ -21,7 +21,7 @@ $done  = false;
 try {
     $count = (int)$db->query('SELECT COUNT(*) FROM admin_usuarios')->fetch_row()[0];
 } catch (Throwable $e) {
-    die('<p style="font-family:sans-serif;padding:40px;color:#dc2626"><strong>Error:</strong> La tabla admin_usuarios no existe.<br>Ejecute primero <code>db/migrate_usuarios_v1.sql</code> en su servidor.</p>');
+    die('<p style="font-family:sans-serif;padding:40px;color:#dc2626"><strong>Error:</strong> La tabla admin_usuarios no existe.<br>Ejecuta primero <code>db/migrate_usuarios_v1.sql</code> en tu servidor.</p>');
 }
 
 if ($count > 0) {
@@ -32,7 +32,7 @@ if ($count > 0) {
 /* Obtener perfil super_admin */
 $perfilRow = $db->query("SELECT id FROM admin_perfiles WHERE slug='super_admin' LIMIT 1")->fetch_assoc();
 if (!$perfilRow) {
-    die('<p style="font-family:sans-serif;padding:40px;color:#dc2626"><strong>Error:</strong> Perfil super_admin no encontrado.<br>Ejecute <code>db/migrate_usuarios_v1.sql</code>.</p>');
+    die('<p style="font-family:sans-serif;padding:40px;color:#dc2626"><strong>Error:</strong> Perfil super_admin no encontrado.<br>Ejecuta <code>db/migrate_usuarios_v1.sql</code>.</p>');
 }
 $superAdminPerfil = (int)$perfilRow['id'];
 
@@ -112,7 +112,7 @@ input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var
       <a href="login.php">Ir al inicio de sesión →</a>
     </div>
     <p style="font-size:12px;color:#64748b;text-align:center;margin-top:12px">
-      Por seguridad, puede eliminar <code>admin/setup.php</code> del servidor.
+      Por seguridad, puedes eliminar <code>admin/setup.php</code> del servidor.
     </p>
   <?php else: ?>
     <div class="badge">
