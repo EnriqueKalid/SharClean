@@ -39,20 +39,20 @@ function calcBalance(array $emp, mysqli $db): array {
 }
 
 $TIPOS = [
-    'vacaciones'          => ['lbl'=>'Vacaciones',                'color'=>'#dbeafe','c'=>'#1d4ed8'],
-    'permiso_goce'        => ['lbl'=>'Permiso c/goce',            'color'=>'#dcfce7','c'=>'#166534'],
-    'permiso_sin_goce'    => ['lbl'=>'Permiso s/goce',            'color'=>'#fef9c3','c'=>'#854d0e'],
-    'incapacidad_imss'    => ['lbl'=>'Incapacidad IMSS',          'color'=>'#f3e8ff','c'=>'#7e22ce'],
-    'incapacidad_empresa' => ['lbl'=>'Incapacidad empresa',       'color'=>'#fee2e2','c'=>'#991b1b'],
+    'vacaciones'          => ['lbl'=>'Vacaciones',                'color'=>'var(--blue-bg)','c'=>'var(--blue-ink)'],
+    'permiso_goce'        => ['lbl'=>'Permiso c/goce',            'color'=>'var(--green-bg)','c'=>'var(--green-ink)'],
+    'permiso_sin_goce'    => ['lbl'=>'Permiso s/goce',            'color'=>'var(--amber-bg)','c'=>'var(--amber-ink)'],
+    'incapacidad_imss'    => ['lbl'=>'Incapacidad IMSS',          'color'=>'var(--purple-bg)','c'=>'var(--purple-ink)'],
+    'incapacidad_empresa' => ['lbl'=>'Incapacidad empresa',       'color'=>'var(--red-bg)','c'=>'var(--red-ink)'],
 ];
 
 function tbadge(string $tipo, array $TIPOS): string {
-    $t = $TIPOS[$tipo] ?? ['lbl'=>$tipo,'color'=>'#f1f5f9','c'=>'#64748b'];
+    $t = $TIPOS[$tipo] ?? ['lbl'=>$tipo,'color'=>'var(--n-100)','c'=>'var(--n-500)'];
     return "<span style='display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;background:{$t['color']};color:{$t['c']};'>{$t['lbl']}</span>";
 }
 function ebadge(string $e): string {
-    $m = ['pendiente'=>['#fef9c3','#854d0e','⏳ Pendiente'],'aprobada'=>['#dcfce7','#166534','✅ Aprobada'],'rechazada'=>['#fee2e2','#991b1b','❌ Rechazada']];
-    [$bg,$c,$l] = $m[$e] ?? ['#f1f5f9','#64748b',$e];
+    $m = ['pendiente'=>['var(--amber-bg)','var(--amber-ink)','⏳ Pendiente'],'aprobada'=>['var(--green-bg)','var(--green-ink)','✅ Aprobada'],'rechazada'=>['var(--red-bg)','var(--red-ink)','❌ Rechazada']];
+    [$bg,$c,$l] = $m[$e] ?? ['var(--n-100)','var(--n-500)',$e];
     return "<span style='display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;background:$bg;color:$c;'>$l</span>";
 }
 
@@ -189,40 +189,40 @@ $db->close();
 <title>Vacaciones y Permisos – Sharclean Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,Arial,sans-serif;font-size:14px;background:#f4f7fb;color:#1e293b}
+body{font-family:system-ui,Arial,sans-serif;font-size:14px;background:var(--n-50);color:var(--n-800)}
 a{color:inherit;text-decoration:none}
 .content{max-width:1400px;margin:0 auto;padding:24px 20px}
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:20px}
-.stat-box{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);text-align:center}
-.stat-val{font-size:28px;font-weight:800;color:var(--brand);line-height:1.2}
-.stat-val.warn{color:#d97706}.stat-val.green{color:#16a34a}.stat-val.red{color:#dc2626}
-.stat-lbl{font-size:11px;color:#64748b;margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat-box{background:var(--n-0);border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);text-align:center}
+.stat-val{font-size:28px;font-weight:800;color:var(--brand-ink);line-height:1.2}
+.stat-val.warn{color:var(--amber)}.stat-val.green{color:var(--green)}.stat-val.red{color:var(--red)}
+.stat-lbl{font-size:11px;color:var(--n-500);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .card{margin-bottom:20px}
-.filter-bar{display:flex;gap:8px;align-items:center;padding:14px 20px;flex-wrap:wrap;border-bottom:1px solid #f1f5f9}
-.filter-bar select,.filter-bar input{padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;background:#fff;font-family:inherit}
+.filter-bar{display:flex;gap:8px;align-items:center;padding:14px 20px;flex-wrap:wrap;border-bottom:1px solid var(--n-100)}
+.filter-bar select,.filter-bar input{padding:6px 10px;border:1.5px solid var(--n-200);border-radius:8px;font-size:13px;background:var(--n-0);font-family:inherit}
 
-.btn-link{background:#dbeafe;color:#1d4ed8}.btn-link:hover{background:#bfdbfe}
+.btn-link{background:var(--blue-bg);color:var(--blue-ink)}.btn-link:hover{background:var(--blue-line)}
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:900px}
-th{background:#f8fafc;padding:9px 12px;text-align:left;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid #e2e8f0;white-space:nowrap}
-td{padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;vertical-align:middle}
-tr:hover td{background:#fafbfc}
+th{background:var(--n-50);padding:9px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--n-500);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--n-200);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--n-100);font-size:13px;vertical-align:middle}
+tr:hover td{background:var(--n-50)}
 .td-c{text-align:center}
-.balance-mini{font-size:11px;color:#64748b;margin-top:2px}
-.balance-mini strong{color:var(--brand)}
+.balance-mini{font-size:11px;color:var(--n-500);margin-top:2px}
+.balance-mini strong{color:var(--brand-ink)}
 /* Modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center;display:none}
 .modal-overlay.open{display:flex}
-.modal{background:#fff;border-radius:16px;padding:28px;width:90%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal{background:var(--n-0);border-radius:16px;padding:28px;width:90%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
 .modal h3{font-size:17px;font-weight:800;margin-bottom:6px}
-.modal p{font-size:13px;color:#64748b;margin-bottom:16px;line-height:1.6}
-.modal label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px}
-.modal textarea{width:100%;padding:8px 10px;border:1.5px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical;min-height:80px;margin-bottom:14px}
+.modal p{font-size:13px;color:var(--n-500);margin-bottom:16px;line-height:1.6}
+.modal label{display:block;font-size:12px;font-weight:600;color:var(--n-700);margin-bottom:5px}
+.modal textarea{width:100%;padding:8px 10px;border:1.5px solid var(--n-300);border-radius:8px;font-size:13px;font-family:inherit;resize:vertical;min-height:80px;margin-bottom:14px}
 .modal textarea:focus{outline:none;border-color:var(--brand)}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end}
 #toast{position:fixed;bottom:24px;right:24px;z-index:999;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;display:none;box-shadow:0 4px 20px rgba(0,0,0,.15)}
-#toast.ok{background:#dcfce7;color:#166534}
-#toast.err{background:#fee2e2;color:#991b1b}
+#toast.ok{background:var(--green-bg);color:var(--green-ink)}
+#toast.err{background:var(--red-bg);color:var(--red-ink)}
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
@@ -255,8 +255,8 @@ tr:hover td{background:#fafbfc}
   <!-- Link solicitud pública -->
   <div class="card" style="padding:14px 20px;margin-bottom:20px;">
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-      <span style="font-size:13px;color:#64748b;">🔗 Link para empleados:</span>
-      <code style="background:#f1f5f9;padding:4px 10px;border-radius:6px;font-size:13px;">solicitar.php</code>
+      <span style="font-size:13px;color:var(--n-500);">🔗 Link para empleados:</span>
+      <code style="background:var(--n-100);padding:4px 10px;border-radius:6px;font-size:13px;">solicitar.php</code>
       <a href="../solicitar.php" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Abrir formulario ↗</a>
     </div>
   </div>
@@ -316,7 +316,7 @@ tr:hover td{background:#fafbfc}
                 <strong><?= $nombre ?></strong><br>
                 <span style="font-size:11px;color:var(--muted);"><?= h($inc['numero_empleado']) ?></span>
               </td>
-              <td style="font-size:12px;color:#64748b;"><?= h($inc['departamento'] ?? '—') ?></td>
+              <td style="font-size:12px;color:var(--n-500);"><?= h($inc['departamento'] ?? '—') ?></td>
               <td><?= tbadge($inc['tipo'], $TIPOS) ?></td>
               <td>
                 <?= fd($inc['fecha_inicio']) ?><br>
@@ -329,10 +329,10 @@ tr:hover td{background:#fafbfc}
                 </span>
                 <div class="balance-mini"><?= $bal['anos'] ?> año(s) antigüedad</div>
               </td>
-              <td style="max-width:200px;font-size:12px;color:#475569;">
-                <?= $inc['descripcion'] ? h(mb_substr($inc['descripcion'], 0, 80)) : '<span style="color:#cbd5e1">—</span>' ?>
+              <td style="max-width:200px;font-size:12px;color:var(--n-600);">
+                <?= $inc['descripcion'] ? h(mb_substr($inc['descripcion'], 0, 80)) : '<span style="color:var(--n-300)">—</span>' ?>
                 <?php if ($inc['notas_admin']): ?>
-                  <div style="margin-top:3px;padding:3px 6px;background:#f1f5f9;border-radius:4px;font-size:11px;color:#64748b;">
+                  <div style="margin-top:3px;padding:3px 6px;background:var(--n-100);border-radius:4px;font-size:11px;color:var(--n-500);">
                     Admin: <?= h(mb_substr($inc['notas_admin'], 0, 60)) ?>
                   </div>
                 <?php endif ?>

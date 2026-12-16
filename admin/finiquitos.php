@@ -318,47 +318,47 @@ if ($view === 'list') {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finiquitos – Sharclean Admin</title>
 <style>
-:root{--primary:var(--brand);--primary-dark:var(--brand-hover);--danger:#DC2626;--success:#16A34A;--warn:#D97706;--gray:#64748B;--light:#F8FAFC;--border:#E2E8F0;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,.1)}
+:root{--primary:var(--brand);--primary-dark:var(--brand-hover);--danger:var(--red);--success:var(--green);--warn:var(--amber);--gray:var(--n-500);--light:var(--n-50);--radius:8px;--shadow:0 1px 3px rgba(0,0,0,.1)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px}
+body{font-family:system-ui,sans-serif;background:var(--n-100);color:var(--n-800);font-size:14px}
 .container{max-width:1200px;margin:24px auto;padding:0 16px}
 .card{padding:20px;margin-bottom:20px}
-.card-title{font-size:16px;font-weight:600;margin-bottom:16px;color:#0f172a}
+.card-title{font-size:16px;font-weight:600;margin-bottom:16px;color:var(--n-900)}
 
 .btn:disabled{opacity:.5;cursor:not-allowed}
 table{width:100%;border-collapse:collapse}
-th{background:#f8fafc;padding:10px 12px;text-align:left;font-size:12px;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border)}
+th{background:var(--n-50);padding:10px 12px;text-align:left;font-size:12px;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border)}
 td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
 tr:last-child td{border-bottom:none}
-tr:hover td{background:#fafbfc}
+tr:hover td{background:var(--n-50)}
 
-.badge-gray{background:#f1f5f9;color:var(--gray)}.badge-blue{background:#eff6ff;color:#1d4ed8}.badge-green{background:#f0fdf4;color:#15803d}
-.badge-fin{background:#eff6ff;color:#1d4ed8}.badge-liq{background:#fef3c7;color:#92400e}
+.badge-gray{background:var(--n-100);color:var(--gray)}.badge-blue{background:var(--blue-bg);color:var(--blue-ink)}.badge-green{background:var(--green-bg);color:var(--green-ink)}
+.badge-fin{background:var(--blue-bg);color:var(--blue-ink)}.badge-liq{background:var(--amber-bg);color:var(--amber-ink)}
 .form-row{display:grid;gap:14px;margin-bottom:14px}
 .form-row.cols-2{grid-template-columns:1fr 1fr}
 .form-row.cols-3{grid-template-columns:1fr 1fr 1fr}
 .form-row.cols-4{grid-template-columns:1fr 1fr 1fr 1fr}
-label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px}
-input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:#fff;color:#1e293b}
+label{display:block;font-size:12px;font-weight:600;color:var(--n-600);margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--n-0);color:var(--n-800)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px var(--brand-soft)}
 textarea{resize:vertical;min-height:80px}
 .hint{font-size:11px;color:var(--gray);margin-top:3px}
 
-.preview-box{background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.preview-box{background:var(--n-50);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 .salary-info{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px}
-.salary-stat{text-align:center;background:#fff;border:1px solid var(--border);border-radius:6px;padding:10px 16px;min-width:100px}
+.salary-stat{text-align:center;background:var(--n-0);border:1px solid var(--border);border-radius:6px;padding:10px 16px;min-width:100px}
 .salary-stat .val{font-size:18px;font-weight:700;color:var(--primary);display:block}
 .salary-stat .lbl{font-size:10px;color:var(--gray);text-transform:uppercase}
 .calc-table td{padding:6px 10px}
 .calc-table .subtotal td{border-top:2px solid var(--border);font-weight:600}
-.calc-table .total-row td{background:#eff6ff;font-size:16px;font-weight:700;color:var(--primary)}
+.calc-table .total-row td{background:var(--blue-bg);font-size:16px;font-weight:700;color:var(--primary)}
 .total-display{font-size:24px;font-weight:700;color:var(--success);text-align:right;margin-top:12px}
 .section-sep{border:none;border-top:2px solid var(--border);margin:16px 0}
-.tipo-fin{color:#1d4ed8;font-weight:600}.tipo-liq{color:#92400e;font-weight:600}
+.tipo-fin{color:var(--blue-ink);font-weight:600}.tipo-liq{color:var(--amber-ink);font-weight:600}
 /* ── Print styles ─────────────────────────────────────────── */
 @media print{
   .admin-header,.nav-links,.no-print,.btn{display:none!important}
-  body{background:#fff;color:#000;font-size:11pt}
+  body{background:var(--n-0);color:#000;font-size:11pt}
   .container{max-width:none;margin:0;padding:0}
   .card{border:none;box-shadow:none;padding:0;margin-bottom:0}
   .doc-header{text-align:center;margin-bottom:20px;border-bottom:2px solid #000;padding-bottom:12px}
@@ -441,7 +441,7 @@ textarea{resize:vertical;min-height:80px}
 
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
   <a href="finiquitos.php" class="btn btn-outline btn-sm">← Regresar</a>
-  <h2 style="font-size:18px;color:#0f172a">Nuevo Finiquito / Liquidación</h2>
+  <h2 style="font-size:18px;color:var(--n-900)">Nuevo Finiquito / Liquidación</h2>
 </div>
 
 <div class="card">
@@ -568,7 +568,7 @@ $tipoClass = $fin['tipo'] === 'liquidacion' ? 'tipo-liq' : 'tipo-fin';
 
 <!-- Modal pagar -->
 <div id="modalPagar" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:center;justify-content:center">
-  <div style="background:#fff;border-radius:8px;padding:24px;width:340px;box-shadow:0 10px 40px rgba(0,0,0,.2)">
+  <div style="background:var(--n-0);border-radius:8px;padding:24px;width:340px;box-shadow:0 10px 40px rgba(0,0,0,.2)">
     <h3 style="margin-bottom:12px">Registrar fecha de pago</h3>
     <label>Fecha de pago</label>
     <input type="date" id="fechaPagoInput" value="<?= date('Y-m-d') ?>" style="margin-bottom:16px">
@@ -581,8 +581,8 @@ $tipoClass = $fin['tipo'] === 'liquidacion' ? 'tipo-liq' : 'tipo-fin';
 
 <!-- Documento -->
 <div class="card" id="docFiniquito">
-  <div class="doc-header" style="text-align:center;margin-bottom:20px;border-bottom:2px solid #0f172a;padding-bottom:12px">
-    <div class="doc-company" style="font-size:20px;font-weight:700;color:#0f172a">SHARCLEAN SERVICIOS DE LIMPIEZA S.A. DE C.V.</div>
+  <div class="doc-header" style="text-align:center;margin-bottom:20px;border-bottom:2px solid var(--n-900);padding-bottom:12px">
+    <div class="doc-company" style="font-size:20px;font-weight:700;color:var(--n-900)">SHARCLEAN SERVICIOS DE LIMPIEZA S.A. DE C.V.</div>
     <div class="doc-title" style="font-size:16px;font-weight:600;margin:6px 0;color:var(--primary)"><?= $tipoLabel ?> DE RELACIÓN LABORAL</div>
     <div style="font-size:12px;color:var(--gray)">Folio: FIN-<?= str_pad($fin['id'], 5, '0', STR_PAD_LEFT) ?> &nbsp;|&nbsp; <?= $estLabel ?></div>
   </div>
@@ -590,31 +590,31 @@ $tipoClass = $fin['tipo'] === 'liquidacion' ? 'tipo-liq' : 'tipo-fin';
   <!-- Datos del trabajador -->
   <table style="width:100%;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:16px">
     <tr>
-      <td style="padding:7px 12px;font-weight:600;color:#475569;background:#f8fafc;width:160px;border-bottom:1px solid var(--border)">Trabajador</td>
+      <td style="padding:7px 12px;font-weight:600;color:var(--n-600);background:var(--n-50);width:160px;border-bottom:1px solid var(--border)">Trabajador</td>
       <td style="padding:7px 12px;border-bottom:1px solid var(--border)"><strong><?= htmlspecialchars(trim($fin['emp_nombre']), ENT_QUOTES) ?></strong></td>
-      <td style="padding:7px 12px;font-weight:600;color:#475569;background:#f8fafc;width:160px;border-bottom:1px solid var(--border)">Núm. Empleado</td>
+      <td style="padding:7px 12px;font-weight:600;color:var(--n-600);background:var(--n-50);width:160px;border-bottom:1px solid var(--border)">Núm. Empleado</td>
       <td style="padding:7px 12px;border-bottom:1px solid var(--border)"><?= htmlspecialchars($fin['numero_empleado']) ?></td>
     </tr>
     <tr>
-      <td style="padding:7px 12px;font-weight:600;color:#475569;background:#f8fafc;border-bottom:1px solid var(--border)">Puesto</td>
+      <td style="padding:7px 12px;font-weight:600;color:var(--n-600);background:var(--n-50);border-bottom:1px solid var(--border)">Puesto</td>
       <td style="padding:7px 12px;border-bottom:1px solid var(--border)"><?= htmlspecialchars($fin['puesto_nombre'] ?? '—') ?></td>
-      <td style="padding:7px 12px;font-weight:600;color:#475569;background:#f8fafc;border-bottom:1px solid var(--border)">Departamento</td>
+      <td style="padding:7px 12px;font-weight:600;color:var(--n-600);background:var(--n-50);border-bottom:1px solid var(--border)">Departamento</td>
       <td style="padding:7px 12px;border-bottom:1px solid var(--border)"><?= htmlspecialchars($fin['dept_nombre'] ?? '—') ?></td>
     </tr>
     <tr>
-      <td style="padding:7px 12px;font-weight:600;color:#475569;background:#f8fafc;border-bottom:1px solid var(--border)">RFC</td>
+      <td style="padding:7px 12px;font-weight:600;color:var(--n-600);background:var(--n-50);border-bottom:1px solid var(--border)">RFC</td>
       <td style="padding:7px 12px;border-bottom:1px solid var(--border)"><?= htmlspecialchars($fin['rfc'] ?? '—') ?></td>
-      <td style="padding:7px 12px;font-weight:600;color:#475569;background:#f8fafc;border-bottom:1px solid var(--border)">NSS (IMSS)</td>
+      <td style="padding:7px 12px;font-weight:600;color:var(--n-600);background:var(--n-50);border-bottom:1px solid var(--border)">NSS (IMSS)</td>
       <td style="padding:7px 12px;border-bottom:1px solid var(--border)"><?= htmlspecialchars($fin['nss'] ?? '—') ?></td>
     </tr>
     <tr>
-      <td style="padding:7px 12px;font-weight:600;color:#475569;background:#f8fafc;border-bottom:1px solid var(--border)">Fecha de ingreso</td>
+      <td style="padding:7px 12px;font-weight:600;color:var(--n-600);background:var(--n-50);border-bottom:1px solid var(--border)">Fecha de ingreso</td>
       <td style="padding:7px 12px;border-bottom:1px solid var(--border)"><?= fechaEsp($fin['fecha_termino'] ? $fin['fecha_termino'] : '—') ?></td>
-      <td style="padding:7px 12px;font-weight:600;color:#475569;background:#f8fafc;border-bottom:1px solid var(--border)">Fecha de término</td>
+      <td style="padding:7px 12px;font-weight:600;color:var(--n-600);background:var(--n-50);border-bottom:1px solid var(--border)">Fecha de término</td>
       <td style="padding:7px 12px;border-bottom:1px solid var(--border)"><?= fechaEsp($fin['fecha_termino']) ?></td>
     </tr>
     <tr>
-      <td style="padding:7px 12px;font-weight:600;color:#475569;background:#f8fafc">Motivo</td>
+      <td style="padding:7px 12px;font-weight:600;color:var(--n-600);background:var(--n-50)">Motivo</td>
       <td style="padding:7px 12px" colspan="3"><strong><?= htmlspecialchars($motivoLabels[$fin['motivo']] ?? $fin['motivo']) ?></strong></td>
     </tr>
   </table>
@@ -688,7 +688,7 @@ $tipoClass = $fin['tipo'] === 'liquidacion' ? 'tipo-liq' : 'tipo-fin';
   </table>
 
   <?php if (!empty($fin['notas'])): ?>
-  <div style="background:#f8fafc;border-left:4px solid var(--primary);padding:10px 14px;border-radius:0 6px 6px 0;margin-bottom:16px;font-size:13px">
+  <div style="background:var(--n-50);border-left:4px solid var(--primary);padding:10px 14px;border-radius:0 6px 6px 0;margin-bottom:16px;font-size:13px">
     <strong>Notas:</strong> <?= nl2br(htmlspecialchars($fin['notas'], ENT_QUOTES)) ?>
   </div>
   <?php endif ?>
@@ -708,7 +708,7 @@ $tipoClass = $fin['tipo'] === 'liquidacion' ? 'tipo-liq' : 'tipo-fin';
         ['Representante Legal', 'Sharclean S.A. de C.V.', 'Nombre y firma'],
     ];
     foreach ($firmas as $firma): ?>
-    <div style="border-top:1px solid #0f172a;padding-top:8px;font-size:11px">
+    <div style="border-top:1px solid var(--n-900);padding-top:8px;font-size:11px">
       <strong><?= $firma[0] ?></strong><br>
       <?= $firma[1] ?><br>
       <span style="color:var(--gray)"><?= $firma[2] ?></span>
@@ -790,7 +790,7 @@ function renderPreview(c, emp) {
   }
 
   const tbody = rows.map(r =>
-    `<tr><td>${r[0]}</td><td style="color:#64748b;font-size:12px">${r[1]}</td><td style="text-align:right;font-weight:600">${fmt(r[2])}</td></tr>`
+    `<tr><td>${r[0]}</td><td style="color:var(--n-500);font-size:12px">${r[1]}</td><td style="text-align:right;font-weight:600">${fmt(r[2])}</td></tr>`
   ).join('');
 
   document.getElementById('calcTable').innerHTML = `

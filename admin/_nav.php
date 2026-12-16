@@ -37,6 +37,7 @@ $_ico = [
     'logout'        => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
     'menu'          => '<path d="M3 6h18M3 12h18M3 18h18"/>',
     'collapse'      => '<path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/>',
+    'luna'          => '<path d="M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.6 6.6 0 0 0 10.6 10.6z"/>',
 ];
 $_svg = fn(string $k): string => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $_ico[$k] . '</svg>';
 
@@ -61,7 +62,11 @@ $_groups = [
 ];
 ?>
 <style>:root{--brand:<?= $_brand ?>}</style>
-<script>try{if(localStorage.getItem('sb-collapsed')==='1')document.documentElement.classList.add('sb-collapsed')}catch(e){}</script>
+<script>try{if(localStorage.getItem('sb-collapsed')==='1')document.documentElement.classList.add('sb-collapsed')}catch(e){}
+/* Tema: el elegido en este navegador o, si no hay, el del sistema */
+(function(){var t=null;try{t=localStorage.getItem('admin-tema')}catch(e){}
+if(t!=='claro'&&t!=='oscuro')t=matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro';
+document.documentElement.dataset.tema=t})();</script>
 
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 <script src="assets/a11y.js?v=<?= @filemtime(__DIR__ . '/assets/a11y.js') ?>" defer></script>
@@ -94,6 +99,9 @@ $_groups = [
   </nav>
 
   <div class="sb-foot">
+    <button type="button" class="sb-link sb-tema" id="tema-btn" aria-pressed="false" title="Modo oscuro">
+      <?= str_replace('<svg ', '<svg class="ico-luna" ', $_svg('luna')) ?><?= str_replace('<svg ', '<svg class="ico-sol" ', $_svg('vacaciones')) ?><span class="tema-txt">Modo oscuro</span>
+    </button>
     <form method="post" action="logout.php">
       <input type="hidden" name="csrf_token" value="<?= h(generateCsrfToken()) ?>">
       <button type="submit" class="sb-link sb-logout" title="Cerrar sesión"><?= $_svg('logout') ?><span>Cerrar sesión</span></button>
@@ -115,6 +123,25 @@ $_groups = [
 <script>
 (function () {
   const root = document.documentElement;
+  /* Modo oscuro: el botón refleja y guarda la elección */
+  const temaBtn = document.getElementById('tema-btn');
+  const pintarTema = () => {
+    const osc = root.dataset.tema === 'oscuro';
+    temaBtn.setAttribute('aria-pressed', osc ? 'true' : 'false');
+    temaBtn.title = osc ? 'Modo claro' : 'Modo oscuro';
+    temaBtn.querySelector('.tema-txt').textContent = osc ? 'Modo claro' : 'Modo oscuro';
+  };
+  pintarTema();
+  temaBtn.addEventListener('click', () => {
+    root.dataset.tema = root.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+    try { localStorage.setItem('admin-tema', root.dataset.tema); } catch (e) {}
+    pintarTema();
+  });
+  /* Sin elección guardada, sigue al sistema si cambia mientras la página está abierta */
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    let guardado = null; try { guardado = localStorage.getItem('admin-tema'); } catch (x) {}
+    if (!guardado) { root.dataset.tema = e.matches ? 'oscuro' : 'claro'; pintarTema(); }
+  });
   document.getElementById('sb-collapse').addEventListener('click', function () {
     const on = root.classList.toggle('sb-collapsed');
     try { localStorage.setItem('sb-collapsed', on ? '1' : '0'); } catch (e) {}

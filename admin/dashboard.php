@@ -110,7 +110,7 @@ if (hasPermiso('panel')) {
 <title>Dashboard – Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--n-100);color:var(--n-800);font-size:14px}
 a{color:inherit;text-decoration:none}
 
 /* Header */
@@ -121,17 +121,17 @@ a{color:inherit;text-decoration:none}
 
 /* KPI Grid */
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:28px}
-.kpi-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);position:relative;overflow:hidden}
+.kpi-card{background:var(--n-0);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);position:relative;overflow:hidden}
 .kpi-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--accent,var(--brand))}
 .kpi-val{font-size:32px;font-weight:800;color:var(--accent,var(--brand));line-height:1}
-.kpi-lbl{font-size:12px;color:#64748b;margin-top:6px}
+.kpi-lbl{font-size:12px;color:var(--n-500);margin-top:6px}
 .kpi-sub{font-size:11px;color:var(--muted);margin-top:3px}
 
 /* Alertas */
 .alertas{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
 .alerta{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;font-size:13px}
-.alerta-warn{background:#fef9c3;border:1px solid #fde68a;color:#854d0e}
-.alerta-info{background:#dbeafe;border:1px solid #bfdbfe;color:#1e40af}
+.alerta-warn{background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--amber-ink)}
+.alerta-info{background:var(--blue-bg);border:1px solid var(--blue-line);color:var(--blue-ink)}
 .alerta a{font-weight:700;text-decoration:underline;margin-left:8px}
 
 /* Dos columnas */
@@ -139,37 +139,37 @@ a{color:inherit;text-decoration:none}
 @media(max-width:700px){.two-col{grid-template-columns:1fr}}
 
 /* Cards tabla */
-.dash-card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
-.dash-card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f1f5f9}
+.dash-card{background:var(--n-0);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
+.dash-card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--n-100)}
 .dash-card-head h3{font-size:14px;font-weight:700}
-.dash-card-head a{font-size:12px;color:var(--brand)}
+.dash-card-head a{font-size:12px;color:var(--brand-ink)}
 
 /* Tabla compacta */
 .mini-table{width:100%;border-collapse:collapse}
-.mini-table td{padding:9px 14px;border-bottom:1px solid #f1f5f9;font-size:13px;vertical-align:middle}
+.mini-table td{padding:9px 14px;border-bottom:1px solid var(--n-100);font-size:13px;vertical-align:middle}
 .mini-table tr:last-child td{border-bottom:none}
-.mini-table tr:hover td{background:#f8fafc}
+.mini-table tr:hover td{background:var(--n-50)}
 .no-data{padding:28px;text-align:center;color:var(--muted);font-size:13px}
 
 /* Badges */
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
-.bg-green{background:#dcfce7;color:#15803d}
-.bg-blue{background:#dbeafe;color:#1d4ed8}
-.bg-yellow{background:#fef9c3;color:#854d0e}
-.bg-gray{background:#f1f5f9;color:#475569}
-.bg-red{background:#fee2e2;color:#b91c1c}
+.bg-green{background:var(--green-bg);color:var(--green-ink)}
+.bg-blue{background:var(--blue-bg);color:var(--blue-ink)}
+.bg-yellow{background:var(--amber-bg);color:var(--amber-ink)}
+.bg-gray{background:var(--n-100);color:var(--n-600)}
+.bg-red{background:var(--red-bg);color:var(--red-ink)}
 
 /* Departamentos */
-.dept-row{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #f1f5f9;font-size:13px}
+.dept-row{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--n-100);font-size:13px}
 .dept-row:last-child{border-bottom:none}
-.dept-bar-wrap{flex:1;margin:0 12px;height:6px;background:#e2e8f0;border-radius:3px}
+.dept-bar-wrap{flex:1;margin:0 12px;height:6px;background:var(--n-200);border-radius:3px}
 .dept-bar{height:6px;background:var(--brand);border-radius:3px}
 
 /* Nómina widget */
 .nom-widget{padding:18px}
 .nom-widget .nom-estado{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;margin-left:8px}
-.nom-widget .nom-monto{font-size:28px;font-weight:800;color:var(--brand);margin:10px 0 4px}
-.nom-widget .nom-meta{font-size:12px;color:#64748b}
+.nom-widget .nom-monto{font-size:28px;font-weight:800;color:var(--brand-ink);margin:10px 0 4px}
+.nom-widget .nom-meta{font-size:12px;color:var(--n-500)}
 
 /* Fecha */
 .dash-fecha{font-size:13px;color:var(--muted);margin-bottom:24px}
@@ -220,7 +220,7 @@ require __DIR__ . '/_nav.php';
       <div class="kpi-lbl">Empleados activos</div>
       <div class="kpi-sub"><?= $emp_total ?> en plantilla total</div>
     </div>
-    <div class="kpi-card" style="--accent:#16a34a">
+    <div class="kpi-card" style="--accent:var(--green)">
       <div class="kpi-val"><?= $emp_nuevos ?></div>
       <div class="kpi-lbl">Ingresos este mes</div>
       <div class="kpi-sub"><?= $emp_bajas ?> baja(s) total</div>
@@ -228,7 +228,7 @@ require __DIR__ . '/_nav.php';
     <?php endif ?>
 
     <?php if (hasPermiso('asistencia')): ?>
-    <div class="kpi-card" style="--accent:#7c3aed">
+    <div class="kpi-card" style="--accent:var(--purple)">
       <div class="kpi-val"><?= $asis_presentes ?></div>
       <div class="kpi-lbl">Presentes hoy</div>
       <div class="kpi-sub"><?= $asis_faltas ?> falta(s) · <?= $asis_retardos ?> retardo(s)</div>
@@ -244,7 +244,7 @@ require __DIR__ . '/_nav.php';
     <?php endif ?>
 
     <?php if (hasPermiso('vacaciones')): ?>
-    <div class="kpi-card" style="--accent:<?= $inc_pendientes > 0 ? '#d97706' : '#94a3b8' ?>">
+    <div class="kpi-card" style="--accent:<?= $inc_pendientes > 0 ? 'var(--amber)' : 'var(--n-400)' ?>">
       <div class="kpi-val"><?= $inc_pendientes ?></div>
       <div class="kpi-lbl">Solicitudes pendientes</div>
       <div class="kpi-sub">Vacaciones y permisos</div>
@@ -269,28 +269,28 @@ require __DIR__ . '/_nav.php';
       ?>
       <div style="padding:18px">
         <div style="display:flex;justify-content:space-between;margin-bottom:10px">
-          <span style="font-size:13px;color:#64748b">Asistencia</span>
-          <span style="font-size:13px;font-weight:700;color:var(--brand)"><?= $pct ?>%</span>
+          <span style="font-size:13px;color:var(--n-500)">Asistencia</span>
+          <span style="font-size:13px;font-weight:700;color:var(--brand-ink)"><?= $pct ?>%</span>
         </div>
-        <div style="height:8px;background:#e2e8f0;border-radius:4px;margin-bottom:18px">
+        <div style="height:8px;background:var(--n-200);border-radius:4px;margin-bottom:18px">
           <div style="height:8px;background:var(--brand);border-radius:4px;width:<?= $pct ?>%"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div style="text-align:center;padding:12px;background:#f8fafc;border-radius:8px">
-            <div style="font-size:22px;font-weight:800;color:#16a34a"><?= $asis_presentes ?></div>
-            <div style="font-size:11px;color:#64748b;margin-top:2px">Presentes</div>
+          <div style="text-align:center;padding:12px;background:var(--n-50);border-radius:8px">
+            <div style="font-size:22px;font-weight:800;color:var(--green)"><?= $asis_presentes ?></div>
+            <div style="font-size:11px;color:var(--n-500);margin-top:2px">Presentes</div>
           </div>
-          <div style="text-align:center;padding:12px;background:#f8fafc;border-radius:8px">
-            <div style="font-size:22px;font-weight:800;color:#dc2626"><?= $asis_faltas ?></div>
-            <div style="font-size:11px;color:#64748b;margin-top:2px">Faltas</div>
+          <div style="text-align:center;padding:12px;background:var(--n-50);border-radius:8px">
+            <div style="font-size:22px;font-weight:800;color:var(--red)"><?= $asis_faltas ?></div>
+            <div style="font-size:11px;color:var(--n-500);margin-top:2px">Faltas</div>
           </div>
-          <div style="text-align:center;padding:12px;background:#f8fafc;border-radius:8px">
-            <div style="font-size:22px;font-weight:800;color:#d97706"><?= $asis_retardos ?></div>
-            <div style="font-size:11px;color:#64748b;margin-top:2px">Retardos</div>
+          <div style="text-align:center;padding:12px;background:var(--n-50);border-radius:8px">
+            <div style="font-size:22px;font-weight:800;color:var(--amber)"><?= $asis_retardos ?></div>
+            <div style="font-size:11px;color:var(--n-500);margin-top:2px">Retardos</div>
           </div>
-          <div style="text-align:center;padding:12px;background:#f8fafc;border-radius:8px">
-            <div style="font-size:22px;font-weight:800;color:#7c3aed"><?= number_format($asis_he,1) ?></div>
-            <div style="font-size:11px;color:#64748b;margin-top:2px">Hrs Extra</div>
+          <div style="text-align:center;padding:12px;background:var(--n-50);border-radius:8px">
+            <div style="font-size:22px;font-weight:800;color:var(--purple)"><?= number_format($asis_he,1) ?></div>
+            <div style="font-size:11px;color:var(--n-500);margin-top:2px">Hrs Extra</div>
           </div>
         </div>
       </div>
@@ -306,7 +306,7 @@ require __DIR__ . '/_nav.php';
       <?php if ($nom_vigente): ?>
       <div class="nom-widget">
         <div style="display:flex;align-items:center">
-          <span style="font-size:13px;color:#64748b"><?= ucfirst(h($nom_vigente['tipo'])) ?> vigente</span>
+          <span style="font-size:13px;color:var(--n-500)"><?= ucfirst(h($nom_vigente['tipo'])) ?> vigente</span>
           <?php
           $badgeCls = match($nom_vigente['estado']) {
               'calculado' => 'bg-blue', 'cerrado' => 'bg-green', default => 'bg-yellow'
@@ -328,7 +328,7 @@ require __DIR__ . '/_nav.php';
           <?= ucfirst(h($nom_ultimo['tipo'])) ?> ·
           <?= h($nom_ultimo['fecha_inicio']) ?> al <?= h($nom_ultimo['fecha_fin']) ?>
         </div>
-        <a href="nomina.php" style="display:inline-block;margin-top:14px;font-size:13px;color:var(--brand);font-weight:600">+ Abrir nuevo período</a>
+        <a href="nomina.php" style="display:inline-block;margin-top:14px;font-size:13px;color:var(--brand-ink);font-weight:600">+ Abrir nuevo período</a>
       </div>
       <?php else: ?>
       <div class="no-data">Sin períodos de nómina registrados.</div>
@@ -355,7 +355,7 @@ require __DIR__ . '/_nav.php';
         <div class="dept-bar-wrap">
           <div class="dept-bar" style="width:<?= round($d['total'] * 100 / $max) ?>%"></div>
         </div>
-        <span style="font-weight:700;color:var(--brand);min-width:28px;text-align:right"><?= $d['total'] ?></span>
+        <span style="font-weight:700;color:var(--brand-ink);min-width:28px;text-align:right"><?= $d['total'] ?></span>
       </div>
       <?php endforeach ?>
     </div>
@@ -384,7 +384,7 @@ require __DIR__ . '/_nav.php';
               <div style="font-weight:600"><?= h($s['empleado']) ?></div>
               <div style="font-size:11px;color:var(--muted)"><?= h($tipo_label) ?> · <?= $s['dias'] ?> día(s)</div>
             </td>
-            <td style="text-align:right;white-space:nowrap;font-size:12px;color:#64748b">
+            <td style="text-align:right;white-space:nowrap;font-size:12px;color:var(--n-500)">
               <?= date('d/m/Y', strtotime($s['fecha_inicio'])) ?>
             </td>
           </tr>

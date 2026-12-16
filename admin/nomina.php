@@ -13,20 +13,20 @@ function fetchAll($r): array    { $a = []; if ($r) while ($row = $r->fetch_assoc
 
 function nbadge(string $s): string {
     $m = [
-        'borrador' => ['#fef9c3','#854d0e','Borrador'],
-        'cerrado'  => ['#dbeafe','#1d4ed8','Cerrado'],
-        'pagado'   => ['#dcfce7','#166534','Pagado'],
+        'borrador' => ['var(--amber-bg)','var(--amber-ink)','Borrador'],
+        'cerrado'  => ['var(--blue-bg)','var(--blue-ink)','Cerrado'],
+        'pagado'   => ['var(--green-bg)','var(--green-ink)','Pagado'],
     ];
-    [$bg, $c, $l] = $m[$s] ?? ['#f1f5f9','#64748b', $s];
+    [$bg, $c, $l] = $m[$s] ?? ['var(--n-100)','var(--n-500)', $s];
     return "<span style='display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;background:$bg;color:$c;'>$l</span>";
 }
 function lbadge(string $s): string {
     $m = [
-        'calculado' => ['#f1f5f9','#64748b','Calculado'],
-        'revisado'  => ['#fef9c3','#854d0e','Revisado'],
-        'pagado'    => ['#dcfce7','#166534','Pagado'],
+        'calculado' => ['var(--n-100)','var(--n-500)','Calculado'],
+        'revisado'  => ['var(--amber-bg)','var(--amber-ink)','Revisado'],
+        'pagado'    => ['var(--green-bg)','var(--green-ink)','Pagado'],
     ];
-    [$bg, $c, $l] = $m[$s] ?? ['#f1f5f9','#64748b', $s];
+    [$bg, $c, $l] = $m[$s] ?? ['var(--n-100)','var(--n-500)', $s];
     return "<span style='display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;background:$bg;color:$c;'>$l</span>";
 }
 
@@ -488,7 +488,7 @@ $editable = ($periodo && $periodo['estado'] === 'borrador');
 <title>Nómina – Sharclean Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,Arial,sans-serif;font-size:14px;background:#f4f7fb;color:#1e293b}
+body{font-family:system-ui,Arial,sans-serif;font-size:14px;background:var(--n-50);color:var(--n-800)}
 a{color:inherit;text-decoration:none}
 
 /* Header */
@@ -499,56 +499,56 @@ a{color:inherit;text-decoration:none}
 /* Buttons */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
 
-.btn-warn{background:#d97706;color:#fff}.btn-warn:hover{background:#b45309}
+.btn-warn{background:var(--amber);color:#fff}.btn-warn:hover{background:var(--amber-ink)}
 
 /* Cards */
-.card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:20px;margin-bottom:20px}
+.card{background:var(--n-0);border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:20px;margin-bottom:20px}
 .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
 .card-title{font-size:16px;font-weight:700}
 
 /* Stats */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:20px}
-.stat-box{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);text-align:center}
-.stat-val{font-size:22px;font-weight:800;color:var(--brand);line-height:1.2}
-.stat-val.green{color:#16a34a}.stat-val.red{color:#dc2626}
-.stat-lbl{font-size:11px;color:#64748b;margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat-box{background:var(--n-0);border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);text-align:center}
+.stat-val{font-size:22px;font-weight:800;color:var(--brand-ink);line-height:1.2}
+.stat-val.green{color:var(--green)}.stat-val.red{color:var(--red)}
+.stat-lbl{font-size:11px;color:var(--n-500);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 
 /* Table */
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:900px}
-th{background:#f8fafc;padding:9px 10px;text-align:left;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid #e2e8f0;white-space:nowrap}
-td{padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:13px;vertical-align:middle}
-tr:hover td{background:#f8fafc}
+th{background:var(--n-50);padding:9px 10px;text-align:left;font-size:11px;font-weight:700;color:var(--n-500);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--n-200);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--n-100);font-size:13px;vertical-align:middle}
+tr:hover td{background:var(--n-50)}
 .td-r{text-align:right}
 .td-c{text-align:center}
 .td-money{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.td-neto{text-align:right;font-weight:800;color:var(--brand);font-size:14px}
-.tfoot-row td{background:#f0f9ff;font-weight:700;border-top:2px solid #bae6fd;font-size:13px}
+.td-neto{text-align:right;font-weight:800;color:var(--brand-ink);font-size:14px}
+.tfoot-row td{background:var(--blue-bg);font-weight:700;border-top:2px solid var(--blue-line);font-size:13px}
 
 /* Form */
 .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
-label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px}
-.inp{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit}
+label{display:block;font-size:12px;font-weight:600;color:var(--n-700);margin-bottom:5px}
+.inp{width:100%;padding:8px 10px;border:1px solid var(--n-300);border-radius:8px;font-size:13px;font-family:inherit}
 .inp:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
-select.inp{cursor:pointer;background:#fff}
+select.inp{cursor:pointer;background:var(--n-0)}
 
 /* Edit panel */
-.edit-panel{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:16px;margin-top:4px;display:none}
+.edit-panel{background:var(--blue-bg);border:1px solid var(--blue-line);border-radius:10px;padding:16px;margin-top:4px;display:none}
 .edit-panel.open{display:block}
 .edit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:12px}
-.edit-grid label{font-size:11px;color:#374151;font-weight:600;display:block;margin-bottom:3px}
+.edit-grid label{font-size:11px;color:var(--n-700);font-weight:600;display:block;margin-bottom:3px}
 .edit-grid .inp{padding:6px 8px;font-size:12px}
-.edit-sep{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin:10px 0 6px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
+.edit-sep{font-size:11px;font-weight:700;color:var(--n-500);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--n-200)}
 .edit-actions{display:flex;gap:8px;margin-top:10px}
 
 /* Toast */
 #toast{position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;display:none;max-width:320px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
-#toast.ok{background:#dcfce7;color:#166534}
-#toast.err{background:#fee2e2;color:#991b1b}
+#toast.ok{background:var(--green-bg);color:var(--green-ink)}
+#toast.err{background:var(--red-bg);color:var(--red-ink)}
 
 /* List view period cards */
-.periodo-row{display:grid;grid-template-columns:120px 180px 1fr 1fr 1fr 140px 130px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #f1f5f9}
-.periodo-row:hover{background:#f8fafc}
+.periodo-row{display:grid;grid-template-columns:120px 180px 1fr 1fr 1fr 140px 130px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--n-100)}
+.periodo-row:hover{background:var(--n-50)}
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
@@ -575,7 +575,7 @@ select.inp{cursor:pointer;background:#fff}
     </h2>
     <?= nbadge($periodo['estado']) ?>
     <?php if ($periodo['fecha_pago']): ?>
-      <span style="font-size:12px;color:#64748b;">Pago: <?= fd($periodo['fecha_pago']) ?></span>
+      <span style="font-size:12px;color:var(--n-500);">Pago: <?= fd($periodo['fecha_pago']) ?></span>
     <?php endif ?>
   </div>
 
@@ -622,7 +622,7 @@ select.inp{cursor:pointer;background:#fff}
       </a>
       <button class="btn btn-outline" onclick="window.print()">🖨 Imprimir</button>
       <?php if ($periodo['notas']): ?>
-        <span style="font-size:12px;color:#64748b;margin-left:4px;">📝 <?= h($periodo['notas']) ?></span>
+        <span style="font-size:12px;color:var(--n-500);margin-left:4px;">📝 <?= h($periodo['notas']) ?></span>
       <?php endif ?>
     </div>
   </div>
@@ -642,13 +642,13 @@ select.inp{cursor:pointer;background:#fff}
             <th class="td-r">Sueldo base</th>
             <th class="td-r">H.E. monto</th>
             <th class="td-r">Otras perc.</th>
-            <th class="td-r" style="background:#e0f2fe;">Total perc.</th>
+            <th class="td-r" style="background:var(--blue-bg);">Total perc.</th>
             <th class="td-r">IMSS</th>
             <th class="td-r">ISR</th>
             <th class="td-r">Desc.faltas</th>
             <th class="td-r">Otras ded.</th>
-            <th class="td-r" style="background:#fee2e2;">Total ded.</th>
-            <th class="td-r" style="background:#dcfce7;">NETO</th>
+            <th class="td-r" style="background:var(--red-bg);">Total ded.</th>
+            <th class="td-r" style="background:var(--green-bg);">NETO</th>
             <th class="td-c">Estado</th>
             <?php if ($editable): ?><th></th><?php endif ?>
           </tr>
@@ -659,20 +659,20 @@ select.inp{cursor:pointer;background:#fff}
             <tr id="row-<?= $l['id'] ?>">
               <td style="color:var(--muted);font-size:11px;"><?= h($l['numero_empleado'] ?? '') ?></td>
               <td><strong><?= $name ?></strong></td>
-              <td style="font-size:12px;color:#64748b;"><?= h($l['departamento'] ?? '—') ?></td>
+              <td style="font-size:12px;color:var(--n-500);"><?= h($l['departamento'] ?? '—') ?></td>
               <td class="td-money"><?= money($l['salario_diario']) ?></td>
               <td class="td-c"><?= number_format((float)$l['dias_pagados'],1) ?></td>
               <td class="td-c"><?= number_format((float)$l['horas_extra'],2) ?></td>
               <td class="td-money"><?= money($l['sueldo_base']) ?></td>
               <td class="td-money"><?= money($l['horas_extra_monto']) ?></td>
               <td class="td-money"><?= money((float)$l['prima_dominical']+(float)$l['bono_asistencia']+(float)$l['otras_percepciones']) ?></td>
-              <td class="td-money" style="background:#f0f9ff;"><?= money($l['total_percepciones']) ?></td>
+              <td class="td-money" style="background:var(--blue-bg);"><?= money($l['total_percepciones']) ?></td>
               <td class="td-money"><?= money($l['imss_obrero']) ?></td>
               <td class="td-money"><?= money($l['isr_retenido']) ?></td>
               <td class="td-money"><?= money($l['descuento_faltas']) ?></td>
               <td class="td-money"><?= money($l['otras_deducciones']) ?></td>
-              <td class="td-money" style="background:#fff5f5;"><?= money($l['total_deducciones']) ?></td>
-              <td class="td-neto" style="background:#f0fdf4;"><?= money($l['neto_pagar']) ?></td>
+              <td class="td-money" style="background:var(--red-bg);"><?= money($l['total_deducciones']) ?></td>
+              <td class="td-neto" style="background:var(--green-bg);"><?= money($l['neto_pagar']) ?></td>
               <td class="td-c"><?= lbadge($l['estado']) ?></td>
               <?php if ($editable): ?>
               <td>
@@ -739,7 +739,7 @@ select.inp{cursor:pointer;background:#fff}
       <span class="card-title">Nuevo período</span>
     </div>
 
-    <div id="formNew" style="display:none;border-top:1px solid #e2e8f0;padding-top:16px;margin-top:4px;">
+    <div id="formNew" style="display:none;border-top:1px solid var(--n-200);padding-top:16px;margin-top:4px;">
       <form id="createForm">
         <input type="hidden" name="action" value="crear_periodo">
         <input type="hidden" name="csrf_token" value="<?= h($token) ?>">
@@ -872,7 +872,7 @@ if (createForm) {
     } else {
       const m = document.getElementById('createMsg');
       m.style.display = 'block';
-      m.style.color = '#dc2626';
+      m.style.color = 'var(--red)';
       m.textContent = res.msg;
     }
   });

@@ -299,47 +299,47 @@ $ESTADO_BADGE = [
 <title>Reportes — Sharclean Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#1e293b;font-size:14px}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--n-50);color:var(--n-800);font-size:14px}
 a{color:inherit;text-decoration:none}
 .body{padding:24px;max-width:1400px;margin:0 auto}
 /* Tabs */
-.tabs{display:flex;gap:2px;border-bottom:2px solid #e2e8f0;margin-bottom:24px}
-.tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;font-family:inherit}
-.tab-btn.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
-.tab-btn:hover:not(.active){color:#1e293b;background:#f1f5f9;border-radius:6px 6px 0 0}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--n-200);margin-bottom:24px}
+.tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;color:var(--n-500);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;font-family:inherit}
+.tab-btn.active{color:var(--brand-ink);border-bottom-color:var(--brand);font-weight:600}
+.tab-btn:hover:not(.active){color:var(--n-800);background:var(--n-100);border-radius:6px 6px 0 0}
 /* Filtros */
 .filter-bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}
-.filter-bar label{font-size:12px;color:#64748b;display:flex;flex-direction:column;gap:4px}
-.filter-bar input,.filter-bar select{padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;background:#fff;font-family:inherit}
+.filter-bar label{font-size:12px;color:var(--n-500);display:flex;flex-direction:column;gap:4px}
+.filter-bar input,.filter-bar select{padding:7px 10px;border:1px solid var(--n-300);border-radius:6px;font-size:13px;background:var(--n-0);font-family:inherit}
 
 /* Stats */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
-.stat-card{background:#fff;border-radius:10px;padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.stat-card .val{font-size:28px;font-weight:800;color:var(--brand)}
-.stat-card .lbl{font-size:12px;color:#64748b;margin-top:2px}
+.stat-card{background:var(--n-0);border-radius:10px;padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat-card .val{font-size:28px;font-weight:800;color:var(--brand-ink)}
+.stat-card .lbl{font-size:12px;color:var(--n-500);margin-top:2px}
 /* Tabla */
-.tbl-wrap{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
-.tbl-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f1f5f9}
+.tbl-wrap{background:var(--n-0);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
+.tbl-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--n-100)}
 .tbl-head h3{font-size:15px;font-weight:700}
 table{width:100%;border-collapse:collapse}
-th{padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:#64748b;background:#f8fafc;border-bottom:1px solid #e2e8f0;white-space:nowrap}
-td{padding:10px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+th{padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:var(--n-500);background:var(--n-50);border-bottom:1px solid var(--n-200);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--n-100);vertical-align:middle}
 tr:last-child td{border-bottom:none}
-tr:hover td{background:#f8fafc}
+tr:hover td{background:var(--n-50)}
 .text-right{text-align:right}
 .text-num{font-variant-numeric:tabular-nums}
 /* Badges */
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
-.badge-green{background:#dcfce7;color:#15803d}
-.badge-red{background:#fee2e2;color:#b91c1c}
-.badge-yellow{background:#fef9c3;color:#854d0e}
-.badge-blue{background:#dbeafe;color:#1d4ed8}
-.badge-gray{background:#f1f5f9;color:#475569}
+.badge-green{background:var(--green-bg);color:var(--green-ink)}
+.badge-red{background:var(--red-bg);color:var(--red-ink)}
+.badge-yellow{background:var(--amber-bg);color:var(--amber-ink)}
+.badge-blue{background:var(--blue-bg);color:var(--blue-ink)}
+.badge-gray{background:var(--n-100);color:var(--n-600)}
 /* Resumen por departamento */
 .dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
-.dept-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.dept-card h4{font-size:13px;font-weight:700;margin-bottom:10px;color:#1e293b}
-.dept-card .row-stat{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid #f1f5f9}
+.dept-card{background:var(--n-0);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.dept-card h4{font-size:13px;font-weight:700;margin-bottom:10px;color:var(--n-800)}
+.dept-card .row-stat{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid var(--n-100)}
 .dept-card .row-stat:last-child{border:none;font-weight:700}
 .no-data{padding:48px;text-align:center;color:var(--muted);font-size:13px}
 </style>
@@ -397,18 +397,18 @@ tr:hover td{background:#f8fafc}
 
   <div class="stats-row">
     <div class="stat-card"><div class="val"><?= $hc_total ?></div><div class="lbl">Total empleados</div></div>
-    <div class="stat-card"><div class="val" style="color:#16a34a"><?= $hc_activos ?></div><div class="lbl">Activos</div></div>
-    <div class="stat-card"><div class="val" style="color:#d97706"><?= $hc_incid ?></div><div class="lbl">Con incidencia</div></div>
-    <div class="stat-card"><div class="val" style="color:#dc2626"><?= $hc_bajas ?></div><div class="lbl">Bajas definitivas</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--green)"><?= $hc_activos ?></div><div class="lbl">Activos</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--amber)"><?= $hc_incid ?></div><div class="lbl">Con incidencia</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--red)"><?= $hc_bajas ?></div><div class="lbl">Bajas definitivas</div></div>
   </div>
 
   <div class="dept-grid">
     <?php foreach ($hc_depts as $d): ?>
     <div class="dept-card">
       <h4><?= h($d['departamento']) ?></h4>
-      <div class="row-stat"><span>Activos</span><span style="color:#16a34a;font-weight:700"><?= $d['activos'] ?></span></div>
-      <div class="row-stat"><span>Con incidencia</span><span style="color:#d97706"><?= $d['con_incidencia'] ?></span></div>
-      <div class="row-stat"><span>Bajas</span><span style="color:#dc2626"><?= $d['bajas'] ?></span></div>
+      <div class="row-stat"><span>Activos</span><span style="color:var(--green);font-weight:700"><?= $d['activos'] ?></span></div>
+      <div class="row-stat"><span>Con incidencia</span><span style="color:var(--amber)"><?= $d['con_incidencia'] ?></span></div>
+      <div class="row-stat"><span>Bajas</span><span style="color:var(--red)"><?= $d['bajas'] ?></span></div>
       <div class="row-stat"><span>Total</span><span><?= $d['total'] ?></span></div>
     </div>
     <?php endforeach ?>
@@ -463,9 +463,9 @@ tr:hover td{background:#f8fafc}
   ?>
   <div class="stats-row">
     <div class="stat-card"><div class="val"><?= $tot_pres ?></div><div class="lbl">Registros presentes</div></div>
-    <div class="stat-card"><div class="val" style="color:#dc2626"><?= $tot_falt ?></div><div class="lbl">Faltas</div></div>
-    <div class="stat-card"><div class="val" style="color:#d97706"><?= $tot_ret ?></div><div class="lbl">Retardos</div></div>
-    <div class="stat-card"><div class="val" style="color:#7c3aed"><?= number_format((float)$tot_he,1) ?></div><div class="lbl">Horas extra</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--red)"><?= $tot_falt ?></div><div class="lbl">Faltas</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--amber)"><?= $tot_ret ?></div><div class="lbl">Retardos</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--purple)"><?= number_format((float)$tot_he,1) ?></div><div class="lbl">Horas extra</div></div>
   </div>
 
   <div class="tbl-wrap">
@@ -489,10 +489,10 @@ tr:hover td{background:#f8fafc}
           <td><?= h($r['empleado']) ?></td>
           <td><?= h($r['departamento']) ?></td>
           <td class="text-right text-num"><?= $r['presentes'] ?></td>
-          <td class="text-right text-num <?= $r['faltas']>0?'style="color:#dc2626;font-weight:700"':'' ?>"><?= $r['faltas'] ?></td>
+          <td class="text-right text-num <?= $r['faltas']>0?'style="color:var(--red);font-weight:700"':'' ?>"><?= $r['faltas'] ?></td>
           <td class="text-right text-num"><?= $r['vacaciones'] ?></td>
           <td class="text-right text-num"><?= $r['incapacidades'] ?></td>
-          <td class="text-right text-num <?= $r['retardos']>0?'style="color:#d97706"':'' ?>"><?= $r['retardos'] ?></td>
+          <td class="text-right text-num <?= $r['retardos']>0?'style="color:var(--amber)"':'' ?>"><?= $r['retardos'] ?></td>
           <td class="text-right text-num"><?= number_format((float)$r['horas_extra'],1) ?></td>
         </tr>
       <?php endforeach ?>
@@ -515,8 +515,8 @@ tr:hover td{background:#f8fafc}
   <div class="stats-row">
     <div class="stat-card"><div class="val"><?= count($nom_rows) ?></div><div class="lbl">Períodos en rango</div></div>
     <div class="stat-card"><div class="val"><?= money($nom_percepciones) ?></div><div class="lbl">Total percepciones</div></div>
-    <div class="stat-card"><div class="val" style="color:#dc2626"><?= money($nom_deducciones) ?></div><div class="lbl">Total deducciones</div></div>
-    <div class="stat-card"><div class="val" style="color:#16a34a"><?= money($nom_neto) ?></div><div class="lbl">Total neto pagado</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--red)"><?= money($nom_deducciones) ?></div><div class="lbl">Total deducciones</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--green)"><?= money($nom_neto) ?></div><div class="lbl">Total neto pagado</div></div>
   </div>
 
   <div class="tbl-wrap">
@@ -549,11 +549,11 @@ tr:hover td{background:#f8fafc}
       <?php endforeach ?>
       </tbody>
       <tfoot>
-        <tr style="background:#f8fafc;font-weight:700">
-          <td colspan="6" style="padding:10px 14px;color:#64748b;font-size:12px">TOTALES</td>
+        <tr style="background:var(--n-50);font-weight:700">
+          <td colspan="6" style="padding:10px 14px;color:var(--n-500);font-size:12px">TOTALES</td>
           <td class="text-right text-num" style="padding:10px 14px"><?= money($nom_percepciones) ?></td>
           <td class="text-right text-num" style="padding:10px 14px"><?= money($nom_deducciones) ?></td>
-          <td class="text-right text-num" style="padding:10px 14px;color:#16a34a"><?= money($nom_neto) ?></td>
+          <td class="text-right text-num" style="padding:10px 14px;color:var(--green)"><?= money($nom_neto) ?></td>
         </tr>
       </tfoot>
     </table>
@@ -589,9 +589,9 @@ tr:hover td{background:#f8fafc}
 
   <div class="stats-row">
     <div class="stat-card"><div class="val"><?= count($inc_rows) ?></div><div class="lbl">Total incidencias</div></div>
-    <div class="stat-card"><div class="val" style="color:#d97706"><?= $inc_pend ?></div><div class="lbl">Pendientes</div></div>
-    <div class="stat-card"><div class="val" style="color:#16a34a"><?= $inc_apro ?></div><div class="lbl">Aprobadas</div></div>
-    <div class="stat-card"><div class="val" style="color:#dc2626"><?= $inc_rech ?></div><div class="lbl">Rechazadas</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--amber)"><?= $inc_pend ?></div><div class="lbl">Pendientes</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--green)"><?= $inc_apro ?></div><div class="lbl">Aprobadas</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--red)"><?= $inc_rech ?></div><div class="lbl">Rechazadas</div></div>
   </div>
 
   <div class="tbl-wrap">

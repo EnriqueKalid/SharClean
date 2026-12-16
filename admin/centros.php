@@ -125,37 +125,37 @@ body{font-size:14px}
 a{color:inherit;text-decoration:none}
 .body{padding:28px;max-width:1000px;margin:0 auto}
 .head-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-.head-row p{color:#64748b;font-size:13px;flex:1;min-width:240px}
+.head-row p{color:var(--n-500);font-size:13px;flex:1;min-width:240px}
 .card{margin-bottom:18px;overflow:hidden}
-.card-head{padding:14px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--n-100);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .card-head h2{font-size:14px;font-weight:700}
 .card-head span{font-size:12px;color:var(--muted)}
-.row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #f1f5f9}
+.row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--n-100)}
 .row.off{opacity:.55}
 .row-main{flex:1;min-width:0}
 .row-main strong{font-weight:600}
 .row-main small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-.uses{font-size:12px;color:#64748b;white-space:nowrap}
+.uses{font-size:12px;color:var(--n-500);white-space:nowrap}
 details.edit summary{list-style:none;cursor:pointer}
 details.edit summary::-webkit-details-marker{display:none}
-.edit-form{display:grid;grid-template-columns:2fr 1fr;gap:12px;padding:14px 18px;background:#f8fafc;border-bottom:1px solid #f1f5f9}
+.edit-form{display:grid;grid-template-columns:2fr 1fr;gap:12px;padding:14px 18px;background:var(--n-50);border-bottom:1px solid var(--n-100)}
 .edit-form .full,.edit-form .foot{grid-column:1/-1}
 .edit-form .foot{display:flex;justify-content:flex-end}
-.edit-form label{display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.edit-form label{display:block;font-size:11px;font-weight:600;color:var(--n-500);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
 .edit-form label span{text-transform:none;letter-spacing:0;font-weight:400}
-.edit-form input{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:13px;background:#fff}
+.edit-form input{width:100%;padding:8px 10px;border:1px solid var(--n-300);border-radius:8px;font:inherit;font-size:13px;background:var(--n-0)}
 .edit-form input:focus,.asig-search:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .ubic-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ubic-row input{flex:1;min-width:200px}
 .hint{display:block;font-size:12px;color:var(--muted);margin-top:5px}
 .hint.err{color:var(--tone-danger)}
-.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:10px 18px 14px;background:#f8fafc;border-bottom:1px solid #f1f5f9}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:10px 18px 14px;background:var(--n-50);border-bottom:1px solid var(--n-100)}
 .b-warn{background:var(--tone-warning-bg);color:var(--tone-warning)}
-.asig{padding:14px 18px;background:#fff;border-bottom:1px solid #f1f5f9}
-.asig-search{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:13px;margin-bottom:10px}
-.asig-list{max-height:320px;overflow:auto;border:1px solid #f1f5f9;border-radius:8px}
-.asig-list label{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid #f8fafc;font-size:13px;cursor:pointer}
-.asig-list label:hover{background:#f8fafc}
+.asig{padding:14px 18px;background:var(--n-0);border-bottom:1px solid var(--n-100)}
+.asig-search{width:100%;padding:8px 10px;border:1px solid var(--n-300);border-radius:8px;font:inherit;font-size:13px;margin-bottom:10px}
+.asig-list{max-height:320px;overflow:auto;border:1px solid var(--n-100);border-radius:8px}
+.asig-list label{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--n-50);font-size:13px;cursor:pointer}
+.asig-list label:hover{background:var(--n-50)}
 .asig-list label[hidden]{display:none}
 .asig-list small{color:var(--muted);margin-left:auto;text-align:right}
 .asig-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}

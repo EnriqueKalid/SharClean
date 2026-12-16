@@ -184,30 +184,30 @@ $PERMISOS_LABELS = [
 <title>Usuarios – Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#1e293b;font-size:14px}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--n-50);color:var(--n-800);font-size:14px}
 a{color:inherit;text-decoration:none}
 .body{padding:24px;max-width:1100px;margin:0 auto}
 /* Tabs */
-.tabs{display:flex;gap:2px;border-bottom:2px solid #e2e8f0;margin-bottom:24px}
-.tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit}
-.tab-btn.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
-.tab-btn:hover:not(.active){color:#1e293b;background:#f1f5f9;border-radius:6px 6px 0 0}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--n-200);margin-bottom:24px}
+.tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;color:var(--n-500);border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit}
+.tab-btn.active{color:var(--brand-ink);border-bottom-color:var(--brand);font-weight:600}
+.tab-btn:hover:not(.active){color:var(--n-800);background:var(--n-100);border-radius:6px 6px 0 0}
 /* Cards */
-.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden;margin-bottom:20px}
-.card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f1f5f9}
+.card{background:var(--n-0);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden;margin-bottom:20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--n-100)}
 .card-head h3{font-size:15px;font-weight:700}
 /* Table */
 table{width:100%;border-collapse:collapse}
-th{padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:#64748b;background:#f8fafc;border-bottom:1px solid #e2e8f0;white-space:nowrap}
-td{padding:10px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+th{padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:var(--n-500);background:var(--n-50);border-bottom:1px solid var(--n-200);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--n-100);vertical-align:middle}
 tr:last-child td{border-bottom:none}
-tr:hover td{background:#f8fafc}
+tr:hover td{background:var(--n-50)}
 /* Form */
 .form-wrap{padding:24px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .field{margin-bottom:0}
-.field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
-.field input,.field select{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;font-family:inherit;background:#fff;transition:border-color .15s}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--n-600);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select{width:100%;padding:9px 12px;border:1px solid var(--n-300);border-radius:7px;font-size:14px;font-family:inherit;background:var(--n-0);transition:border-color .15s}
 .field input:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .field-hint{font-size:11px;color:var(--muted);margin-top:4px}
 .check-row{display:flex;align-items:center;gap:8px;margin-top:8px}
@@ -218,18 +218,18 @@ tr:hover td{background:#f8fafc}
 .btn-grp{display:flex;gap:6px;flex-wrap:wrap}
 /* Badges */
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
-.badge-green{background:#dcfce7;color:#15803d}
-.badge-gray{background:#f1f5f9;color:#475569}
-.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-green{background:var(--green-bg);color:var(--green-ink)}
+.badge-gray{background:var(--n-100);color:var(--n-600)}
+.badge-blue{background:var(--blue-bg);color:var(--blue-ink)}
 /* Permisos tags */
-.perm-tag{display:inline-block;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;padding:2px 7px;border-radius:5px;font-size:11px;margin:2px}
+.perm-tag{display:inline-block;background:var(--blue-bg);color:var(--blue-ink);border:1px solid var(--blue-line);padding:2px 7px;border-radius:5px;font-size:11px;margin:2px}
 /* Alerts */
 .alert{padding:12px 16px;border-radius:8px;margin-bottom:20px;font-size:13px}
 
 .no-data{padding:48px;text-align:center;color:var(--muted);font-size:13px}
-.me-badge{font-size:10px;background:#fef9c3;color:#854d0e;padding:1px 5px;border-radius:4px;margin-left:4px}
+.me-badge{font-size:10px;background:var(--amber-bg);color:var(--amber-ink);padding:1px 5px;border-radius:4px;margin-left:4px}
 .u-name{display:inline-flex;align-items:center;gap:10px}
-.u-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 30px;display:inline-grid;place-items:center;background:#e0f2fe;color:#0369a1;font-weight:700;font-size:12px;text-transform:uppercase}
+.u-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 30px;display:inline-grid;place-items:center;background:var(--blue-bg);color:var(--blue-ink);font-weight:700;font-size:12px;text-transform:uppercase}
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
@@ -363,7 +363,7 @@ require __DIR__ . '/_nav.php';
               <?= h($u['perfil']) ?>
             </span>
           </td>
-          <td style="font-size:12px;color:#64748b">
+          <td style="font-size:12px;color:var(--n-500)">
             <?= $u['ultimo_login'] ? date('d/m/Y H:i', strtotime($u['ultimo_login'])) : '—' ?>
           </td>
           <td>
@@ -429,7 +429,7 @@ require __DIR__ . '/_nav.php';
             <strong><?= h($p['nombre']) ?></strong><br>
             <span style="font-size:11px;color:var(--muted);font-family:monospace"><?= h($p['slug']) ?></span>
           </td>
-          <td style="font-size:13px;color:#64748b"><?= h($p['descripcion'] ?? '') ?></td>
+          <td style="font-size:13px;color:var(--n-500)"><?= h($p['descripcion'] ?? '') ?></td>
           <td>
             <?php foreach ($perms as $perm): ?>
             <span class="perm-tag"><?= h($PERMISOS_LABELS[$perm] ?? $perm) ?></span>

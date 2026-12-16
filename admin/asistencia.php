@@ -13,22 +13,22 @@ function fd(string $d): string { return $d ? date('d/m/Y', strtotime($d)) : '—
 
 function tbadge(string $tipo): string {
     $m = [
-        'normal'              => ['#dcfce7','#166534', 'Normal'],
-        'falta_justificada'   => ['#ffedd5','#9a3412', 'Falta Just.'],
-        'falta_injustificada' => ['#fee2e2','#991b1b', 'Falta Injust.'],
-        'vacaciones'          => ['#dbeafe','#1d4ed8', 'Vacaciones'],
-        'incapacidad'         => ['#f3e8ff','#7e22ce', 'Incapacidad'],
-        'permiso_goce'        => ['#ccfbf1','#0f766e', 'Permiso c/Goce'],
-        'permiso_sin_goce'    => ['#fef9c3','#854d0e', 'Permiso s/Goce'],
-        'descanso'            => ['#f1f5f9','#64748b', 'Descanso'],
-        'festivo'             => ['#f1f5f9','#94a3b8', 'Festivo'],
+        'normal'              => ['var(--green-bg)','var(--green-ink)', 'Normal'],
+        'falta_justificada'   => ['var(--orange-bg)','var(--orange-ink)', 'Falta Just.'],
+        'falta_injustificada' => ['var(--red-bg)','var(--red-ink)', 'Falta Injust.'],
+        'vacaciones'          => ['var(--blue-bg)','var(--blue-ink)', 'Vacaciones'],
+        'incapacidad'         => ['var(--purple-bg)','var(--purple-ink)', 'Incapacidad'],
+        'permiso_goce'        => ['var(--teal-bg)','var(--teal-ink)', 'Permiso c/Goce'],
+        'permiso_sin_goce'    => ['var(--amber-bg)','var(--amber-ink)', 'Permiso s/Goce'],
+        'descanso'            => ['var(--n-100)','var(--n-500)', 'Descanso'],
+        'festivo'             => ['var(--n-100)','var(--n-400)', 'Festivo'],
     ];
-    [$bg, $color, $label] = $m[$tipo] ?? ['#f1f5f9','#64748b', $tipo];
+    [$bg, $color, $label] = $m[$tipo] ?? ['var(--n-100)','var(--n-500)', $tipo];
     return "<span style='display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;background:$bg;color:$color;'>$label</span>";
 }
 function ibadge(string $estado): string {
-    $m = ['pendiente'=>['#fef9c3','#854d0e','Pendiente'],'aprobada'=>['#dcfce7','#166534','Aprobada'],'rechazada'=>['#fee2e2','#991b1b','Rechazada']];
-    [$bg,$c,$l] = $m[$estado] ?? ['#f1f5f9','#64748b',$estado];
+    $m = ['pendiente'=>['var(--amber-bg)','var(--amber-ink)','Pendiente'],'aprobada'=>['var(--green-bg)','var(--green-ink)','Aprobada'],'rechazada'=>['var(--red-bg)','var(--red-ink)','Rechazada']];
+    [$bg,$c,$l] = $m[$estado] ?? ['var(--n-100)','var(--n-500)',$estado];
     return "<span style='display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;background:$bg;color:$c;'>$l</span>";
 }
 function fetchAll($result): array {
@@ -244,40 +244,40 @@ $nextMes    = date('Y-m', strtotime($mes_ini . ' +1 month'));
 <title>Asistencia – Sharclean Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--n-100);color:var(--n-800);font-size:14px;}
 a{color:inherit;text-decoration:none;}
 .body{max-width:1500px;margin:0 auto;padding:20px 16px;}
 /* Stats */
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;}
 .stat{padding:16px 20px}
-.stat-val{font-size:28px;font-weight:800;color:var(--brand);}
-.stat-lbl{font-size:12px;color:#64748b;margin-top:3px;}
+.stat-val{font-size:28px;font-weight:800;color:var(--brand-ink);}
+.stat-lbl{font-size:12px;color:var(--n-500);margin-top:3px;}
 /* Tabs */
 .tabs{display:flex;gap:6px;margin-bottom:16px;}
-.tab-link{padding:8px 18px;border-radius:8px;color:#64748b;background:#fff;border:1px solid #e2e8f0;font-weight:500;font-size:13px;}
-.tab-link:hover{border-color:var(--brand);color:var(--brand);}
+.tab-link{padding:8px 18px;border-radius:8px;color:var(--n-500);background:var(--n-0);border:1px solid var(--n-200);font-weight:500;font-size:13px;}
+.tab-link:hover{border-color:var(--brand);color:var(--brand-ink);}
 .tab-link.active{background:var(--brand);color:#fff;border-color:var(--brand);}
 /* Cards */
-.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.07);overflow:hidden;margin-bottom:16px;}
-.card-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap;gap:8px;}
+.card{background:var(--n-0);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.07);overflow:hidden;margin-bottom:16px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--n-100);flex-wrap:wrap;gap:8px;}
 .card-header h2{font-size:14px;font-weight:700;}
 /* Nav fecha */
 .date-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.date-nav a:not(.btn),.date-nav input{height:var(--ctl-h-sm);padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);font-size:13px;background:#fff;cursor:pointer;}
-.date-nav a:not(.btn){color:#475569;}
-.date-nav a:not(.btn):hover{border-color:var(--brand);color:var(--brand);}
+.date-nav a:not(.btn),.date-nav input{height:var(--ctl-h-sm);padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);font-size:13px;background:var(--n-0);cursor:pointer;}
+.date-nav a:not(.btn){color:var(--n-600);}
+.date-nav a:not(.btn):hover{border-color:var(--brand);color:var(--brand-ink);}
 /* Filtros */
-.filter-bar{display:flex;gap:8px;align-items:center;padding:10px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;}
-.filter-bar select{padding:5px 8px;border-radius:5px;border:1.5px solid #e2e8f0;font-size:12px;background:#fff;}
+.filter-bar{display:flex;gap:8px;align-items:center;padding:10px 18px;background:var(--n-50);border-bottom:1px solid var(--n-200);flex-wrap:wrap;}
+.filter-bar select{padding:5px 8px;border-radius:5px;border:1.5px solid var(--n-200);font-size:12px;background:var(--n-0);}
 /* Table */
 .tbl-wrap{overflow-x:auto;}
 table{width:100%;border-collapse:collapse;}
-th{background:#f8fafc;padding:9px 12px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
-td{padding:8px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+th{background:var(--n-50);padding:9px 12px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--n-500);border-bottom:1px solid var(--n-200);white-space:nowrap;}
+td{padding:8px 12px;border-bottom:1px solid var(--n-100);vertical-align:middle;}
 tr:last-child td{border-bottom:none;}
-tr:hover td{background:#f8fafc;}
+tr:hover td{background:var(--n-50);}
 /* Form elements */
-.inp-sm{padding:5px 7px;border:1.5px solid #e2e8f0;border-radius:5px;font-size:12px;font-family:inherit;outline:none;background:#fff;}
+.inp-sm{padding:5px 7px;border:1.5px solid var(--n-200);border-radius:5px;font-size:12px;font-family:inherit;outline:none;background:var(--n-0);}
 .inp-sm:focus{border-color:var(--brand);}
 select.inp-sm{min-width:130px;}
 input[type=time].inp-sm{width:100px;}
@@ -285,26 +285,26 @@ input[type=text].inp-sm{width:180px;}
 /* Buttons */
 .btn{padding:5px 11px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;}
 
-.btn-warning{background:#fef9c3;color:#854d0e;}
+.btn-warning{background:var(--amber-bg);color:var(--amber-ink);}
 /* Roster */
 .emp-name{font-weight:600;font-size:13px;}
 .emp-sub{font-size:11px;color:var(--muted);margin-top:1px;}
-.num-emp{font-size:11px;font-weight:700;color:#7c3aed;background:#ede9fe;padding:1px 6px;border-radius:3px;}
-.retardo-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:#fef3c7;color:#92400e;}
-.chk-audit{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11px;color:#0369a1;background:#f0f9ff;padding:4px 8px;border-radius:5px;border:1px solid #bae6fd;max-width:220px;}
-.num-cell{font-size:13px;color:#475569;white-space:nowrap;}
-.chk-audit a{color:var(--brand);text-decoration:underline;}
+.num-emp{font-size:11px;font-weight:700;color:var(--purple);background:var(--purple-bg);padding:1px 6px;border-radius:3px;}
+.retardo-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:var(--amber-bg);color:var(--amber-ink);}
+.chk-audit{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11px;color:var(--blue-ink);background:var(--blue-bg);padding:4px 8px;border-radius:5px;border:1px solid var(--blue-line);max-width:220px;}
+.num-cell{font-size:13px;color:var(--n-600);white-space:nowrap;}
+.chk-audit a{color:var(--brand-ink);text-decoration:underline;}
 /* Resumen grid */
 .res-cell{display:block;text-align:center;font-size:10px;font-weight:700;padding:3px 2px;border-radius:3px;min-width:22px;}
-.claves{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:10px 16px;list-style:none;border-bottom:1px solid var(--border);font-size:12px;color:#475569}
+.claves{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:10px 16px;list-style:none;border-bottom:1px solid var(--border);font-size:12px;color:var(--n-600)}
 .claves li{display:inline-flex;align-items:center;gap:6px}
 .claves .res-cell{display:inline-block;min-width:24px}
-.res-empty{background:#f8fafc;color:#cbd5e1;}
+.res-empty{background:var(--n-50);color:var(--n-300);}
 /* Incidencias form */
-.inc-form{padding:16px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;}
+.inc-form{padding:16px 18px;background:var(--n-50);border-bottom:1px solid var(--n-200);}
 .inc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;}
-.inc-field label{display:block;font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;}
-.vf-inp{width:100%;padding:6px 8px;border:1.5px solid #e2e8f0;border-radius:5px;font-size:13px;font-family:inherit;outline:none;background:#fff;}
+.inc-field label{display:block;font-size:11px;font-weight:600;color:var(--n-600);margin-bottom:4px;}
+.vf-inp{width:100%;padding:6px 8px;border:1.5px solid var(--n-200);border-radius:5px;font-size:13px;font-family:inherit;outline:none;background:var(--n-0);}
 .vf-inp:focus{border-color:var(--brand);}
 .empty{padding:48px;text-align:center;color:var(--muted);font-size:14px;}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr);}.inc-grid{grid-template-columns:repeat(2,1fr);}}
@@ -325,19 +325,19 @@ input[type=text].inp-sm{width:180px;}
       <div class="stat-lbl">Presentes hoy</div>
     </div>
     <div class="stat">
-      <div class="stat-val" style="color:#dc2626;"><?= $cFaltas ?></div>
+      <div class="stat-val" style="color:var(--red);"><?= $cFaltas ?></div>
       <div class="stat-lbl">Faltas hoy</div>
     </div>
     <div class="stat">
-      <div class="stat-val" style="color:#d97706;"><?= $cRetardos ?></div>
+      <div class="stat-val" style="color:var(--amber);"><?= $cRetardos ?></div>
       <div class="stat-lbl">Retardos hoy</div>
     </div>
     <div class="stat">
-      <div class="stat-val" style="color:#6d28d9;"><?= number_format($horasExtraMes, 1) ?></div>
+      <div class="stat-val" style="color:var(--purple-ink);"><?= number_format($horasExtraMes, 1) ?></div>
       <div class="stat-lbl">Hrs extra <?= fechaEs('M', strtotime($mes_ini)) ?></div>
     </div>
     <div class="stat">
-      <div class="stat-val" style="color:#0f766e;"><?= $cActivos ?></div>
+      <div class="stat-val" style="color:var(--teal-ink);"><?= $cActivos ?></div>
       <div class="stat-lbl">Empleados activos</div>
     </div>
   </div>
@@ -385,7 +385,7 @@ input[type=text].inp-sm{width:180px;}
       <form method="get" style="display:contents;">
         <input type="hidden" name="view"  value="dia">
         <input type="hidden" name="fecha" value="<?= h($fecha) ?>">
-        <label style="font-size:12px;font-weight:600;color:#64748b;">Departamento:</label>
+        <label style="font-size:12px;font-weight:600;color:var(--n-500);">Departamento:</label>
         <select name="f_dept" onchange="this.form.submit()">
           <option value="">Todos</option>
           <?php foreach ($departamentos as $d): ?>
@@ -413,7 +413,7 @@ input[type=text].inp-sm{width:180px;}
           $fid      = 'fa-' . (int)$r['id'];        // formulario de guardar de este renglón
           $did      = 'fd-' . (int)$r['id'];        // formulario de eliminar (separado: no se pueden anidar)
         ?>
-          <tr style="<?= !$ya_tiene ? 'background:#fffbeb;' : '' ?>">
+          <tr style="<?= !$ya_tiene ? 'background:var(--amber-bg);' : '' ?>">
             <td>
               <div class="emp-name"><?= h($r['nombre_completo']) ?></div>
               <span class="num-emp"><?= h($r['numero_empleado']) ?></span>
@@ -434,7 +434,7 @@ input[type=text].inp-sm{width:180px;}
               </form>
               <?php endif; ?>
             </td>
-            <td><span style="font-size:12px;color:#64748b;"><?= h($r['dept_nombre'] ?? '—') ?></span></td>
+            <td><span style="font-size:12px;color:var(--n-500);"><?= h($r['dept_nombre'] ?? '—') ?></span></td>
             <td>
               <select name="tipo" form="<?= $fid ?>" class="inp-sm tipo-sel" aria-label="Tipo de día de <?= h($r['nombre_completo']) ?>">
                 <?php foreach ($TIPOS_ASIST as $tv => $tl): ?>
@@ -449,13 +449,13 @@ input[type=text].inp-sm{width:180px;}
             <td class="num-cell"><?= $ya_tiene && $r['horas_trabajadas'] !== null ? number_format((float)$r['horas_trabajadas'], 1) . 'h' : '—' ?></td>
             <td class="num-cell">
               <?php if ((float)($r['horas_extra'] ?? 0) > 0): ?>
-                <span style="color:#7c3aed;font-weight:700;">+<?= number_format((float)$r['horas_extra'], 1) ?>h</span>
+                <span style="color:var(--purple);font-weight:700;">+<?= number_format((float)$r['horas_extra'], 1) ?>h</span>
               <?php else: ?>—<?php endif; ?>
             </td>
             <td>
               <?php if ($ya_tiene && $r['retardo']): ?>
                 <span class="retardo-badge">⏰ <?= (int)$r['minutos_retardo'] ?> min</span>
-              <?php else: ?><span style="color:#cbd5e1;">—</span><?php endif; ?>
+              <?php else: ?><span style="color:var(--n-300);">—</span><?php endif; ?>
             </td>
             <td>
               <?php if (($r['capturado_por'] ?? '') === 'Empleado'): ?>
@@ -477,7 +477,7 @@ input[type=text].inp-sm{width:180px;}
                     <span>rostro <?= number_format((float)$r['checkin_face_score'], 0) ?>%</span>
                   <?php endif; ?>
                   <?php if ($r['revision_manual']): ?>
-                    <span class="retardo-badge" style="background:#fee2e2;color:#991b1b;">⚠ revisar</span>
+                    <span class="retardo-badge" style="background:var(--red-bg);color:var(--red-ink);">⚠ revisar</span>
                   <?php endif; ?>
                   <?php
                     /* Celular en otra zona horaria que la asignada al empleado (posible manipulación o viaje) */
@@ -488,7 +488,7 @@ input[type=text].inp-sm{width:180px;}
                     <span title="El celular reportó <?= h($tzd) ?>; el empleado tiene asignada <?= h($zEmp) ?>">🕒 <?= $tzl ?>: celular en otra zona</span>
                   <?php endif; endforeach; ?>
                 </div>
-              <?php else: ?><span style="color:#cbd5e1;">—</span><?php endif; ?>
+              <?php else: ?><span style="color:var(--n-300);">—</span><?php endif; ?>
             </td>
             <td>
               <input type="text" name="observaciones" form="<?= $fid ?>" class="inp-sm" aria-label="Observaciones de <?= h($r['nombre_completo']) ?>"
@@ -529,7 +529,7 @@ input[type=text].inp-sm{width:180px;}
       <form method="get" style="display:contents;">
         <input type="hidden" name="view" value="resumen">
         <input type="hidden" name="mes"  value="<?= h($mes) ?>">
-        <label style="font-size:12px;font-weight:600;color:#64748b;">Departamento:</label>
+        <label style="font-size:12px;font-weight:600;color:var(--n-500);">Departamento:</label>
         <select name="f_dept" onchange="this.form.submit()">
           <option value="">Todos</option>
           <?php foreach ($departamentos as $d): ?>
@@ -541,22 +541,22 @@ input[type=text].inp-sm{width:180px;}
     <?php
     /* Claves de la cuadrícula: [fondo, texto, clave, significado]. Única lista para celdas y explicación. */
     $colorMap = [
-      'normal'              => ['#dcfce7','#166534','N', 'Asistió'],
-      'falta_justificada'   => ['#ffedd5','#9a3412','FJ','Falta justificada'],
-      'falta_injustificada' => ['#fee2e2','#991b1b','FI','Falta injustificada'],
-      'vacaciones'          => ['#dbeafe','#1d4ed8','V', 'Vacaciones'],
-      'incapacidad'         => ['#f3e8ff','#7e22ce','I', 'Incapacidad'],
-      'permiso_goce'        => ['#ccfbf1','#0f766e','PG','Permiso con goce'],
-      'permiso_sin_goce'    => ['#fef9c3','#854d0e','PS','Permiso sin goce'],
-      'descanso'            => ['#f1f5f9','#64748b','D', 'Descanso'],
-      'festivo'             => ['#f1f5f9','#64748b','Fe','Festivo'],
+      'normal'              => ['var(--green-bg)','var(--green-ink)','N', 'Asistió'],
+      'falta_justificada'   => ['var(--orange-bg)','var(--orange-ink)','FJ','Falta justificada'],
+      'falta_injustificada' => ['var(--red-bg)','var(--red-ink)','FI','Falta injustificada'],
+      'vacaciones'          => ['var(--blue-bg)','var(--blue-ink)','V', 'Vacaciones'],
+      'incapacidad'         => ['var(--purple-bg)','var(--purple-ink)','I', 'Incapacidad'],
+      'permiso_goce'        => ['var(--teal-bg)','var(--teal-ink)','PG','Permiso con goce'],
+      'permiso_sin_goce'    => ['var(--amber-bg)','var(--amber-ink)','PS','Permiso sin goce'],
+      'descanso'            => ['var(--n-100)','var(--n-500)','D', 'Descanso'],
+      'festivo'             => ['var(--n-100)','var(--n-500)','Fe','Festivo'],
     ];
     ?>
     <ul class="claves" aria-label="Qué significa cada clave">
       <?php foreach ($colorMap as [$bg,$c,$lbl,$txt]): ?>
         <li><span class="res-cell" style="background:<?= $bg ?>;color:<?= $c ?>"><?= $lbl ?></span><?= $txt ?></li>
       <?php endforeach; ?>
-      <li><span class="res-cell" style="background:#dcfce7;color:#166534;text-decoration:underline dotted">N</span>Subrayada: llegó tarde</li>
+      <li><span class="res-cell" style="background:var(--green-bg);color:var(--green-ink);text-decoration:underline dotted">N</span>Subrayada: llegó tarde</li>
     </ul>
 
     <?php if (empty($resumenEmps)): ?>
@@ -566,7 +566,7 @@ input[type=text].inp-sm{width:180px;}
       <table>
         <thead>
           <tr>
-            <th style="position:sticky;left:0;z-index:2;background:#f8fafc;">Empleado</th>
+            <th style="position:sticky;left:0;z-index:2;background:var(--n-50);">Empleado</th>
             <th>Dept</th>
             <?php for ($d = 1; $d <= $diasEnMes; $d++): ?>
               <?php $dow = (int)date('N', strtotime("$mes-" . str_pad((string)$d,2,'0',STR_PAD_LEFT))); ?>
@@ -580,7 +580,7 @@ input[type=text].inp-sm{width:180px;}
           $total_dias  = 0; $total_faltas = 0; $total_extra = 0.0;
         ?>
           <tr>
-            <td style="position:sticky;left:0;z-index:1;background:#fff;">
+            <td style="position:sticky;left:0;z-index:1;background:var(--n-0);">
               <div style="font-size:12px;font-weight:600;"><?= h($emp['nombre_completo']) ?></div>
               <span class="num-emp"><?= h($emp['numero_empleado']) ?></span>
             </td>
@@ -590,7 +590,7 @@ input[type=text].inp-sm{width:180px;}
               $dow   = (int)date('N', strtotime("$mes-" . str_pad((string)$d,2,'0',STR_PAD_LEFT)));
               $isWeekend = in_array($dow, [6,7]);
               if ($celda) {
-                [$bg,$clr,$lbl,$txt] = $colorMap[$celda['tipo']] ?? ['#f1f5f9','#64748b','?','Sin clasificar'];
+                [$bg,$clr,$lbl,$txt] = $colorMap[$celda['tipo']] ?? ['var(--n-100)','var(--n-500)','?','Sin clasificar'];
                 $tit = $d . ': ' . $txt . ($celda['retardo'] ? ' · llegó tarde' : '');
                 if ($celda['tipo'] === 'normal') $total_dias++;
                 elseif (str_contains($celda['tipo'],'falta')) $total_faltas++;
@@ -601,8 +601,8 @@ input[type=text].inp-sm{width:180px;}
               }
             endfor; ?>
             <td style="text-align:center;font-weight:700;font-size:13px;"><?= $total_dias ?></td>
-            <td style="text-align:center;color:#dc2626;font-weight:700;"><?= $total_faltas ?: '—' ?></td>
-            <td style="text-align:center;color:#7c3aed;font-weight:700;"><?= $total_extra > 0 ? number_format($total_extra,1) : '—' ?></td>
+            <td style="text-align:center;color:var(--red);font-weight:700;"><?= $total_faltas ?: '—' ?></td>
+            <td style="text-align:center;color:var(--purple);font-weight:700;"><?= $total_extra > 0 ? number_format($total_extra,1) : '—' ?></td>
           </tr>
         <?php endforeach; ?>
         </tbody>
@@ -685,7 +685,7 @@ input[type=text].inp-sm{width:180px;}
             <td style="font-size:12px;white-space:nowrap;"><?= fd($i['fecha_inicio']) ?></td>
             <td style="font-size:12px;white-space:nowrap;"><?= fd($i['fecha_fin']) ?></td>
             <td style="text-align:center;font-weight:700;"><?= $i['dias'] ?? '—' ?></td>
-            <td style="font-size:12px;color:#475569;max-width:200px;"><?= h($i['descripcion'] ?? '—') ?></td>
+            <td style="font-size:12px;color:var(--n-600);max-width:200px;"><?= h($i['descripcion'] ?? '—') ?></td>
             <td><?= ibadge($i['estado']) ?></td>
             <td style="white-space:nowrap;">
               <?php if ($i['estado'] === 'pendiente'): ?>

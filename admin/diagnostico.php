@@ -42,10 +42,10 @@ $raiz = dirname(__DIR__);
 
 // Huella de cada archivo en el repositorio (actualizar al cambiar cualquiera de estos archivos), sin distinguir saltos de línea Windows/Linux
 $esperado = [
-    'admin/empleados.php'    => '25aa796e14caedf4a081d3d2123e10ff',
+    'admin/empleados.php'    => '5fb131c2c38b85772b680db11e4731fa',
     'admin/auth.php'         => 'ac83e7d0c1a76a1d8b2b845e537f506c',
-    'admin/_nav.php'         => 'b30d8d20ea7249e44bd5930a24fd95ef',
-    'admin/assets/admin.css' => 'cbc0e589197e9bc64209407809dbebbc',
+    'admin/_nav.php'         => '2e397e1e40a03c7ef4d3c72add23d08c',
+    'admin/assets/admin.css' => '14e366bb1c6cd92738e3079c164b0ddb',
     'db/registro.php'        => '3e508d29e68d90ebb58b7dcee81b8ebe',
     'db/mailer.php'          => 'ef10bcefbace4a4b7b1bfe9967518745',
     'db/expediente.php'      => 'a79293ad873b5cd996a9545075b1e582',

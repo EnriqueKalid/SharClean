@@ -54,19 +54,19 @@ body{font-size:14px}
 .card{padding:28px 32px;margin-bottom:20px}
 .profile{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .profile-av{width:112px;height:112px;border-radius:50%;object-fit:cover;flex:0 0 112px;
-  box-shadow:0 0 0 4px #fff,0 0 0 6px var(--brand-soft);display:grid;place-items:center;
+  box-shadow:0 0 0 4px var(--n-0),0 0 0 6px var(--brand-soft);display:grid;place-items:center;
   background:var(--brand);color:#fff;font-size:38px;font-weight:700}
 .profile-av[hidden]{display:none}
 .profile h2{font-size:20px;font-weight:700;margin-bottom:4px}
-.profile p{color:#64748b;font-size:13px;line-height:1.6}
+.profile p{color:var(--n-500);font-size:13px;line-height:1.6}
 .card-title{font-size:15px;font-weight:700;margin-bottom:16px}
-.drop{display:flex;align-items:center;gap:14px;padding:16px;border:1.5px dashed #cbd5e1;border-radius:12px;background:#f8fafc}
+.drop{display:flex;align-items:center;gap:14px;padding:16px;border:1.5px dashed var(--n-300);border-radius:12px;background:var(--n-50)}
 .drop input{font:inherit;font-size:13px}
 .hint{font-size:12px;color:var(--muted);margin-top:8px}
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 
 .btn-primary:hover{filter:brightness(.92)}
-.btn-ghost{background:#fff;color:#b91c1c;border:1px solid #fecaca}.btn-ghost:hover{background:#fef2f2}
+.btn-ghost{background:var(--n-0);color:var(--red-ink);border:1px solid var(--red-line)}.btn-ghost:hover{background:var(--red-bg)}
 
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">

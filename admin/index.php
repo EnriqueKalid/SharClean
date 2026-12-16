@@ -216,81 +216,81 @@ function actionForm(string $action, int $id, string $tab, string $csrf, string $
 <title>SISIAdmin – Sharclean</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--n-100);color:var(--n-800);font-size:14px;}
 a{color:inherit;text-decoration:none;}
 .body{max-width:1280px;margin:0 auto;padding:24px 16px;}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
 .stat{padding:20px 24px}
-.stat-val{font-size:34px;font-weight:800;color:var(--brand);}
-.stat-lbl{font-size:13px;color:#64748b;margin-top:4px;}
+.stat-val{font-size:34px;font-weight:800;color:var(--brand-ink);}
+.stat-lbl{font-size:13px;color:var(--n-500);margin-top:4px;}
 .stat-sub{font-size:12px;color:var(--muted);margin-top:2px;}
 .tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;}
-.tab-link{padding:8px 18px;border-radius:8px;color:#64748b;background:#fff;border:1px solid #e2e8f0;font-weight:500;font-size:13px;transition:all .15s;}
-.tab-link:hover{border-color:var(--brand);color:var(--brand);}
+.tab-link{padding:8px 18px;border-radius:8px;color:var(--n-500);background:var(--n-0);border:1px solid var(--n-200);font-weight:500;font-size:13px;transition:all .15s;}
+.tab-link:hover{border-color:var(--brand);color:var(--brand-ink);}
 .tab-link.active{background:var(--brand);color:#fff;border-color:var(--brand);}
-.cnt{background:#ef4444;color:#fff;border-radius:9999px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:6px;}
+.cnt{background:var(--red);color:#fff;border-radius:9999px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:6px;}
 .card{overflow:hidden}
 .table-wrap{overflow-x:auto;}
 table{width:100%;border-collapse:collapse;}
-th{background:#f8fafc;padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
-td{padding:10px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+th{background:var(--n-50);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--n-500);border-bottom:1px solid var(--n-200);white-space:nowrap;}
+td{padding:10px 14px;border-bottom:1px solid var(--n-100);vertical-align:middle;}
 tr:last-child td{border-bottom:none;}
-tr:hover td{background:#f8fafc;}
+tr:hover td{background:var(--n-50);}
 
-.b-new{background:#dbeafe;color:#1d4ed8;}
-.b-read{background:#f1f5f9;color:var(--muted);}
-.b-pending{background:#fef9c3;color:#854d0e;}
-.b-contacted{background:#ffedd5;color:#9a3412;}
-.b-quoted{background:#f3e8ff;color:#7e22ce;}
-.b-closed{background:#f1f5f9;color:var(--muted);}
-.b-ok{background:#dcfce7;color:#166534;}
-.b-del{background:#fee2e2;color:#991b1b;}
+.b-new{background:var(--blue-bg);color:var(--blue-ink);}
+.b-read{background:var(--n-100);color:var(--muted);}
+.b-pending{background:var(--amber-bg);color:var(--amber-ink);}
+.b-contacted{background:var(--orange-bg);color:var(--orange-ink);}
+.b-quoted{background:var(--purple-bg);color:var(--purple-ink);}
+.b-closed{background:var(--n-100);color:var(--muted);}
+.b-ok{background:var(--green-bg);color:var(--green-ink);}
+.b-del{background:var(--red-bg);color:var(--red-ink);}
 
-select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-size:12px;background:#fff;margin-right:4px;}
+select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid var(--n-200);font-size:12px;background:var(--n-0);margin-right:4px;}
 .empty{padding:56px;text-align:center;color:var(--muted);font-size:15px;}
-.msg-preview{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475569;}
+.msg-preview{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--n-600);}
 /* ── Vacantes form ──────────────────────────────────────── */
-.vac-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f1f5f9;}
-.vac-form-wrap{padding:20px 18px;border-bottom:2px solid #e2e8f0;background:#f8fafc;}
-.vac-form .vf-title{font-size:15px;font-weight:700;color:#1e293b;margin-bottom:16px;}
+.vac-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--n-100);}
+.vac-form-wrap{padding:20px 18px;border-bottom:2px solid var(--n-200);background:var(--n-50);}
+.vac-form .vf-title{font-size:15px;font-weight:700;color:var(--n-800);margin-bottom:16px;}
 .vf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-.vf-field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:5px;}
-.vf-field input[type=text],.vf-field select,.vf-field textarea{width:100%;padding:8px 10px;border:1.5px solid #e2e8f0;border-radius:6px;font-size:13px;font-family:inherit;outline:none;transition:border-color .15s;background:#fff;}
+.vf-field label{display:block;font-size:12px;font-weight:600;color:var(--n-600);margin-bottom:5px;}
+.vf-field input[type=text],.vf-field select,.vf-field textarea{width:100%;padding:8px 10px;border:1.5px solid var(--n-200);border-radius:6px;font-size:13px;font-family:inherit;outline:none;transition:border-color .15s;background:var(--n-0);}
 .vf-field input[type=text]:focus,.vf-field select:focus,.vf-field textarea:focus{border-color:var(--brand);}
 .vf-field textarea{resize:vertical;}
 .vf-span2{grid-column:span 2;}
 .vf-check{grid-column:span 2;display:flex;align-items:center;}
-.vf-check label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;color:#374151;cursor:pointer;margin:0;}
+.vf-check label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;color:var(--n-700);cursor:pointer;margin:0;}
 .vf-actions{display:flex;gap:10px;margin-top:16px;align-items:center;}
 .vf-actions .btn-sm{text-decoration:none;display:inline-block;}
 .msel{position:relative;}
-.msel-control{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:8px 10px;border:1.5px solid #e2e8f0;border-radius:6px;font-size:13px;background:#fff;cursor:pointer;user-select:none;}
+.msel-control{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:8px 10px;border:1.5px solid var(--n-200);border-radius:6px;font-size:13px;background:var(--n-0);cursor:pointer;user-select:none;}
 .msel-control:focus{outline:none;border-color:var(--brand);}
 .msel.open .msel-control{border-color:var(--brand);}
-.msel-text{color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.msel-text{color:var(--n-800);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .msel-text.placeholder{color:var(--muted);}
 .msel-arrow{color:var(--muted);font-size:11px;transition:transform .15s;flex-shrink:0;}
 .msel.open .msel-arrow{transform:rotate(180deg);}
-.msel-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid #e2e8f0;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.1);padding:6px;z-index:20;}
+.msel-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--n-0);border:1.5px solid var(--n-200);border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.1);padding:6px;z-index:20;}
 .msel.open .msel-menu{display:block;}
-.msel-opt{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;font-size:13px;font-weight:400;color:#374151;cursor:pointer;}
-.msel-opt:hover{background:#f1f5f9;}
-.link-menu{display:none;position:absolute;top:calc(100% + 4px);right:0;background:#fff;border:1.5px solid #e2e8f0;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:10px;z-index:30;width:320px;}
+.msel-opt{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;font-size:13px;font-weight:400;color:var(--n-700);cursor:pointer;}
+.msel-opt:hover{background:var(--n-100);}
+.link-menu{display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--n-0);border:1.5px solid var(--n-200);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:10px;z-index:30;width:320px;}
 .link-menu-wrap.open .link-menu{display:block;}
 .link-menu__item{margin-bottom:10px;}
 .link-menu__item:last-child{margin-bottom:0;}
-.link-menu__item label{display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:4px;}
+.link-menu__item label{display:block;font-size:11px;font-weight:600;color:var(--n-500);margin-bottom:4px;}
 .link-menu__row{display:flex;gap:6px;}
-.link-menu__row input{flex:1;min-width:0;padding:6px 8px;border:1.5px solid #e2e8f0;border-radius:5px;font-size:11px;color:#334155;background:#f8fafc;}
-.link-menu__row button{flex-shrink:0;padding:6px 10px;border:1.5px solid var(--brand);border-radius:5px;font-size:11px;font-weight:600;color:var(--brand);background:#fff;cursor:pointer;}
+.link-menu__row input{flex:1;min-width:0;padding:6px 8px;border:1.5px solid var(--n-200);border-radius:5px;font-size:11px;color:var(--n-700);background:var(--n-50);}
+.link-menu__row button{flex-shrink:0;padding:6px 10px;border:1.5px solid var(--brand);border-radius:5px;font-size:11px;font-weight:600;color:var(--brand-ink);background:var(--n-0);cursor:pointer;}
 .link-menu__row button:hover{background:var(--brand);color:#fff;}
 .acciones-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
 .acciones-row .btn-sm{padding:4px 7px;font-size:11px;white-space:nowrap;}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr);}.vf-grid{grid-template-columns:1fr;}.vf-span2,.vf-check{grid-column:1;}}
 
-.filter-bar{display:flex;gap:8px;align-items:center;padding:10px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;}
-.filter-bar label{font-size:12px;font-weight:600;color:#64748b;white-space:nowrap;}
-.filter-bar select{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-size:12px;background:#fff;}
+.filter-bar{display:flex;gap:8px;align-items:center;padding:10px 18px;background:var(--n-50);border-bottom:1px solid var(--n-200);flex-wrap:wrap;}
+.filter-bar label{font-size:12px;font-weight:600;color:var(--n-500);white-space:nowrap;}
+.filter-bar select{padding:5px 8px;border-radius:5px;border:1px solid var(--n-200);font-size:12px;background:var(--n-0);}
 </style>
 <link rel="stylesheet" href="assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
@@ -357,10 +357,10 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
             <tr>
               <td><?= $r['id'] ?></td>
               <td><strong><?= h($r['nombre']) ?></strong></td>
-              <td><a href="mailto:<?= h($r['email']) ?>" style="color:var(--brand);"><?= h($r['email']) ?></a></td>
+              <td><a href="mailto:<?= h($r['email']) ?>" style="color:var(--brand-ink);"><?= h($r['email']) ?></a></td>
               <td style="color:var(--muted);font-size:12px;"><?= h($r['ip_address'] ?? '—') ?></td>
               <td><div class="msg-preview" title="<?= h($r['mensaje']) ?>"><?= h(mb_substr($r['mensaje'], 0, 90)) ?>…</div></td>
-              <td style="white-space:nowrap;color:#64748b;font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
+              <td style="white-space:nowrap;color:var(--n-500);font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
               <td><?= cbadge((int)$r['leido']) ?></td>
               <td style="white-space:nowrap;">
                 <?php if (!(int)$r['leido']): ?>
@@ -387,13 +387,13 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
           <?php foreach ($rows as $r): ?>
             <tr>
               <td><?= $r['id'] ?></td>
-              <td><strong><?= h($r['nombre']) ?></strong><br><a href="mailto:<?= h($r['email']) ?>" style="color:var(--brand);font-size:12px;"><?= h($r['email']) ?></a></td>
+              <td><strong><?= h($r['nombre']) ?></strong><br><a href="mailto:<?= h($r['email']) ?>" style="color:var(--brand-ink);font-size:12px;"><?= h($r['email']) ?></a></td>
               <td><?= h($r['empresa'] ?: '—') ?></td>
               <td><?= h($r['telefono']) ?></td>
               <td><?= h($r['servicio']) ?></td>
               <td><?= $r['area_m2'] ? number_format((float)$r['area_m2'], 0) . ' m²' : '—' ?></td>
               <td><?= qbadge($r['estado']) ?></td>
-              <td style="white-space:nowrap;color:#64748b;font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
+              <td style="white-space:nowrap;color:var(--n-500);font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
               <td>
                 <?php
                 $opts = ['pending'=>'Pendiente','contacted'=>'Contactado','quoted'=>'Cotizado','closed'=>'Cerrado'];
@@ -510,7 +510,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
 
       <!-- Header de tabla + botón registrar -->
       <div class="vac-header">
-        <span style="font-size:13px;color:#64748b;">
+        <span style="font-size:13px;color:var(--n-500);">
           <?= $cNew ?> nueva(s) · <?= $cTotal['aplicaciones'] ?> total
         </span>
         <?php if (!isset($_GET['form'])): ?>
@@ -535,7 +535,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
               <td>
                 <strong><?= h($r['nombre']) ?></strong>
                 <?php if ($r['email']): ?>
-                  <br><a href="mailto:<?= h($r['email']) ?>" style="color:var(--brand);font-size:12px;"><?= h($r['email']) ?></a>
+                  <br><a href="mailto:<?= h($r['email']) ?>" style="color:var(--brand-ink);font-size:12px;"><?= h($r['email']) ?></a>
                 <?php endif; ?>
               </td>
               <td><?= $r['edad'] ?: '—' ?></td>
@@ -545,12 +545,12 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
               <td><?= abadge($r['estado']) ?></td>
               <td>
                 <?php if ($r['cv_filename']): ?>
-                  <a href="cv.php?f=<?= urlencode($r['cv_filename']) ?>" target="_blank" style="color:var(--brand);font-size:12px;">Ver CV</a>
+                  <a href="cv.php?f=<?= urlencode($r['cv_filename']) ?>" target="_blank" style="color:var(--brand-ink);font-size:12px;">Ver CV</a>
                 <?php else: ?>
                   <span style="color:var(--muted);font-size:12px;">—</span>
                 <?php endif; ?>
               </td>
-              <td style="white-space:nowrap;color:#64748b;font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
+              <td style="white-space:nowrap;color:var(--n-500);font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
               <td style="white-space:nowrap;">
                 <?php
                 $opts = ['recibida'=>'Recibida','revisando'=>'Revisando','entrevista'=>'Entrevista','contratado'=>'Contratado','descartado'=>'Descartado'];
@@ -709,7 +709,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
 
       <!-- Header de tabla + botón nueva -->
       <div class="vac-header">
-        <span style="font-size:13px;color:#64748b;">
+        <span style="font-size:13px;color:var(--n-500);">
           <?= $cActivas ?> activa(s) · <?= $cTotal['vacantes'] ?> total
         </span>
         <?php if (!isset($_GET['form']) && !$editVacante): ?>
@@ -721,7 +721,7 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
       <?php if (empty($rows)): ?>
         <div class="empty">
           Sin vacantes registradas.
-          <a href="?tab=vacantes&form=1" style="color:var(--brand);">Crear la primera</a>
+          <a href="?tab=vacantes&form=1" style="color:var(--brand-ink);">Crear la primera</a>
         </div>
       <?php else: ?>
       <div class="table-wrap">
@@ -752,15 +752,15 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
                 <?php endif; ?>
               </td>
               <td><?= h($r['area']) ?></td>
-              <td style="color:#64748b;font-size:12px;"><?= h(str_replace(',', ', ', $r['tipo'])) ?></td>
-              <td style="color:#64748b;font-size:12px;">
+              <td style="color:var(--n-500);font-size:12px;"><?= h(str_replace(',', ', ', $r['tipo'])) ?></td>
+              <td style="color:var(--n-500);font-size:12px;">
                 <?= h($r['ubicacion'] ?: '—') ?>
                 <?php if (!empty($r['maps_url'])): ?>
                   <a href="<?= h($r['maps_url']) ?>" target="_blank" rel="noopener"
                      title="Ver en Google Maps" style="margin-left:4px;text-decoration:none;">📍</a>
                 <?php endif; ?>
               </td>
-              <td style="color:#64748b;font-size:12px;">
+              <td style="color:var(--n-500);font-size:12px;">
                 <?= h($r['rango_salarial'] ?: '—') ?>
                 <?php if ($r['rango_salarial']): ?>
                   <br><span style="color:var(--muted);"><?= h($r['salario_periodo'] ?? 'Mensual') ?></span>
@@ -769,13 +769,13 @@ select.sel-sm{padding:5px 8px;border-radius:5px;border:1px solid #e2e8f0;font-si
               <td style="font-size:12px;">
                 <?php if (!empty($r['form_url'])): ?>
                   <a href="<?= h($r['form_url']) ?>" target="_blank" rel="noopener"
-                     style="color:var(--brand);text-decoration:none;" title="Abrir formulario">📋 Ver</a>
+                     style="color:var(--brand-ink);text-decoration:none;" title="Abrir formulario">📋 Ver</a>
                 <?php else: ?>
-                  <span style="color:#ef4444;">Sin URL</span>
+                  <span style="color:var(--red);">Sin URL</span>
                 <?php endif; ?>
               </td>
               <td><?= vbadge((int)$r['activa']) ?></td>
-              <td style="white-space:nowrap;color:#64748b;font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
+              <td style="white-space:nowrap;color:var(--n-500);font-size:12px;"><?= fdate($r['fecha_creacion']) ?></td>
               <td style="position:relative;min-width:150px;">
                 <div class="acciones-row">
                 <a href="?tab=vacantes&edit=<?= $r['id'] ?>" class="btn-sm btn-muted" style="text-decoration:none;display:inline-block;">✏️ Editar</a>

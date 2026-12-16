@@ -82,7 +82,7 @@ body > .body { animation: page-in .28s var(--ease) both; }
 .sb-group {
   margin: 18px 10px 6px;
   font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase;
-  color: #94a3b8; white-space: nowrap;
+  color: var(--n-400); white-space: nowrap;
 }
 
 .sb-link {
@@ -91,19 +91,19 @@ body > .body { animation: page-in .28s var(--ease) both; }
   width: 100%; padding: 9px 12px; margin: 2px 0;
   border: 0; border-radius: 10px; background: none;
   font: inherit; font-size: 14px; font-weight: 500; text-align: left;
-  color: #334155; text-decoration: none; white-space: nowrap; cursor: pointer;
+  color: var(--n-700); text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background .15s, color .15s;
 }
 .sb-link svg { flex: 0 0 20px; width: 20px; height: 20px; }
 .sb-link:hover { background: var(--bg); color: var(--text); }
-.sb-link.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.sb-link.active { background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
 .sb-link.active::before {
   content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px;
   width: 3px; border-radius: 0 3px 3px 0; background: var(--brand);
 }
 
 .sb-foot { padding: 8px 12px 12px; border-top: 1px solid var(--border); }
-.sb-logout:hover { background: #fef2f2; color: #dc2626; }
+.sb-logout:hover { background: var(--red-bg); color: var(--red); }
 .sb-brand { display: flex; align-items: center; gap: 10px; padding: 10px 6px 0 12px; }
 .sb-brand img { height: 26px; max-width: 90px; object-fit: contain; }
 .sb-brand span { flex: 1; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -164,7 +164,7 @@ html.sb-collapsed .sb-collapse { transform: rotate(180deg); }
   html.sb-collapsed .sb-brand img, html.sb-collapsed .sb-brand span { display: revert; }
   html.sb-collapsed .sb-link { justify-content: flex-start; padding-inline: 12px; }
   html.sb-collapsed .sb-user { justify-content: flex-start; padding-inline: 10px; }
-  html.sb-collapsed .sb-group { height: auto; background: none; color: #94a3b8; margin: 18px 10px 6px; }
+  html.sb-collapsed .sb-group { height: auto; background: none; color: var(--n-400); margin: 18px 10px 6px; }
   .topbar { padding: 0 16px; }
   .topbar-menu { display: grid; }
 }
@@ -190,7 +190,7 @@ html.sb-collapsed .sb-collapse { transform: rotate(180deg); }
 }
 
 @media print {
-  body { padding-left: 0 !important; background: #fff; }
+  body { padding-left: 0 !important; background: var(--n-0); }
   .sb, .topbar, .sb-backdrop { display: none !important; }
 }
 
@@ -234,13 +234,13 @@ html.sb-collapsed .sb-collapse { transform: rotate(180deg); }
 
 .btn-primary { background: var(--brand); color: #fff; }
 .btn-primary:hover { background: var(--brand-hover); }
-.btn-outline { background: var(--surface); color: #334155; border-color: var(--line-strong); }
-.btn-outline:hover { border-color: var(--brand); color: var(--brand); }
+.btn-outline { background: var(--surface); color: var(--n-700); border-color: var(--line-strong); }
+.btn-outline:hover { border-color: var(--brand); color: var(--brand-ink); }
 .btn-danger { background: var(--surface); color: var(--tone-danger); border-color: var(--tone-danger-line); }
 .btn-danger:hover { background: var(--tone-danger-bg); }
 .btn-success { background: var(--tone-success-bg); color: var(--tone-success); border-color: var(--tone-success-line); }
-.btn-success:hover { background: #bbf7d0; }
-.btn-muted { background: #e2e8f0; color: #475569; }
+.btn-success:hover { background: var(--green-line); }
+.btn-muted { background: var(--n-200); color: var(--n-600); }
 .btn-muted:hover { background: var(--line-strong); }
 
 .alert {
@@ -253,7 +253,7 @@ html.sb-collapsed .sb-collapse { transform: rotate(180deg); }
 .alert-info               { background: var(--tone-info-bg);    color: var(--tone-info);    border-color: var(--tone-info-line); }
 
 /* Enlaces sueltos dentro del contenido: color de marca, no el azul del navegador */
-#contenido a:not([class]) { color: var(--brand); text-underline-offset: 2px; }
+#contenido a:not([class]) { color: var(--brand-ink); text-underline-offset: 2px; }
 
 .badge {
   display: inline-block; padding: 2px 8px; border-radius: 99px;
@@ -375,11 +375,11 @@ table, .stat-val, .stat-value { font-variant-numeric: tabular-nums; }   /* colum
 .tabs > :is(.tab-link, .tab-btn) {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 14px; margin: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-  background: none; color: #475569; font: inherit; font-size: 14px; font-weight: 500;
+  background: none; color: var(--n-600); font: inherit; font-size: 14px; font-weight: 500;
   text-decoration: none; cursor: pointer; transition: color .15s, border-color .15s;
 }
 .tabs > :is(.tab-link, .tab-btn):hover { color: var(--text); background: none; border-radius: 0; border-color: transparent; }
-.tabs > :is(.tab-link, .tab-btn).active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; background: none; }
+.tabs > :is(.tab-link, .tab-btn).active { color: var(--brand-ink); border-bottom-color: var(--brand); font-weight: 600; background: none; }
 .tabs .cnt { margin-left: 0 !important; }
 .filter-bar .search { flex: 1 1 240px; max-width: 360px; min-width: 200px; }
 .filter-bar .search input { width: 100%; padding-left: 36px; }
@@ -393,5 +393,68 @@ table, .stat-val, .stat-value { font-variant-numeric: tabular-nums; }   /* colum
 }
 :is(.stat, .stat-box) .stat-val, .stat-card .val { font-size: 28px; font-weight: 750; line-height: 1.15; letter-spacing: -.02em; }
 :is(.stat, .stat-box) .stat-lbl, .stat-card .lbl {
-  margin-top: 4px; font-size: 13px; font-weight: 600; color: #475569; text-transform: none; letter-spacing: 0;
+  margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--n-600); text-transform: none; letter-spacing: 0;
+}
+
+/* ══ Colores del panel como variables (modo claro = valores de siempre) ══
+   Las páginas usan var(--n-*) para grises y var(--{tono}-bg|line|ink) para estados;
+   el modo oscuro solo redefine estas variables. */
+:root {
+  --brand-ink: var(--brand);               /* marca usada como COLOR DE TEXTO */
+  --n-0: #ffffff; --n-50: #f8fafc; --n-100: #f1f5f9; --n-200: #e2e8f0; --n-300: #cbd5e1;
+  --n-400: #94a3b8; --n-500: #64748b; --n-600: #475569; --n-700: #334155; --n-800: #1e293b; --n-900: #0f172a;
+  --red-bg: #fee2e2;    --red-line: #fecaca;    --red-ink: #991b1b;    --red: #dc2626;
+  --green-bg: #dcfce7;  --green-line: #bbf7d0;  --green-ink: #166534;  --green: #16a34a;
+  --amber-bg: #fef9c3;  --amber-line: #fde68a;  --amber-ink: #854d0e;  --amber: #d97706;
+  --orange-bg: #ffedd5;                         --orange-ink: #9a3412; --orange: #ea580c;
+  --blue-bg: #dbeafe;   --blue-line: #bfdbfe;   --blue-ink: #1d4ed8;   --blue: #2563eb;
+  --purple-bg: #f3e8ff;                         --purple-ink: #7e22ce; --purple: #7c3aed;
+  --teal-bg: #ccfbf1;                           --teal-ink: #0f766e;   --teal: #0d9488;
+}
+
+/* ══ Modo oscuro ══════════════════════════════════════════════════════
+   Superficies en capas (fondo < tarjeta < cabecera/realce), texto claro sin
+   llegar a blanco puro, y chips de estado con fondo oscuro teñido + texto claro. */
+html[data-tema="oscuro"] {
+  color-scheme: dark;
+  --bg: #0b1120; --surface: #131b2c; --border: #253046; --text: #e7ecf4; --muted: #9aa8bd;
+  --line-strong: #364258;
+  --brand-ink: color-mix(in oklab, var(--brand) 45%, #ffffff);
+  --brand-soft: color-mix(in srgb, var(--brand) 24%, transparent);
+  --brand-hover: color-mix(in srgb, var(--brand) 82%, #ffffff);
+  --n-0: #131b2c; --n-50: #172134; --n-100: #1c273b; --n-200: #253046; --n-300: #364258;
+  --n-400: #8190a7; --n-500: #9aa8bd; --n-600: #b3bfd0; --n-700: #cbd4e1; --n-800: #dde4ee; --n-900: #eef2f8;
+  --red-bg: #3b1a20;    --red-line: #5e2630;    --red-ink: #fca5a5;    --red: #f87171;
+  --green-bg: #12301f;  --green-line: #1d4d31;  --green-ink: #86efac;  --green: #4ade80;
+  --amber-bg: #2a2113;  --amber-line: #4f3d17;  --amber-ink: #fcd34d;  --amber: #fbbf24;
+  --orange-bg: #3a2414;                         --orange-ink: #fdba74; --orange: #fb923c;
+  --blue-bg: #14284a;   --blue-line: #1f3b68;   --blue-ink: #93c5fd;   --blue: #60a5fa;
+  --purple-bg: #2a1e48;                         --purple-ink: #d8b4fe; --purple: #c084fc;
+  --teal-bg: #0f2f2c;                           --teal-ink: #5eead4;   --teal: #2dd4bf;
+  --tone-danger: #fca5a5;  --tone-danger-bg: #3b1a20;  --tone-danger-line: #5e2630;
+  --tone-success: #86efac; --tone-success-bg: #12301f; --tone-success-line: #1d4d31;
+  --tone-warning: #fcd34d; --tone-warning-bg: #2a2113; --tone-warning-line: #4f3d17;
+  --tone-info: #93c5fd;    --tone-info-bg: #14284a;    --tone-info-line: #1f3b68;
+}
+html[data-tema="oscuro"] .btn-outline:hover { color: var(--brand-ink); border-color: var(--brand-ink); }
+html[data-tema="oscuro"] .sb-brand img { background: #fff; border-radius: 6px; padding: 2px; }
+html[data-tema="oscuro"] .menu-list { box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .4); }
+html[data-tema="oscuro"] ::selection { background: color-mix(in srgb, var(--brand) 45%, transparent); }
+/* Los iconos del sistema en campos de fecha/hora se ven en oscuro */
+html[data-tema="oscuro"] input::-webkit-calendar-picker-indicator { filter: invert(.85); }
+
+/* Botón de tema en el menú: muestra la luna en claro y el sol en oscuro */
+.sb-tema .ico-sol { display: none; }
+html[data-tema="oscuro"] .sb-tema .ico-luna { display: none; }
+html[data-tema="oscuro"] .sb-tema .ico-sol { display: block; }
+
+/* Al imprimir (finiquitos, reportes) siempre en claro */
+@media print {
+  html[data-tema="oscuro"] {
+    color-scheme: light;
+    --bg: #fff; --surface: #fff; --border: #e6e9f0; --text: #0f172a; --muted: #64748b; --line-strong: #cbd5e1;
+    --brand-ink: var(--brand);
+    --n-0: #ffffff; --n-50: #f8fafc; --n-100: #f1f5f9; --n-200: #e2e8f0; --n-300: #cbd5e1;
+    --n-400: #94a3b8; --n-500: #64748b; --n-600: #475569; --n-700: #334155; --n-800: #1e293b; --n-900: #0f172a;
+  }
 }

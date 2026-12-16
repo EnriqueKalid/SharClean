@@ -450,29 +450,29 @@ $db->close();
 <title>Importar empleados – Sharclean Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--n-100);color:var(--n-800);font-size:14px;}
 a{color:inherit;text-decoration:none;}
 .body{max-width:900px;margin:0 auto;padding:24px 16px;}
 .card{overflow:hidden;margin-bottom:20px}
-.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap}
-.card-header h2{font-size:15px;font-weight:700;color:#1e293b;}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--n-100);flex-wrap:wrap}
+.card-header h2{font-size:15px;font-weight:700;color:var(--n-800);}
 .card-body{padding:20px;}
-.hint{font-size:13px;color:#475569;line-height:1.6;margin-bottom:16px;}
+.hint{font-size:13px;color:var(--n-600);line-height:1.6;margin-bottom:16px;}
 .hint ul{margin:6px 0 6px 20px;}
-.fmt-fecha{font-size:13px;color:#334155}
-.up select{padding:8px 10px;border:1.5px solid #e2e8f0;border-radius:var(--r-ctl,8px);font:inherit;font-size:13px;background:#fff}
+.fmt-fecha{font-size:13px;color:var(--n-700)}
+.up select{padding:8px 10px;border:1.5px solid var(--n-200);border-radius:var(--r-ctl,8px);font:inherit;font-size:13px;background:var(--n-0)}
 .dl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .dl small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
-.dl a{flex:1;min-width:230px;display:block;padding:12px 14px;border:1px solid var(--line,#e2e8f0);border-radius:var(--r-ctl);font-weight:600;background:#fff}
+.dl a{flex:1;min-width:230px;display:block;padding:12px 14px;border:1px solid var(--line,var(--n-200));border-radius:var(--r-ctl);font-weight:600;background:var(--n-0)}
 .dl a:hover{border-color:var(--brand)}
-.up{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:16px;border-top:1px solid #f1f5f9}
+.up{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--n-100)}
 .up input[type=file]{flex:1;min-width:220px;font-size:13px}
 .summary{display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap;}
-.summary div{flex:1;min-width:120px;background:#f8fafc;border-radius:8px;padding:14px;text-align:center;}
+.summary div{flex:1;min-width:120px;background:var(--n-50);border-radius:8px;padding:14px;text-align:center;}
 .summary .num{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
-.summary .lbl{font-size:12px;color:#64748b;margin-top:2px;}
-.c-ok{color:#166534}.c-warn{color:#854d0e}.c-err{color:#991b1b}
-.detail-list{font-size:12.5px;color:#475569;background:#f8fafc;border-radius:8px;padding:12px 16px 12px 30px;margin-top:8px;max-height:300px;overflow-y:auto;}
+.summary .lbl{font-size:12px;color:var(--n-500);margin-top:2px;}
+.c-ok{color:var(--green-ink)}.c-warn{color:var(--amber-ink)}.c-err{color:var(--red-ink)}
+.detail-list{font-size:12.5px;color:var(--n-600);background:var(--n-50);border-radius:8px;padding:12px 16px 12px 30px;margin-top:8px;max-height:300px;overflow-y:auto;}
 .detail-list li{margin-bottom:5px;}
 .detail-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:14px;}
 </style>
@@ -500,7 +500,7 @@ a{color:inherit;text-decoration:none;}
           <li>Si el <strong>Número de empleado</strong> ya existe, ese empleado se actualiza; las celdas vacías no borran datos.
               Sin número, se da de alta y se le asigna uno (EMP-XXXX).</li>
           <li>Departamento, Puesto<?= $centrosOk ? ', Centro de trabajo' : '' ?> y las opciones se eligen de la lista de cada celda.
-              Si falta un puesto, <a href="puestos.php" style="color:var(--brand);text-decoration:underline">agrégalo al catálogo</a> y descarga de nuevo.</li>
+              Si falta un puesto, <a href="puestos.php" style="color:var(--brand-ink);text-decoration:underline">agrégalo al catálogo</a> y descarga de nuevo.</li>
           <li>Las filas con errores no se guardan; se listan al final con el motivo.</li>
         </ul>
       </div>

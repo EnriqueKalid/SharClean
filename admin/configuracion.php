@@ -169,41 +169,41 @@ if ($tab === 'whatsapp' && $rows_whatsapp) {
 <title>Configuración — Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#1e293b;font-size:14px}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--n-50);color:var(--n-800);font-size:14px}
 a{color:inherit;text-decoration:none}
 .body{padding:24px;max-width:860px;margin:0 auto}
 /* Tabs */
-.tabs{display:flex;gap:2px;border-bottom:2px solid #e2e8f0;margin-bottom:28px}
-.tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit}
-.tab-btn.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
-.tab-btn:hover:not(.active){color:#1e293b;background:#f1f5f9;border-radius:6px 6px 0 0}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--n-200);margin-bottom:28px}
+.tab-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;color:var(--n-500);border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit}
+.tab-btn.active{color:var(--brand-ink);border-bottom-color:var(--brand);font-weight:600}
+.tab-btn:hover:not(.active){color:var(--n-800);background:var(--n-100);border-radius:6px 6px 0 0}
 /* Formulario */
-.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.07);padding:28px 32px;margin-bottom:20px}
-.card-title{font-size:16px;font-weight:700;margin-bottom:20px;color:#1e293b;padding-bottom:12px;border-bottom:1px solid #f1f5f9}
+.card{background:var(--n-0);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.07);padding:28px 32px;margin-bottom:20px}
+.card-title{font-size:16px;font-weight:700;margin-bottom:20px;color:var(--n-800);padding-bottom:12px;border-bottom:1px solid var(--n-100)}
 .field{margin-bottom:18px}
-.field label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
-.field input,.field textarea,.field select{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;transition:border-color .15s}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--n-600);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.field input,.field textarea,.field select{width:100%;padding:9px 12px;border:1px solid var(--n-300);border-radius:8px;font-size:14px;font-family:inherit;background:var(--n-0);transition:border-color .15s}
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .field textarea{resize:vertical;min-height:80px}
 .field input[type=color]{height:42px;padding:4px 8px;cursor:pointer}
-.field-hint{display:block;font-size:11px;color:#64748b;margin-top:4px}
+.field-hint{display:block;font-size:11px;color:var(--n-500);margin-top:4px}
 .color-hint{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.4}
 .color-hint .swatch{flex:none;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 
 /* Logo preview */
 .logo-preview{display:flex;align-items:center;gap:16px;margin-bottom:16px}
-.logo-preview img{max-height:56px;max-width:200px;border:1px solid #e2e8f0;border-radius:8px;padding:6px;background:#f8fafc}
-.logo-preview span{font-size:12px;color:#64748b}
+.logo-preview img{max-height:56px;max-width:200px;border:1px solid var(--n-200);border-radius:8px;padding:6px;background:var(--n-50)}
+.logo-preview span{font-size:12px;color:var(--n-500)}
 /* Alert */
 .alert{padding:12px 16px;border-radius:8px;margin-bottom:20px;font-size:13px}
 
 /* Password toggle */
 .pass-wrap{position:relative}
 .pass-wrap input{padding-right:44px}
-.wa-steps{padding-left:20px;line-height:1.75;color:#334155;font-size:13px}
+.wa-steps{padding-left:20px;line-height:1.75;color:var(--n-700);font-size:13px}
 .wa-steps li{margin-bottom:6px}
-.wa-tpl{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin:6px 0 12px}
+.wa-tpl{background:var(--n-50);border:1px solid var(--n-200);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin:6px 0 12px}
 .wa-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
 .wa-row .field{flex:1;min-width:200px;margin-bottom:0}
 .pass-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
@@ -301,7 +301,7 @@ a{color:inherit;text-decoration:none}
     <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
     <div class="card">
       <div class="card-title">Correo electrónico</div>
-      <p style="font-size:13px;color:#64748b;margin-bottom:20px;line-height:1.6">
+      <p style="font-size:13px;color:var(--n-500);margin-bottom:20px;line-height:1.6">
         Estos valores controlan el remitente (<strong>From</strong>) de todos los correos automáticos
         que envía el sistema (notificaciones de contacto, cotizaciones, solicitudes de empleo).
       </p>
@@ -364,10 +364,10 @@ a{color:inherit;text-decoration:none}
     <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
     <div class="card">
       <div class="card-title">WhatsApp del sitio web</div>
-      <p style="font-size:13px;color:#64748b;margin-bottom:18px;line-height:1.6">
+      <p style="font-size:13px;color:var(--n-500);margin-bottom:18px;line-height:1.6">
         Todos los botones y enlaces de WhatsApp del sitio salen de aquí. Si el de clientes queda vacío, se usa el de reclutamiento.
         <?php foreach (['clientes', 'reclutamiento'] as $c): $l = waLink($c); if ($l): ?>
-          <br><a href="<?= h($l) ?>" target="_blank" rel="noopener" style="color:var(--brand);text-decoration:underline">Probar enlace de <?= $c ?></a>
+          <br><a href="<?= h($l) ?>" target="_blank" rel="noopener" style="color:var(--brand-ink);text-decoration:underline">Probar enlace de <?= $c ?></a>
         <?php endif; endforeach ?>
       </p>
       <div class="field-grid"><?php foreach ($waSitio as $r) renderField($r); ?></div>
@@ -380,7 +380,7 @@ a{color:inherit;text-decoration:none}
 
   <div class="card">
     <div class="card-title">WhatsApp Business API (Meta)</div>
-    <p style="font-size:13px;color:#64748b;margin-bottom:14px;line-height:1.6">
+    <p style="font-size:13px;color:var(--n-500);margin-bottom:14px;line-height:1.6">
       Con la API, las invitaciones a los empleados se envían desde el servidor a todos los seleccionados con un clic,
       y el mismo bot del chat del sitio contesta los mensajes que lleguen por WhatsApp.
       Mientras esté desactivada, en Empleados → Invitar solo se puede usar WhatsApp Web (uno por uno) y el sitio usa enlaces normales.
@@ -405,22 +405,22 @@ a{color:inherit;text-decoration:none}
 
   <div class="card">
     <div class="card-title">Plantilla de invitación (créala igual en Meta)</div>
-    <div style="font-size:13px;color:#334155;line-height:1.7">
+    <div style="font-size:13px;color:var(--n-700);line-height:1.7">
       <strong>Categoría:</strong> Utilidad · <strong>Nombre:</strong> <code><?= h(appConfig('wa_plantilla', 'invitacion_portal')) ?></code> · <strong>Idioma:</strong> Español (MEX)
     </div>
-    <div style="font-size:12px;font-weight:600;color:#475569;margin-top:12px">CUERPO</div>
+    <div style="font-size:12px;font-weight:600;color:var(--n-600);margin-top:12px">CUERPO</div>
     <div class="wa-tpl">Hola {{1}}, Recursos Humanos de {{2}} te invita a activar tu cuenta del portal de empleados para registrar tu asistencia desde tu celular.
 
 Tu número de empleado es {{3}}. Toca el botón para comenzar; te pediremos el teléfono o correo que diste al contratarte, una selfie y tu contraseña o PIN.</div>
-    <div style="font-size:12px;color:#64748b">Ejemplos para Meta: {{1}} = Juan, {{2}} = <?= h(appConfig('empresa_nombre', 'Sharclean')) ?>, {{3}} = EMP-0012</div>
-    <div style="font-size:12px;font-weight:600;color:#475569;margin-top:12px">BOTÓN · Visitar sitio web · URL dinámica</div>
+    <div style="font-size:12px;color:var(--n-500)">Ejemplos para Meta: {{1}} = Juan, {{2}} = <?= h(appConfig('empresa_nombre', 'Sharclean')) ?>, {{3}} = EMP-0012</div>
+    <div style="font-size:12px;font-weight:600;color:var(--n-600);margin-top:12px">BOTÓN · Visitar sitio web · URL dinámica</div>
     <div class="wa-tpl">Texto: Activar mi cuenta
 URL:   <?= h($waUrlBoton) ?></div>
-    <div style="font-size:12px;color:#64748b">Ejemplo de la variable del botón: <code>0123456789abcdef0123456789abcdef-EMP-0012</code></div>
-    <div style="font-size:12px;font-weight:600;color:#475569;margin-top:12px">SEGUNDO BOTÓN · Visitar sitio web · URL estática</div>
+    <div style="font-size:12px;color:var(--n-500)">Ejemplo de la variable del botón: <code>0123456789abcdef0123456789abcdef-EMP-0012</code></div>
+    <div style="font-size:12px;font-weight:600;color:var(--n-600);margin-top:12px">SEGUNDO BOTÓN · Visitar sitio web · URL estática</div>
     <div class="wa-tpl">Texto: Ya tengo cuenta: checar
 URL:   <?= h(portalLoginUrl()) ?></div>
-    <div style="font-size:12px;color:#64748b">Este botón va <strong>después</strong> del de "Activar mi cuenta" (el orden importa). Si tu plantilla ya está aprobada sin él, puedes agregarlo editándola en Meta; mientras tanto sigue funcionando igual.</div>
+    <div style="font-size:12px;color:var(--n-500)">Este botón va <strong>después</strong> del de "Activar mi cuenta" (el orden importa). Si tu plantilla ya está aprobada sin él, puedes agregarlo editándola en Meta; mientras tanto sigue funcionando igual.</div>
   </div>
 
   <form method="post">
@@ -464,11 +464,11 @@ URL:   <?= h(portalLoginUrl()) ?></div>
     <div class="card-title">Últimos mensajes por la API</div>
     <table style="width:100%;font-size:12.5px;border-collapse:collapse">
       <?php foreach ($waMensajes as $m): ?>
-      <tr style="border-top:1px solid #f1f5f9">
-        <td style="padding:6px 4px;white-space:nowrap;color:#64748b"><?= h(substr($m['created_at'], 0, 16)) ?></td>
+      <tr style="border-top:1px solid var(--n-100)">
+        <td style="padding:6px 4px;white-space:nowrap;color:var(--n-500)"><?= h(substr($m['created_at'], 0, 16)) ?></td>
         <td style="padding:6px 4px"><?= $m['direccion'] === 'entrante' ? '⬅' : '➡' ?> <?= h($m['telefono']) ?></td>
         <td style="padding:6px 4px"><?= h(mb_strimwidth((string)$m['contenido'], 0, 90, '…')) ?></td>
-        <td style="padding:6px 4px;color:#64748b"><?= h($m['estado'] ?? '') ?><?= $m['error'] ? ' · ' . h($m['error']) : '' ?></td>
+        <td style="padding:6px 4px;color:var(--n-500)"><?= h($m['estado'] ?? '') ?><?= $m['error'] ? ' · ' . h($m['error']) : '' ?></td>
       </tr>
       <?php endforeach ?>
     </table>
@@ -511,7 +511,7 @@ URL:   <?= h(portalLoginUrl()) ?></div>
   <!-- ═══ CÓDIGOS POSTALES ═════════════════════════════════════════════════ -->
   <div class="card">
     <div class="card-title">Zona horaria</div>
-    <p style="font-size:13px;color:#475569;line-height:1.7">
+    <p style="font-size:13px;color:var(--n-600);line-height:1.7">
       <strong>Zona del sistema:</strong> <?= h($tzInfo['sistema']) ?> — <?= h(date('d/m/Y H:i')) ?><br>
       <strong>Zona que traía el servidor (PHP):</strong> <?= h($tzInfo['servidor_php']) ?><br>
       <strong>Zona de MySQL:</strong> <?= h($tzInfo['mysql']) ?>
@@ -548,7 +548,7 @@ URL:   <?= h(portalLoginUrl()) ?></div>
         <input type="file" id="cp_file" name="cp_file" accept=".zip,.txt" required>
         <span class="field-hint">
           Descárgalo en <a href="https://www.correosdemexico.gob.mx/SSLServicios/ConsultaCP/CodigoPostal_Exportar.aspx"
-          target="_blank" rel="noopener" style="color:var(--brand);text-decoration:underline">Correos de México</a>
+          target="_blank" rel="noopener" style="color:var(--brand-ink);text-decoration:underline">Correos de México</a>
           eligiendo <em>Todos</em> los estados y formato <em>TXT</em>. Sube el .zip tal cual o el CPdescarga.txt.
           La importación reemplaza el catálogo completo.
         </span>
