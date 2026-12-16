@@ -275,25 +275,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $types   .= 's';
                 $params[] = password_hash($portal_password, PASSWORD_DEFAULT);
             }
-            if ($portal_pin !== '' && preg_match('/^\d{4,6}$/', $portal_pin)) {
+            $pinValido = preg_match('/^\d{4,6}$/', $portal_pin) === 1;
+            if ($portal_pin !== '' && $pinValido) {
                 $cols[]   = 'portal_pin_hash=?';
                 $types   .= 's';
                 $params[] = password_hash($portal_pin, PASSWORD_DEFAULT);
+            } elseif ($portal_pin !== '') {
+                empFlash('err', 'El PIN debe tener de 4 a 6 dígitos (solo números). No se cambió.');
             }
+            $cambioCredencial = $portal_password !== '' || ($portal_pin !== '' && $pinValido);
 
             $types   .= 'i';
             $params[] = $empIdFinal;
             $sp = $db->prepare('UPDATE empleados SET ' . implode(',', $cols) . ' WHERE id=?');
             $sp->bind_param($types, ...$params);
-            if ($sp->execute()) {
+            $portalOk = $sp->execute();
+            if ($portalOk) {
                 if ($fotoAnterior !== '' && $fotoAnterior !== $fotoReferenciaNueva && is_file("$refDir/$fotoAnterior")) {
                     unlink("$refDir/$fotoAnterior");
                 }
+                /* Credenciales nuevas: quitar el bloqueo por intentos fallidos de esa cuenta
+                   (si no, el empleado sigue viendo "Demasiados intentos" con el PIN/contraseña nuevos) */
+                if ($cambioCredencial) {
+                    $rn = $db->query("SELECT numero_empleado, portal_username FROM empleados WHERE id=$empIdFinal LIMIT 1");
+                    $cn = $rn ? $rn->fetch_assoc() : null;
+                    if ($cn) {
+                        if ($cn['numero_empleado'] !== null && $cn['numero_empleado'] !== '') limpiarIntentos($db, 'cuenta:' . strtoupper(trim($cn['numero_empleado'])));
+                        if ($cn['portal_username'] !== null && $cn['portal_username'] !== '') limpiarIntentos($db, 'cuenta:' . mb_strtolower(trim($cn['portal_username'])));
+                    }
+                }
             } elseif (str_contains($db->error, 'Duplicate')) {
-                empFlash('err', 'Ese usuario de portal ya lo tiene otro empleado.');
+                empFlash('err', 'Ese usuario de portal ya lo tiene otro empleado. No se guardaron el usuario, la contraseña, el PIN ni la foto de referencia.');
+            } else {
+                error_log('[Sharclean empleados] portal save failed: ' . $db->error);
+                empFlash('err', 'No se pudieron guardar los datos del portal (usuario, contraseña, PIN o foto).');
+            }
+            if (!$portalOk && $fotoReferenciaNueva !== null && is_file("$refDir/$fotoReferenciaNueva")) {
+                unlink("$refDir/$fotoReferenciaNueva");
             }
 
-            empFlash('ok', $id > 0 ? 'Cambios guardados.' : 'Empleado creado. Ya puedes cargar su expediente.');
+            empFlash('ok', $id > 0 ? ($portalOk ? 'Cambios guardados.' : 'Los demás datos se guardaron.')
+                                   : 'Empleado creado. Ya puedes cargar su expediente.');
             $redirect = "empleados.php?edit=$empIdFinal&tab=" . ($id > 0 ? $tab : 'expediente');
         } else {
             if ($fotoReferenciaNueva !== null) unlink("$refDir/$fotoReferenciaNueva");
